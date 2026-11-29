@@ -1,0 +1,85 @@
+<section class="demo" id="d-falling-ball" aria-label="Drop it from the tower" hidden>
+<div class="app">
+  <div class="stage fb-stage" id="fb-stage">
+    <div class="fb-wrap" id="fb-wrap">
+      <canvas id="fb-cv" aria-label="A ball falling from a tower, with its path drawn"></canvas>
+      <div class="tools">
+        <button class="tool" id="fb-play" title="Drop the ball (Space)"></button>
+        <button class="tool" id="fb-stepBtn" title="Move forward by one tiny step of 0.01 seconds (Right arrow)">One step</button>
+        <button class="tool" id="fb-reset" title="Put the ball back (R)"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2.2a5.8 5.8 0 1 0 5.6 7.3h-1.9A4 4 0 1 1 8 4v2l3.4-2.9L8 .2v2z"/></svg>Reset</button>
+      </div>
+    </div>
+    <div class="calc" id="fb-calc" aria-live="off">
+      <h2 class="calc-title">The calculations</h2>
+      <div id="fb-calcBody"></div>
+    </div>
+  </div>
+  <aside class="panel">
+    <h1>Drop it from the <em>tower</em></h1>
+    <p class="intro">How do scientists know how fast something falls, and how high it bounces, before they drop it? They write down the forces, then let a calculation take tiny steps forward in time. Pick a planet, change the ball and the tower, drop it, and watch every number in the calculations.</p>
+
+    <div class="group">
+      <div class="nline"><h2 style="margin:0">Floor</h2><output id="fb-floorOut">10</output></div>
+      <div class="nctl">
+        <button class="btn step" id="fb-floorDown" aria-label="One floor lower">−</button>
+        <input type="range" id="fb-floorIn" min="1" max="20" step="1" value="10" aria-label="Floor">
+        <button class="btn step" id="fb-floorUp" aria-label="One floor higher">+</button>
+      </div>
+      <p class="fnote">Each floor is 3 metres high. You can also click a floor on the tower.</p>
+    </div>
+
+    <div class="group">
+      <h2>The ball</h2>
+      <div class="ctl"><label for="fb-rIn">Size (radius) <output id="fb-rOut">10 cm</output></label>
+        <input type="range" id="fb-rIn" min="1" max="50" step="1" value="10"></div>
+      <h2 style="margin-top:14px">Made of</h2>
+      <div class="segbtns" id="fb-mats">
+        <button class="btn sm" data-rho="30" data-col="#f4f2ec" data-e="0.45">Foam</button>
+        <button class="btn sm" data-rho="600" data-col="#b5793f" data-e="0.6">Wood</button>
+        <button class="btn sm" data-rho="1100" data-col="#d9443a" data-e="0.85">Rubber</button>
+        <button class="btn sm" data-rho="2500" data-col="#9fd3e6" data-e="0.7">Glass</button>
+        <button class="btn sm on" data-rho="7800" data-col="#9aa3ad" data-e="0.65">Steel</button>
+        <button class="btn sm" data-rho="11300" data-col="#5d636b" data-e="0.25">Lead</button>
+        <button class="btn sm" data-rho="19300" data-col="#e9b830" data-e="0.35">Gold</button>
+      </div>
+      <div class="ctl" style="margin-top:12px"><label for="fb-rhoIn">Density <output id="fb-rhoOut">7800 kg/m³</output></label>
+        <input type="range" id="fb-rhoIn" min="10" max="20000" step="10" value="7800"></div>
+      <p class="fnote">Density says how many kilograms one cubic metre of the material would weigh. Water is 1000.</p>
+      <div class="ctl" style="margin-top:12px"><label for="fb-eIn">Bounciness <output id="fb-eOut">0.65</output></label>
+        <input type="range" id="fb-eIn" min="0" max="0.95" step="0.05" value="0.65"></div>
+      <p class="fnote">How much of its speed the ball keeps when it hits the ground. 0 means it stops dead; 1 would be a perfect bounce that never ends.</p>
+    </div>
+
+    <div class="group">
+      <h2>Where are we?</h2>
+      <div class="segbtns" id="fb-planets">
+        <button class="btn sm on" data-g="9.81" data-air="1.2" data-name="Earth">Earth</button>
+        <button class="btn sm" data-g="1.62" data-air="0" data-name="the Moon">Moon</button>
+        <button class="btn sm" data-g="3.71" data-air="0.02" data-name="Mars">Mars</button>
+        <button class="btn sm" data-g="24.79" data-air="0.16" data-name="Jupiter">Jupiter</button>
+      </div>
+      <div class="checks" style="margin-top:8px">
+        <label><input type="checkbox" id="fb-cAir" checked> Air resistance</label>
+        <label><input type="checkbox" id="fb-cGhost" checked> Also drop a ghost ball with no air, to compare</label>
+      </div>
+      <div class="ctl" style="margin-top:10px"><label for="fb-pushIn">Sideways push <output id="fb-pushOut">0 m/s</output></label>
+        <input type="range" id="fb-pushIn" min="0" max="10" step="0.5" value="0"></div>
+      <p class="fnote">A push makes the ball fly out from the tower in a curve.</p>
+    </div>
+
+    <div class="group">
+      <div class="ctl"><label for="fb-speed">Speed (below 1 is slow motion) <output id="fb-spOut">1×</output></label>
+        <input type="range" id="fb-speed" min="0.05" max="3" step="0.05" value="1"></div>
+    </div>
+
+    <div class="group help">
+      <h2>What to notice</h2>
+      <p><b>Without air, everything falls the same.</b> Turn air resistance off, then drop a foam ball and a gold ball: they land at exactly the same time. Galileo found this out 400 years ago. Mass appears on both sides of the calculation and cancels out.</p>
+      <p><b>Air matters for light, big things.</b> With air on, a big foam ball hits its top speed quickly and drifts down. A small heavy steel ball barely notices the air.</p>
+      <p><b>Falling means speeding up.</b> The dots on the path are 0.1 seconds apart. They spread out as the ball falls, because every tenth of a second it is moving faster.</p>
+      <p><b>Every bounce loses energy.</b> A rubber ball keeps 85% of its speed but only 72% of its movement energy (0.85 × 0.85), so each bounce is lower than the last. The rest turns into heat and sound. On the Moon the same ball bounces just as many times, only slower and higher, because gravity is weaker.</p>
+      <p><b>The computer just repeats one small sum.</b> Press “One step” and watch the step-by-step block: new speed = old speed + acceleration × 0.01 s. Thousands of tiny steps make the whole path.</p>
+    </div>
+  </aside>
+</div>
+</section>

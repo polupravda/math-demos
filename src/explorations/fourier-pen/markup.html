@@ -1,0 +1,86 @@
+<section class="demo" id="d-fourier-pen" aria-label="The Fourier pen" hidden>
+<div class="app">
+  <div class="stage" id="fp-stage">
+    <canvas id="fp-cv" aria-label="Two chains of rotating circles steer a pen that traces a shape"></canvas>
+    <div class="tools">
+      <button class="tool icon" id="fp-play" aria-label="Pause" title="Pause (Space)"></button>
+      <button class="tool" id="fp-undo" title="Undo (Ctrl+Z)" disabled><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6.2 2.5 1.8 6.6l4.4 4.1V8.2c3.2 0 5.6.9 7.4 3.7-.5-4-2.9-6.6-7.4-7V2.5z"/></svg>Undo</button>
+      <span class="tsep"></span>
+      <button class="tool xj" id="fp-addX">+ x joint</button>
+      <button class="tool yj" id="fp-addY">+ y joint</button>
+    </div>
+    <div class="hint" id="fp-hint">Draw one closed loop, then lift to fit it</div>
+  </div>
+
+  <aside class="panel">
+    <h1>The <em>Fourier</em> pen</h1>
+    <p class="intro">Two independent Fourier series steer the pen: the teal chain sets its horizontal position, the yellow chain its vertical one. Add harmonics and the ellipse sharpens into the shape.</p>
+
+    <div class="group">
+      <label class="grow">Speed <input type="range" id="fp-speed" min="0.1" max="3" step="0.05" value="1"></label>
+    </div>
+
+    <div class="group">
+      <div class="nline"><h2 style="margin:0">Harmonics per coordinate</h2><output id="fp-nOut">20</output></div>
+      <div class="nctl">
+        <button class="btn step" id="fp-nDown" aria-label="One fewer harmonic" title="One fewer harmonic">−</button>
+        <input type="range" id="fp-nRange" min="1" max="200" step="1" value="20" aria-label="Harmonics per coordinate">
+        <button class="btn step" id="fp-nUp" aria-label="One more harmonic" title="One more harmonic">+</button>
+      </div>
+      <div class="err">Largest sampled error: <b id="fp-errOut">…</b> of the outline’s height</div>
+    </div>
+
+    <div class="group">
+      <h2>Your system as formulas</h2>
+      <p class="fnote">Form: <span class="f"><i>x</i>(<i>t</i>) = <i>x</i>₀ + Σ <i>r</i><sub><i>k</i></sub> cos(<i>kt</i> − φ<sub><i>k</i></sub>)</span>, and the same for <i>y</i>. Each term is one circle: <i>r</i> is its radius in canvas units, <i>k</i> its speed, φ its starting angle in radians.</p>
+      <div class="fx" id="fp-fx"></div>
+      <p class="fnote">Terms are ordered by size. Dotted underline means hand-tuned. Click a term to select its circle.</p>
+      <div class="row">
+        <button class="btn sm" id="fp-copyTex" title="Every term, in LaTeX">Copy LaTeX</button>
+        <button class="btn sm" id="fp-copyDesmos" title="One parametric equation, centred on the origin with y pointing up, for t from 0 to 1">Copy for Desmos</button>
+      </div>
+    </div>
+
+    <div class="group">
+      <h2>Shape</h2>
+      <div class="row" id="fp-shapes">
+        <button class="btn on" data-shape="octopus">Octopus</button>
+        <button class="btn" data-shape="heart">Heart</button>
+        <button class="btn" data-shape="star">Star</button>
+      </div>
+      <div class="row">
+        <input id="fp-letter" maxlength="3" value="S" aria-label="Letters to trace">
+        <button class="btn" id="fp-letterBtn">Trace letters</button>
+      </div>
+      <div class="row">
+        <button class="btn" id="fp-drawBtn" aria-pressed="false">Draw your own</button>
+        <button class="btn" id="fp-editBtn" aria-pressed="false">Edit outline points</button>
+      </div>
+    </div>
+
+    <div class="group">
+      <h2>Joints</h2>
+      <div class="row">
+        <button class="btn" id="fp-resetJ">Reset joints</button>
+      </div>
+      <div class="sel" id="fp-selBox"></div>
+    </div>
+
+    <div class="group checks">
+      <h2>Show</h2>
+      <label><input type="checkbox" id="fp-cCircles" checked> Circles</label>
+      <label><input type="checkbox" id="fp-cFill" checked> Target silhouette</label>
+      <label><input type="checkbox" id="fp-cFull"> Whole curve, not just the trail</label>
+    </div>
+
+    <div class="group help">
+      <h2>How to play</h2>
+      <p><b>Drag a joint</b> on either chain to change that harmonic’s size and phase. Scroll over it to change its frequency. Double-click it to remove it.</p>
+      <p><b>Drag the centre</b> of a large circle to slide that chain along its axis.</p>
+      <p><b>Drag the white pen</b> to scrub through time.</p>
+      <p><b>Undo</b> any change with the button on the canvas or Ctrl+Z. Space pauses and plays.</p>
+      <p><b>Edit outline points</b>: drag points to reshape the target, double-click the outline to add a point, double-click a point to delete it.</p>
+    </div>
+  </aside>
+</div>
+</section>

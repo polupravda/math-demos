@@ -1,0 +1,82 @@
+<section class="demo" id="d-focus-rays" aria-label="Rays from a focus" hidden>
+<div class="app">
+  <div class="stage" id="fr-stage">
+    <canvas id="fr-cv" aria-label="Rays leave a focus of an ellipse, reflect off the wall and meet at the other focus"></canvas>
+    <div class="tools">
+      <button class="tool icon" id="fr-play" aria-label="Pause" title="Pause (Space)"></button>
+      <button class="tool" id="fr-restart" title="Start again from the focus"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2.2a5.8 5.8 0 1 0 5.6 7.3h-1.9A4 4 0 1 1 8 4v2l3.4-2.9L8 .2v2z"/></svg>Restart</button>
+      <span class="tsep"></span>
+      <button class="tool icon" id="fr-tDown" aria-label="One ray fewer" title="One ray fewer">−</button>
+      <span class="tcount" id="fr-tCount">5 rays</span>
+      <button class="tool icon" id="fr-tUp" aria-label="One ray more" title="One ray more">+</button>
+    </div>
+  </div>
+
+  <aside class="panel">
+    <h1>Rays from a <em>focus</em></h1>
+    <p class="intro">Every ray fired from one focus reflects off the wall straight through the other focus. Each focus-to-wall-to-focus trip is exactly 2<i>a</i> long, so rays fired together arrive together, after every bounce.</p>
+
+    <div class="group">
+      <div class="nline"><h2 style="margin:0">Rays leaving the source</h2><output id="fr-nOut">5</output></div>
+      <div class="nctl">
+        <button class="btn step" id="fr-nDown" aria-label="One ray fewer">−</button>
+        <input type="range" id="fr-nRange" min="1" max="60" step="1" value="5" aria-label="Number of rays">
+        <button class="btn step" id="fr-nUp" aria-label="One ray more">+</button>
+      </div>
+      <div class="ctl" style="margin-top:12px"><label for="fr-fan">Fan width <output id="fr-fanOut">140°</output></label>
+        <input type="range" id="fr-fan" min="0" max="360" step="1" value="140"></div>
+      <div class="ctl"><label for="fr-dir">Fan direction <output id="fr-dirOut">90°</output></label>
+        <input type="range" id="fr-dir" min="0" max="359" step="1" value="90"></div>
+      <div class="row" style="margin-top:10px"><button class="btn" id="fr-allDir">All directions</button><button class="btn" id="fr-randDir">Random fan</button></div>
+    </div>
+
+    <div class="group">
+      <div class="ctl"><label for="fr-bounces">Reflections <output id="fr-bOut">6</output></label>
+        <input type="range" id="fr-bounces" min="1" max="30" step="1" value="6"></div>
+      <div class="ctl"><label for="fr-time">Distance travelled <output id="fr-tOut">0.00 × 2a</output></label>
+        <input type="range" id="fr-time" min="0" max="1000" step="1" value="0"></div>
+      <div class="ctl"><label for="fr-speed">Speed <output id="fr-spOut">1×</output></label>
+        <input type="range" id="fr-speed" min="0.1" max="3" step="0.05" value="1"></div>
+    </div>
+
+    <div class="group">
+      <h2>Source</h2>
+      <div class="row">
+        <button class="btn on" id="fr-atF1">At F₁</button>
+        <button class="btn" id="fr-atF2">At F₂</button>
+        <button class="btn" id="fr-atC">At the centre</button>
+      </div>
+      <p class="help" style="margin:10px 0 0"><span style="font-size:13px;color:var(--muted)">Drag the white source anywhere inside. Near a focus it snaps on; anywhere else the rays scatter.</span></p>
+    </div>
+
+    <div class="group">
+      <h2>Ellipse</h2>
+      <div class="ctl"><label for="fr-rx">Half-width <output id="fr-rxOut">230</output></label>
+        <input type="range" id="fr-rx" min="60" max="440" step="1" value="230"></div>
+      <div class="ctl"><label for="fr-ry">Half-height <output id="fr-ryOut">330</output></label>
+        <input type="range" id="fr-ry" min="60" max="440" step="1" value="330"></div>
+      <div class="row" style="margin-top:10px"><button class="btn" id="fr-circle">Make it a circle</button></div>
+      <div class="stats" style="margin-top:12px">
+        <span>Semi-major axis <i>a</i></span><b id="fr-aOut"></b>
+        <span>Focus distance <i>c</i></span><b id="fr-cOut"></b>
+        <span>Eccentricity <i>e</i> = <i>c</i>/<i>a</i></span><b id="fr-eOut"></b>
+        <span>Spread of the ray tips</span><b id="fr-spreadOut"></b>
+      </div>
+    </div>
+
+    <div class="group checks">
+      <h2>Show</h2>
+      <label><input type="checkbox" id="fr-cFull" checked> Full paths travelled</label>
+      <label><input type="checkbox" id="fr-cAxis" checked> Major axis</label>
+      <label><input type="checkbox" id="fr-cVec"> Starting vectors</label>
+    </div>
+
+    <div class="group help">
+      <h2>How to play</h2>
+      <p><b>Drag the knob</b> on the line out of the source to aim the fan.</p>
+      <p><b>Drag the square handles</b> on the ellipse to change its width and height, or <b>drag F₂</b> along the axis to move the foci apart or together.</p>
+      <p><b>Watch the spread</b> reading: with the source on a focus it drops to zero every 2<i>a</i>. Space pauses and plays.</p>
+    </div>
+  </aside>
+</div>
+</section>

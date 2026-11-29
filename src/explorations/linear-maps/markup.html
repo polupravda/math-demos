@@ -1,0 +1,71 @@
+<section class="demo" id="d-linear-maps" aria-label="Matrices as motion" hidden>
+<div class="app">
+  <div class="stage" id="lm-stage">
+    <canvas id="lm-cv" aria-label="A grid of the plane being moved by a 2 by 2 matrix"></canvas>
+    <div class="tools">
+      <button class="tool" id="lm-animBtn" title="Watch the plane move from where it started (A)"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2.3v11.4a.8.8 0 0 0 1.2.7l8.8-5.7a.8.8 0 0 0 0-1.4L5.2 1.6A.8.8 0 0 0 4 2.3z"/></svg>Animate</button>
+      <span class="tsep"></span>
+      <button class="tool icon" id="lm-powDown" aria-label="Apply the matrix one time fewer" title="Apply one time fewer (−)">−</button>
+      <span class="tstep" id="lm-powOut">M</span>
+      <button class="tool icon" id="lm-powUp" aria-label="Apply the matrix one more time" title="Apply one more time (+)">+</button>
+      <span class="tsep"></span>
+      <button class="tool" id="lm-viewBtn">Reset view</button>
+    </div>
+  </div>
+  <aside class="panel">
+    <h1>Matrices as <em>motion</em></h1>
+    <p class="intro">A 2 × 2 matrix is a rule that moves every point of the plane at once. Its two columns tell you where the arrows î and ĵ land. Everything else follows, because grid lines stay straight, parallel and evenly spaced.</p>
+
+    <div class="group">
+      <h2>The matrix</h2>
+      <div class="matwrap">
+        <span class="mbr">(</span>
+        <div class="mat">
+          <input type="number" step="0.1" id="lm-ma" aria-label="Top left" class="ci">
+          <input type="number" step="0.1" id="lm-mb" aria-label="Top right" class="cj">
+          <input type="number" step="0.1" id="lm-mc" aria-label="Bottom left" class="ci">
+          <input type="number" step="0.1" id="lm-md" aria-label="Bottom right" class="cj">
+        </div>
+        <span class="mbr">)</span>
+      </div>
+      <p class="fnote">The green column is where î = (1, 0) lands, the red column where ĵ = (0, 1) lands. Drag the arrow tips on the canvas, drag the background to pan, scroll to zoom.</p>
+      <div class="segbtns" id="lm-presets">
+        <button class="btn sm" data-m="1,0,0,1">Identity</button>
+        <button class="btn sm" data-m="0,-1,1,0">Turn 90°</button>
+        <button class="btn sm" data-m="1,1,0,1">Shear</button>
+        <button class="btn sm" data-m="2,0,0,0.5">Stretch and squeeze</button>
+        <button class="btn sm" data-m="-1,0,0,1">Mirror</button>
+        <button class="btn sm" data-m="1,1,1,2">Cat map</button>
+        <button class="btn sm" data-m="1,2,0.5,1">Squash flat</button>
+        <button class="btn sm" data-m="0.78,-0.45,0.45,0.78">Spiral</button>
+      </div>
+    </div>
+
+    <div class="group">
+      <h2>What this matrix does</h2>
+      <div class="stats">
+        <span>Determinant (area scale)</span><b id="lm-detOut"></b>
+        <span>Trace</span><b id="lm-trOut"></b>
+        <span>Eigenvalue λ₁</span><b id="lm-eig1Out"></b>
+        <span>Eigenvalue λ₂</span><b id="lm-eig2Out"></b>
+      </div>
+      <p class="info" id="lm-story"></p>
+    </div>
+
+    <div class="group checks">
+      <h2>Show</h2>
+      <label><input type="checkbox" id="lm-cGrid" checked> The original grid</label>
+      <label><input type="checkbox" id="lm-cEig" checked> Eigenvector directions</label>
+      <label><input type="checkbox" id="lm-cSq" checked> The unit square</label>
+      <label><input type="checkbox" id="lm-cF" checked> The letter F (shows flips)</label>
+    </div>
+
+    <div class="group help">
+      <h2>What to notice</h2>
+      <p><b>The determinant is an area.</b> The unit square becomes a parallelogram whose area is the determinant. Negative means the plane was flipped over (the F reads backwards); zero means it was squashed onto a line and can't be undone.</p>
+      <p><b>Eigenvectors are the directions that don’t turn.</b> Along the dashed lines, points only stretch or shrink, by the eigenvalue. If no such line exists, the matrix rotates.</p>
+      <p><b>Repeat it.</b> Press + to apply the matrix again and again. With the cat map, one direction grows by about 2.618 each time and the other shrinks by the same factor. That stretching is what scrambles the cat in the Chaos with cats demo.</p>
+    </div>
+  </aside>
+</div>
+</section>

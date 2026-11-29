@@ -1,0 +1,65 @@
+<section class="demo" id="d-pendulums" aria-label="A swarm of pendulums" hidden>
+<div class="app">
+  <div class="stage" id="dp-stage">
+    <canvas id="dp-cv" aria-label="Many double pendulums starting almost identically and drifting apart"></canvas>
+    <div class="tools">
+      <button class="tool icon" id="dp-play" aria-label="Pause" title="Pause (Space)"></button>
+      <button class="tool" id="dp-reset" title="Back to the starting position (R)"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2.2a5.8 5.8 0 1 0 5.6 7.3h-1.9A4 4 0 1 1 8 4v2l3.4-2.9L8 .2v2z"/></svg>Restart</button>
+      <span class="tsep"></span>
+      <button class="tool icon" id="dp-nDown" aria-label="One pendulum fewer">−</button>
+      <span class="tstep" id="dp-nCount">12 pendulums</span>
+      <button class="tool icon" id="dp-nUp" aria-label="One pendulum more">+</button>
+    </div>
+  </div>
+  <aside class="panel">
+    <h1>A swarm of <em>pendulums</em></h1>
+    <p class="intro">A double pendulum is a pendulum hanging from another pendulum. Its motion follows Newton’s laws exactly, yet a change too small to measure in how it starts leads, within seconds, to completely different motion.</p>
+
+    <div class="group">
+      <div class="nline"><h2 style="margin:0">Pendulums</h2><output id="dp-nOut">12</output></div>
+      <div class="nctl">
+        <button class="btn step" id="dp-nMinus" aria-label="One pendulum fewer">−</button>
+        <input type="range" id="dp-nIn" min="1" max="60" step="1" value="12" aria-label="Number of pendulums">
+        <button class="btn step" id="dp-nPlus" aria-label="One pendulum more">+</button>
+      </div>
+      <div class="ctl" style="margin-top:12px"><label for="dp-epsIn">Difference between neighbours <output id="dp-epsOut"></output></label>
+        <input type="range" id="dp-epsIn" min="-9" max="-1" step="0.5" value="-4"></div>
+      <p class="fnote">Each pendulum’s lower arm starts this many radians further round than its neighbour’s. 10⁻⁴ rad is about a hundredth of a degree.</p>
+    </div>
+
+    <div class="group">
+      <h2>Starting position</h2>
+      <div class="segbtns" id="dp-starts">
+        <button class="btn sm on" data-a="2.2" data-b="2.6">Wild start</button>
+        <button class="btn sm" data-a="0.35" data-b="0.35">Gentle swing</button>
+        <button class="btn sm" data-a="1.5708" data-b="1.5708">Straight out</button>
+        <button class="btn sm" data-a="3.05" data-b="3.12">Nearly upright</button>
+      </div>
+      <p class="fnote">Or drag the bobs on the canvas to set your own start.</p>
+    </div>
+
+    <div class="group">
+      <div class="stats">
+        <span>Time</span><b id="dp-tOut"></b>
+        <span>Spread of the lower bobs</span><b id="dp-spreadOut"></b>
+        <span>Visibly apart after</span><b id="dp-splitOut"></b>
+        <span>Energy drift (accuracy check)</span><b id="dp-eOut"></b>
+      </div>
+      <div class="ctl" style="margin-top:12px"><label for="dp-speed">Speed <output id="dp-spOut">1×</output></label>
+        <input type="range" id="dp-speed" min="0.1" max="2" step="0.05" value="1"></div>
+      <div class="checks" style="margin-top:8px">
+        <label><input type="checkbox" id="dp-cTrails" checked> Trails</label>
+        <label><input type="checkbox" id="dp-cArms" checked> Arms</label>
+      </div>
+    </div>
+
+    <div class="group help">
+      <h2>What to notice</h2>
+      <p><b>At first they move as one.</b> The pendulums start so close together that they look like a single pendulum. Then, suddenly, the swarm fans out into every possible motion.</p>
+      <p><b>Smaller differences only buy a little time.</b> Make the difference 1000 times smaller and the split comes only a few seconds later, not 1000 times later. Errors grow exponentially, so better measurement barely helps. This is why weather can’t be forecast weeks ahead.</p>
+      <p><b>Not every start is chaotic.</b> Try “Gentle swing”: small swings stay regular and the swarm stays together. Chaos needs enough energy.</p>
+      <p><b>It is still deterministic.</b> Restart and the same start gives exactly the same dance, every time. The energy reading shows the simulation stays faithful to the physics.</p>
+    </div>
+  </aside>
+</div>
+</section>

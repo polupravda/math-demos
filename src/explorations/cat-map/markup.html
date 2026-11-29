@@ -1,0 +1,81 @@
+<section class="demo" id="d-cat-map" aria-label="Chaos with cats" hidden>
+<div class="app">
+  <div class="stage" id="cm-stage">
+    <canvas id="cm-cv" aria-label="A picture scrambled step by step by a deterministic rule"></canvas>
+    <div class="tools">
+      <button class="tool icon" id="cm-back" aria-label="Step back" title="Step back (Left arrow)"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M11.6 2.4a.8.8 0 0 1 .4.7v9.8a.8.8 0 0 1-1.2.7L3.6 8.7a.8.8 0 0 1 0-1.4l7.2-4.9a.8.8 0 0 1 .8 0z"/></svg></button>
+      <button class="tool icon" id="cm-play" aria-label="Play" title="Keep stepping (Space)"></button>
+      <button class="tool icon" id="cm-fwd" aria-label="Step forward" title="Step forward (Right arrow)"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4.4 2.4a.8.8 0 0 0-.4.7v9.8a.8.8 0 0 0 1.2.7l7.2-4.9a.8.8 0 0 0 0-1.4L5.2 2.4a.8.8 0 0 0-.8 0z"/></svg></button>
+      <button class="tool" id="cm-reset" title="Back to the original picture">Reset</button>
+      <span class="tsep"></span>
+      <button class="tool seg-l on" id="cm-mInstant">Instant</button>
+      <button class="tool seg-r" id="cm-mAnim">Animated</button>
+    </div>
+  </div>
+
+  <aside class="panel">
+    <h1>Chaos with <em>cats</em></h1>
+    <p class="intro">Every pixel moves by the same fixed rule, and anything pushed past an edge wraps around to the other side. Nothing is random, yet a few steps turn the picture into noise. With the cat map, the picture even comes back exactly.</p>
+
+    <div class="group">
+      <h2>Your rule, applied to every pixel</h2>
+      <div class="finrow"><span class="lhs">x′ =</span><input class="fin" id="cm-fxIn" value="x + y" spellcheck="false" autocomplete="off" aria-label="Formula for x′"></div>
+      <div class="finrow"><span class="lhs">y′ =</span><input class="fin" id="cm-fyIn" value="x + 2y" spellcheck="false" autocomplete="off" aria-label="Formula for y′"></div>
+      <p class="fmsg" id="cm-fmsg"></p>
+      <p class="fnote">Use <span class="f"><i>x</i></span>, <span class="f"><i>y</i></span>, whole numbers, <span class="f">+ − × / ^ ( )</span>, and <span class="f"><i>N</i></span> for the grid size. You can write <span class="f">2<i>y</i></span> for 2 × <i>y</i>. Results are rounded down and taken mod <i>N</i>.</p>
+      <div class="segbtns" id="cm-presets">
+        <button class="btn sm" data-fx="x + y" data-fy="x + 2y">Cat map</button>
+        <button class="btn sm" data-fx="2x - y" data-fy="y - x">Cat map, reversed</button>
+        <button class="btn sm" data-fx="2x + y" data-fy="x + y">Fibonacci map</button>
+        <button class="btn sm" data-fx="x + y" data-fy="y">Plain shear</button>
+        <button class="btn sm" data-fx="x + y^2" data-fy="y">Curved shear</button>
+        <button class="btn sm" data-fx="x + y" data-fy="x + y">Not one-to-one</button>
+      </div>
+      <p class="info" id="cm-info"></p>
+      <div class="row" style="margin-top:8px"><button class="btn sm" id="cm-jump">Jump to the return</button></div>
+    </div>
+
+    <div class="group">
+      <h2>Picture</h2>
+      <div class="segbtns" id="cm-images">
+        <button class="btn on" data-img="cat">Cat</button>
+        <button class="btn" data-img="quad">Colour quadrants</button>
+        <button class="btn" id="cm-upBtn">Your image</button>
+      </div>
+      <input type="file" id="cm-upload" accept="image/*" hidden>
+      <h2 style="margin-top:14px">Grid size <i>N</i></h2>
+      <div class="segbtns" id="cm-sizes">
+        <button class="btn" data-n="32">32</button>
+        <button class="btn" data-n="64">64</button>
+        <button class="btn on" data-n="101">101</button>
+        <button class="btn" data-n="128">128</button>
+      </div>
+    </div>
+
+    <div class="group">
+      <div class="ctl"><label for="cm-speed">Speed <output id="cm-spOut">1×</output></label>
+        <input type="range" id="cm-speed" min="0.25" max="4" step="0.05" value="1"></div>
+      <div class="checks" style="margin-top:8px">
+        <label><input type="checkbox" id="cm-cStretch"> In animated mode, show the whole sheet stretching and wrapping, instead of each pixel flying to its own square</label>
+        <label><input type="checkbox" id="cm-cGrid"> Pixel grid</label>
+      </div>
+    </div>
+
+    <div class="group">
+      <h2>Follow two neighbours</h2>
+      <p class="help" style="margin:0"><span style="font-size:13px;color:var(--muted)">Click a pixel. It and the pixel to its right get rings, so you can watch two points that start side by side drift apart.</span></p>
+      <div class="stats" style="margin-top:10px">
+        <span>Distance between them</span><b id="cm-distOut">–</b>
+      </div>
+    </div>
+
+    <div class="group help">
+      <h2>Why this is chaos</h2>
+      <p>The rule is <b>deterministic</b>: the same picture always gives the same next picture, and stepping back undoes it exactly.</p>
+      <p>It is still <b>chaotic</b>: each step of the cat map stretches distances by about 2.618 in one direction (the golden ratio squared) and squeezes them in another, so tiny differences grow fast.</p>
+      <p>On a grid of <i>N</i> × <i>N</i> pixels there are only finitely many arrangements, so a one-to-one rule must eventually repeat. That is why the cat reappears.</p>
+      <p>Keys: arrow keys step back and forward, Space plays.</p>
+    </div>
+  </aside>
+</div>
+</section>

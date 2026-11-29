@@ -1,0 +1,64 @@
+<section class="demo" id="d-times-circle" aria-label="Times tables on a circle" hidden>
+<div class="app">
+  <div class="stage" id="tc-stage">
+    <canvas id="tc-cv" aria-label="Points on a circle joined by the rule k goes to m times k"></canvas>
+    <div class="tools">
+      <button class="tool icon" id="tc-play" aria-label="Let m grow" title="Let m grow (Space)"></button>
+      <span class="tsep"></span>
+      <button class="tool icon" id="tc-mDown" aria-label="Lower m by 0.01" title="Lower m by 0.01 (Left arrow)">−</button>
+      <span class="tstep" id="tc-mOut">m = 2.00</span>
+      <button class="tool icon" id="tc-mUp" aria-label="Raise m by 0.01" title="Raise m by 0.01 (Right arrow)">+</button>
+      <span class="tsep"></span>
+      <button class="tool" id="tc-mPrev" title="Previous whole number">Whole −1</button>
+      <button class="tool" id="tc-mNext" title="Next whole number">Whole +1</button>
+    </div>
+  </div>
+  <aside class="panel">
+    <h1>Times tables on a <em>circle</em></h1>
+    <p class="intro">Place <i>N</i> points evenly around a circle and number them 0, 1, 2… Then join each point <i>k</i> to point <i>m</i> × <i>k</i>, counting round and round the circle (that is, mod <i>N</i>). Simple multiplication draws surprisingly beautiful curves.</p>
+
+    <div class="group">
+      <div class="nline"><h2 style="margin:0">Multiplier <i>m</i></h2><output id="tc-mBig">2.00</output></div>
+      <input type="range" id="tc-mIn" min="0" max="100" step="0.01" value="2" aria-label="Multiplier m">
+      <div class="segbtns" id="tc-mPresets" style="margin-top:10px">
+        <button class="btn sm" data-m="2">2: cardioid</button>
+        <button class="btn sm" data-m="3">3: nephroid</button>
+        <button class="btn sm" data-m="5">5</button>
+        <button class="btn sm" data-m="21">21</button>
+        <button class="btn sm" data-m="51" data-n="200">51 with N = 200</button>
+        <button class="btn sm" data-m="99" data-n="200">99 with N = 200</button>
+      </div>
+      <p class="info" id="tc-curveOut"></p>
+    </div>
+
+    <div class="group">
+      <div class="nline"><h2 style="margin:0">Points <i>N</i></h2><output id="tc-nOut">200</output></div>
+      <div class="nctl">
+        <button class="btn step" id="tc-nDown" aria-label="One point fewer">−</button>
+        <input type="range" id="tc-nIn" min="2" max="720" step="1" value="200" aria-label="Number of points">
+        <button class="btn step" id="tc-nUp" aria-label="One point more">+</button>
+      </div>
+      <div class="ctl" style="margin-top:12px"><label for="tc-speed">How fast <i>m</i> grows <output id="tc-spOut">1×</output></label>
+        <input type="range" id="tc-speed" min="0.1" max="4" step="0.05" value="1"></div>
+      <div class="segbtns" id="tc-colors" style="margin-top:10px">
+        <button class="btn sm on" data-c="rainbow">Rainbow</button>
+        <button class="btn sm" data-c="single">One colour</button>
+      </div>
+      <div class="checks" style="margin-top:8px"><label><input type="checkbox" id="tc-cPoints" checked> Points and numbers</label></div>
+    </div>
+
+    <div class="group">
+      <h2>Follow one point</h2>
+      <p class="fnote" style="margin-top:0">Click a point on the circle. With a whole-number <i>m</i>, you’ll see where repeated multiplication takes it: <i>k</i>, <i>mk</i>, <i>m</i>²<i>k</i>… until it comes back round.</p>
+      <p class="info" id="tc-orbitOut">No point selected.</p>
+    </div>
+
+    <div class="group help">
+      <h2>What to notice</h2>
+      <p><b>Curves from straight lines.</b> No curve is drawn, only straight chords, but their envelope traces one. For whole <i>m</i> it is an epicycloid with <i>m</i> − 1 cusps: a heart-shaped cardioid for 2, a kidney-shaped nephroid for 3. The cardioid is the same shape as the main body of the Mandelbrot set.</p>
+      <p><b>Patterns repeat.</b> Multiplying by <i>m</i> and by <i>m</i> + <i>N</i> gives the same picture, because only the remainder mod <i>N</i> matters. When <i>m</i> − 1 shares a factor with <i>N</i>, you get striking symmetric patterns, like 51 or 99 with <i>N</i> = 200.</p>
+      <p><b>Orbits are cycles.</b> Following a point under repeated multiplication always ends in a loop, for the same reason the cat comes back in Chaos with cats: there are only finitely many places to go.</p>
+    </div>
+  </aside>
+</div>
+</section>

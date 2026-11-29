@@ -1,0 +1,82 @@
+<section class="demo" id="d-logistic" aria-label="The road to chaos" hidden>
+<div class="app">
+  <div class="stage" id="lg-stage">
+    <canvas id="lg-cv" aria-label="Bifurcation diagram, cobweb plot and time series of the logistic map"></canvas>
+    <div class="tools">
+      <button class="tool icon" id="lg-back" aria-label="Step back" title="Step back (Left arrow)"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M11.6 2.4a.8.8 0 0 1 .4.7v9.8a.8.8 0 0 1-1.2.7L3.6 8.7a.8.8 0 0 1 0-1.4l7.2-4.9a.8.8 0 0 1 .8 0z"/></svg></button>
+      <button class="tool icon" id="lg-play" aria-label="Keep stepping" title="Keep stepping (Space)"></button>
+      <button class="tool icon" id="lg-fwd" aria-label="Step forward" title="Step forward (Right arrow)"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4.4 2.4a.8.8 0 0 0-.4.7v9.8a.8.8 0 0 0 1.2.7l7.2-4.9a.8.8 0 0 0 0-1.4L5.2 2.4a.8.8 0 0 0-.8 0z"/></svg></button>
+      <span class="tstep" id="lg-stepOut">n = 0</span>
+      <button class="tool" id="lg-reset">Reset</button>
+    </div>
+  </div>
+  <aside class="panel">
+    <h1>The road to <em>chaos</em></h1>
+    <p class="intro">The logistic map <span class="f"><i>x</i><sub><i>n</i>+1</sub> = <i>r</i> · <i>x<sub>n</sub></i> (1 − <i>x<sub>n</sub></i>)</span> is a toy model of a population that grows but is held back by crowding. Turn one knob, the growth rate <i>r</i>, and its long-run behaviour goes from calm to repeating to chaotic.</p>
+
+    <div class="group">
+      <div class="nline"><h2 style="margin:0">Growth rate <i>r</i></h2><output id="lg-rOut">3.2000</output></div>
+      <div class="nctl">
+        <button class="btn step" id="lg-rDown" aria-label="Lower r by 0.001">−</button>
+        <input type="range" id="lg-rIn" min="1" max="4" step="0.0001" value="3.2" aria-label="Growth rate r">
+        <button class="btn step" id="lg-rUp" aria-label="Raise r by 0.001">+</button>
+      </div>
+      <p class="fnote">You can also drag across the bifurcation diagram at the top, and scroll on it to zoom.</p>
+      <div class="segbtns" id="lg-rPresets">
+        <button class="btn sm" data-r="2.8">Settles (2.8)</button>
+        <button class="btn sm" data-r="3.2">Period 2 (3.2)</button>
+        <button class="btn sm" data-r="3.5">Period 4 (3.5)</button>
+        <button class="btn sm" data-r="3.9">Chaos (3.9)</button>
+        <button class="btn sm" data-r="3.8284">Period-3 window</button>
+        <button class="btn sm" data-r="4">Full chaos (4)</button>
+      </div>
+    </div>
+
+    <div class="group">
+      <h2>Two starting values</h2>
+      <div class="ctl"><label for="lg-x0In">Orange starts at <i>x</i>₀ = <output id="lg-x0Out">0.200</output></label>
+        <input type="range" id="lg-x0In" min="0.01" max="0.99" step="0.001" value="0.2"></div>
+      <p class="fnote" style="margin-bottom:6px">Blue starts a tiny distance away:</p>
+      <div class="segbtns" id="lg-deltas">
+        <button class="btn sm" data-d="0.01">0.01</button>
+        <button class="btn sm" data-d="0.000001">0.000001</button>
+        <button class="btn sm on" data-d="0.0000000001">10⁻¹⁰</button>
+      </div>
+      <div class="stats" style="margin-top:12px">
+        <span>Orange <i>x</i><sub><i>n</i></sub></span><b id="lg-aOut"></b>
+        <span>Blue <i>x</i><sub><i>n</i></sub></span><b id="lg-bOut"></b>
+        <span>Gap between them</span><b id="lg-gapOut"></b>
+      </div>
+    </div>
+
+    <div class="group">
+      <h2>Long-run behaviour at this <i>r</i></h2>
+      <div class="stats">
+        <span>What happens</span><b id="lg-behOut"></b>
+        <span>Lyapunov exponent</span><b id="lg-lyOut"></b>
+      </div>
+      <p class="fnote">The Lyapunov exponent measures how fast nearby starts separate. Negative: they converge. Positive: errors grow exponentially, which is chaos.</p>
+    </div>
+
+    <div class="group">
+      <h2>Diagram view</h2>
+      <div class="segbtns">
+        <button class="btn sm" id="lg-zFull">Whole range</button>
+        <button class="btn sm" id="lg-zCascade">Period-doubling cascade</button>
+        <button class="btn sm" id="lg-zWindow">Period-3 window</button>
+        <button class="btn sm" id="lg-zOut">Zoom out</button>
+      </div>
+      <div class="ctl" style="margin-top:12px"><label for="lg-speed">Stepping speed <output id="lg-spOut">1×</output></label>
+        <input type="range" id="lg-speed" min="0.25" max="4" step="0.05" value="1"></div>
+    </div>
+
+    <div class="group help">
+      <h2>What to notice</h2>
+      <p><b>Period doubling.</b> Below <i>r</i> = 3 the population settles on one value. At 3 it splits into a 2-cycle, at about 3.449 into 4, then 8, 16… The splits come faster and faster, each gap about 4.669 times shorter than the last (Feigenbaum’s constant, the same for a huge family of systems).</p>
+      <p><b>Chaos with order inside.</b> Past about 3.57 the values never repeat, yet narrow windows of order appear, most famously a stable 3-cycle near 3.83. Zoom into a window and the whole diagram reappears in miniature.</p>
+      <p><b>Sensitive dependence.</b> Set a chaotic <i>r</i> and step forward: the orange and blue starts, 10⁻¹⁰ apart, agree for a while, then go completely separate ways. Same rule, no randomness, still unpredictable.</p>
+      <p>Keys: arrow keys step, Space plays.</p>
+    </div>
+  </aside>
+</div>
+</section>
