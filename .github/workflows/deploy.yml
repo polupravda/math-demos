@@ -25,7 +25,10 @@ jobs:
         with:
           node-version-file: .nvmrc
           cache: npm
-      - run: npm ci
+      # --ignore-scripts: the site build needs no install scripts. The ones that exist belong to the narration
+      # recording tools (kokoro-js → onnxruntime-node, sharp), which try to download platform binaries and
+      # aren't used here: narration is recorded on a developer's machine (npm run voice) and committed.
+      - run: npm ci --ignore-scripts
       - run: npm run build
       - uses: actions/upload-pages-artifact@v4
         with:
