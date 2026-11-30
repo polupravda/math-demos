@@ -49,7 +49,7 @@ export default function App() {
         {route.section === 'learn' && !concept && <ConceptsHome />}
         {concept && (
           <section className="concept" aria-label={concept.title}>
-            <ConceptView concept={concept} block={block} />
+            <ConceptView key={concept.name} concept={concept} block={block} />
           </section>
         )}
         {route.section === 'reference' && <CharacterReference />}

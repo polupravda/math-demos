@@ -1,0 +1,457 @@
+import type { ReactNode } from 'react';
+import { blobPath } from '../../kid/Blob';
+import { int, pick, shuffle } from '../../practice/random';
+import type { ExerciseBlock, Question } from '../../practice/types';
+import { PyramidInput, makePyramid, noCross, type PyramidPuzzle } from './Pyramid';
+import {
+  Bond, CompareBars, CompareCut, CupIcon, CupPicture, FamilyTowers, MiniTowers, SplitTower, TowersPicture, familySentence, type Family,
+} from './Towers';
+
+/*
+ * "Part-whole and fact families" (docs/curriculum.md, P1.3): a number splits into two parts, and the parts make the
+ * whole again. From that come the four facts of a fact family (3 + 4 = 7, 4 + 3 = 7, 7 − 3 = 4, 7 − 4 = 3), the
+ * missing part, and "how many more?".
+ *
+ * Three of these change something the child already knows, so each gets an interactive level before it's asked in
+ * numbers (see "Show it before you change it" in docs/design-decisions.md):
+ *   - a number is also two parts             → Split the tower,          then Missing part
+ *   - parts turn around; − takes a part away → Turn it, take it away,    then Fact families
+ *   - "how many more?" is a missing part too → Cut it to size,           then How many more?
+ *
+ * Numbers stay within 10 where the child works with blocks, and within 20 without crossing a ten in numbers
+ * (crossing ten is the next Concept). Spoken lines leave out the numbers when they're on screen, so the number of
+ * recordings stays small; explanations give the rule.
+ */
+
+const Op = ({ children }: { children: ReactNode }) => <span className="q-op">{children}</span>;
+type Verdict = 'right' | 'wrong' | null;
+
+/** A whole and two parts. Within 10: any split. Within 20: parts that add up without crossing a ten. */
+function split(max: 10 | 20, minWhole = 3): { n: number; a: number; b: number } {
+  for (;;) {
+    const n = max === 10 ? int(minWhole, 10) : int(11, 20);
+    const a = int(1, n - 1), b = n - a;
+    if (max === 20 && !noCross(a, b)) continue;
+    return { n, a, b };
+  }
+}
+
+/** "7 = 3 + 4" as a picture equation; any of the numbers can be '?'. */
+const Fact = ({ x, op, y, z }: { x: number | string; op: '+' | '−'; y: number | string; z: number | string }) => (
+  <span className="pw-fact"><b>{x}</b> <Op>{op}</Op> <b>{y}</b> <Op>=</Op> <b>{z}</b></span>
+);
+
+const MISSING_PART = 'The two parts make the whole. Count on from the part you know up to the whole.';
+const WHOLE_RULE = 'Put the two parts together to make the whole.';
+
+/* ---------- level 1: split the tower (interactive) ---------- */
+
+const split1: ExerciseBlock = {
+  id: 'split',
+  title: 'Split the tower',
+  goal: 'Tap a block to split a tower into two parts, so that one part has the number asked for. The parts make the whole.',
+  thumb: <MiniTowers ns={[3, 4]} unit={7} />,
+  generate: (i) => {
+    const n = i < 2 ? int(4, 7) : int(6, 10), p = int(1, n - 1);
+    const Input = (q: { value: number | null; onChange: (v: number | null) => void; disabled: boolean; verdict?: Verdict }) => <SplitTower n={n} {...q} />;
+    return {
+      key: `split-${n}-${p}`,
+      prompt: <><b>{n}</b> <Op>=</Op> <b>{p}</b> <Op>+</Op> ?</>,
+      say: `Tap a block to split the tower. Make a part of ${p}.`,
+      answer: {
+        kind: 'custom', initial: null, Input,
+        ready: (v: number | null) => v !== null,
+        check: (v: number | null) => v !== null && (v === p || n - v === p),
+        solution: p,
+      },
+      explanation: 'The block you tap steps out with every block above it. Count the blocks in each part: together they make the whole.',
+    };
+  },
+};
+
+/* ---------- level 2: the missing part ---------- */
+
+const missing: ExerciseBlock = {
+  id: 'missing',
+  title: 'Missing part',
+  goal: 'Find the missing part of a number bond (whole 7, part 3: the other part is 4), or the whole from two parts; first within 10, then to 20.',
+  thumb: <span className="thumb-bond"><Bond whole={7} a={3} b="?" /></span>,
+  generate: (i) => {
+    if (i < 3) {
+      const { n, a, b } = split(10, 4);
+      if (i === 2) {
+        return {
+          key: `whole-${a}-${b}`,
+          prompt: <><b>{a}</b> <Op>+</Op> <b>{b}</b> <Op>=</Op> ?</>,
+          say: 'What is the whole?',
+          visual: <Bond whole="?" a={a} b={b} />,
+          answer: { kind: 'number', value: n },
+          explanation: WHOLE_RULE,
+        };
+      }
+      return {
+        key: `part-${n}-${a}`,
+        prompt: <><b>{n}</b> <Op>=</Op> <b>{a}</b> <Op>+</Op> ?</>,
+        say: 'What is the missing part?',
+        visual: <Bond whole={n} a={a} b="?" />,
+        answer: { kind: 'number', value: b },
+        explanation: MISSING_PART,
+      };
+    }
+    const { n, a, b } = split(20);
+    if (i === 3) {
+      return { key: `part20-${n}-${a}`, prompt: <><b>{n}</b> <Op>=</Op> <b>{a}</b> <Op>+</Op> ?</>, say: 'What is the missing part?', answer: { kind: 'number', value: b }, explanation: MISSING_PART };
+    }
+    return { key: `part20b-${n}-${b}`, prompt: <>? <Op>+</Op> <b>{b}</b> <Op>=</Op> <b>{n}</b></>, say: 'What number is missing?', answer: { kind: 'number', value: a }, explanation: MISSING_PART };
+  },
+};
+
+/* ---------- level 3: turn it around, take it away (interactive) ---------- */
+
+type FamilyGoal = 'turn' | 'away0' | 'away1' | 'away1-blank';
+
+function familyHands(goal: FamilyGoal): Question {
+  let a: number, b: number;
+  do { a = int(1, 7); b = int(1, 9 - a + 1); } while (a === b || a + b > 10 || a + b < 4);
+  const n = a + b;
+  const parts: [number, number] = [a, b];
+  const target: Family = goal === 'turn' ? { turned: true, away: null } : { turned: false, away: goal === 'away0' ? 0 : 1 };
+  const want = familySentence(parts, target);
+  const prompt = goal === 'turn' ? <Fact x={b} op="+" y={a} z="?" />
+    : goal === 'away0' ? <Fact x={n} op="−" y={a} z="?" />
+      : goal === 'away1' ? <Fact x={n} op="−" y={b} z="?" />
+        : <Fact x={n} op="−" y="?" z={a} />;
+  const Input = (q: { value: Family; onChange: (v: Family) => void; disabled: boolean; verdict?: Verdict }) => <FamilyTowers parts={parts} {...q} />;
+  return {
+    key: `hands-${goal}-${a}-${b}`,
+    prompt,
+    say: goal === 'turn' ? 'Turn the towers around to make this.' : 'Tap a part to take it away. Make this.',
+    answer: {
+      kind: 'custom', initial: { turned: false, away: null } as Family, Input,
+      check: (v: Family) => familySentence(parts, v).every((x, k) => x === want[k]),
+      solution: target,
+    },
+    explanation: goal === 'turn'
+      ? 'Turning the parts around doesn’t change the whole: both ways make the same number.'
+      : 'Take one part away from the whole, and the other part is left.',
+  };
+}
+
+const turn: ExerciseBlock = {
+  id: 'turn',
+  title: 'Turn it around, take it away',
+  goal: 'Turn two parts around (3 + 4 and 4 + 3 make the same whole), or take a part away (7 − 3 leaves 4), to make the fact shown.',
+  thumb: <span className="thumb-num">⇄</span>,
+  generate: (i) => familyHands((['turn', 'away0', 'away1', 'away1-blank'] as const)[i < 4 ? i : int(0, 3)]),
+};
+
+/* ---------- level 4: fact families ---------- */
+
+const FAMILY_RULE = 'A fact family uses the same three numbers. The two parts add up to the whole, and taking a part from the whole leaves the other part.';
+
+/** The four facts of a family, as [x, op, y, z]. */
+const factsOf = (n: number, a: number, b: number) =>
+  [[a, '+', b, n], [b, '+', a, n], [n, '−', a, b], [n, '−', b, a]] as [number, '+' | '−', number, number][];
+
+function blankFact(n: number, a: number, b: number) {
+  const [x, op, y, z] = pick(factsOf(n, a, b));
+  const at = int(0, 2);
+  const vals = [x, y, z];
+  const shown = vals.map((v, k) => (k === at ? '?' : v));
+  return { fact: <Fact x={shown[0]} op={op} y={shown[1]} z={shown[2]} />, value: vals[at], key: `${x}${op}${y}=${z}@${at}` };
+}
+
+const family: ExerciseBlock = {
+  id: 'family',
+  title: 'Fact families',
+  goal: 'Use the three numbers of a fact family to finish its facts, and spot a fact that doesn’t belong.',
+  thumb: <span className="thumb-num">3·4·7</span>,
+  generate: (i) => {
+    switch (i % 4) {
+      case 0: {
+        const { n, a, b } = split(10, 4);
+        const f = blankFact(n, a, b);
+        return { key: `fam-${f.key}`, prompt: f.fact, say: 'What number is missing?', visual: <Bond whole={n} a={a} b={b} />, answer: { kind: 'number', value: f.value }, explanation: FAMILY_RULE };
+      }
+      case 1: {
+        const { n, a, b } = split(i < 2 ? 10 : 20, 4);
+        return {
+          key: `use-${n}-${a}`,
+          prompt: <><Fact x={a} op="+" y={b} z={n} /> <Op>→</Op> <Fact x={n} op="−" y={a} z="?" /></>,
+          say: 'Use the first fact to find the missing number.',
+          answer: { kind: 'number', value: b },
+          explanation: 'If two parts make the whole, taking one part away leaves the other.',
+        };
+      }
+      case 2: {
+        // Choosing is the point: which one doesn't belong?
+        let s = split(10, 5);
+        while (s.a === s.b) s = split(10, 5);
+        const { n, a, b } = s;
+        const right = shuffle(factsOf(n, a, b)).slice(0, 2).map(([x, op, y, z]) => <Fact x={x} op={op} y={y} z={z} />);
+        const wrong = pick([<Fact x={n} op="+" y={a} z={b} />, <Fact x={a} op="−" y={b} z={n} />, <Fact x={b} op="−" y={n} z={a} />]);
+        const order = shuffle([0, 1, 2]);
+        const options = [wrong, ...right];
+        return {
+          key: `odd-${n}-${a}-${Math.random().toString(36).slice(2, 6)}`,
+          prompt: <>✗ ?</>,
+          say: 'Which fact is not in this family?',
+          visual: <Bond whole={n} a={a} b={b} />,
+          answer: { kind: 'choice', options: order.map((k) => options[k]), correct: order.indexOf(0) },
+          explanation: 'In a family fact, the two parts add up to the whole, or a part is taken from the whole. The whole is never a part.',
+        };
+      }
+      default: {
+        const { n, a, b } = split(20);
+        const f = blankFact(n, a, b);
+        return {
+          key: `fam20-${f.key}`,
+          prompt: <><span className="pw-family">{a} · {b} · {n}</span> <Op>→</Op> {f.fact}</>,
+          say: 'What number is missing?',
+          answer: { kind: 'number', value: f.value },
+          explanation: FAMILY_RULE,
+        };
+      }
+    }
+  },
+};
+
+/* ---------- level 5: cut it to size (interactive) ---------- */
+
+const cut: ExerciseBlock = {
+  id: 'cut',
+  title: 'Cut it to size',
+  goal: 'Tap a block of the taller tower to cut it down to the height of the other tower. The piece cut off is how many more.',
+  thumb: <MiniTowers ns={[3, 5]} unit={7} />,
+  generate: (i) => {
+    const tall = i < 2 ? int(4, 7) : int(6, 10), short = int(1, tall - 1);
+    const Input = (q: { value: number | null; onChange: (v: number | null) => void; disabled: boolean; verdict?: Verdict }) => <CompareCut tall={tall} short={short} {...q} />;
+    return {
+      key: `cut-${tall}-${short}`,
+      prompt: <><b>{tall}</b> <Op>=</Op> <b>{short}</b> <Op>+</Op> ?</>,
+      say: 'Tap a block to cut the taller tower down to the height of the other one.',
+      answer: {
+        kind: 'custom', initial: null, Input,
+        ready: (v: number | null) => v !== null,
+        check: (v: number | null) => v === short,
+        solution: short,
+      },
+      explanation: 'Line the towers up. The blocks that stick out over the shorter tower are how many more the taller one has.',
+    };
+  },
+};
+
+/* ---------- level 6: how many more? ---------- */
+
+const BARS_RULE = 'The longer bar is the whole. The shorter bar is one part, and the difference is the other part.';
+
+const more: ExerciseBlock = {
+  id: 'more',
+  title: 'How many more?',
+  goal: 'Compare two numbers: how many more, how many in all, how many fewer. First with towers, then with bar models, up to 20.',
+  thumb: <svg className="icon" width="40" height="30" viewBox="0 0 40 30" aria-hidden="true"><rect x="2" y="3" width="36" height="10" rx="3" fill="#FFD9B5" /><rect x="2" y="17" width="22" height="10" rx="3" fill="#C4D8FF" /><rect x="25" y="17" width="13" height="10" rx="3" fill="#FFF6DA" stroke="#B58900" strokeDasharray="2.5 2" /></svg>,
+  generate: (i) => {
+    const k = i % 5;
+    if (k === 0) {
+      const tall = int(3, 10), short = int(1, tall - 1);
+      return {
+        key: `more-towers-${tall}-${short}`,
+        prompt: <><b>{tall}</b> <Op>=</Op> <b>{short}</b> <Op>+</Op> ?</>,
+        say: 'How many more blocks are in the taller tower?',
+        visual: <TowersPicture ns={[short, tall]} />,
+        answer: { kind: 'number', value: tall - short },
+        explanation: 'Line the towers up. The blocks that stick out over the shorter tower are how many more the taller one has.',
+      };
+    }
+    const { n: big, a: small, b: diff } = split(k === 1 ? 10 : 20, 3);
+    const ask = k <= 2 ? 'diff' : k === 3 ? 'big' : 'small';
+    return {
+      key: `bars-${ask}-${big}-${small}`,
+      prompt: ask === 'diff' ? <><b>{big}</b> <Op>=</Op> <b>{small}</b> <Op>+</Op> ?</> : ask === 'big' ? <><b>{small}</b> <Op>+</Op> <b>{diff}</b> <Op>=</Op> ?</> : <><b>{big}</b> <Op>−</Op> <b>{diff}</b> <Op>=</Op> ?</>,
+      say: ask === 'diff' ? 'How much longer is the top bar?' : ask === 'big' ? 'How long is the top bar?' : 'How long is the bottom bar?',
+      visual: <CompareBars big={big} small={small} ask={ask} />,
+      answer: { kind: 'number', value: ask === 'diff' ? diff : ask === 'big' ? big : small },
+      explanation: BARS_RULE,
+    };
+  },
+};
+
+/* ---------- level 7: predict — what's under the cup? ---------- */
+
+const CUP_SAY = 'The number on top tells how many blocks there are in all. How many are under the cup?';
+const SIGNS = [<span className="q-sign">&lt;</span>, <span className="q-sign">=</span>, <span className="q-sign">&gt;</span>];
+const Circle = () => <span className="q-circle" aria-label="which sign?" />;
+
+/** Which sign, without working anything out: what does turning, adding or taking away do? */
+function signQuestion(): Question {
+  const kind = pick(['turn', 'add', 'take', 'bigger-part', 'take-more'] as const);
+  let a = int(2, 8), b = int(1, 9 - a);
+  if (a === b) b = a > 1 ? a - 1 : a + 1;
+  const c = b + int(1, Math.max(1, 9 - a - b)) ; // a bigger second part
+  const n = a + b;
+  const flip = Math.random() < 0.5; // which side the expression is on
+  let left: ReactNode, right: ReactNode, cmp: number, explanation: string;
+  switch (kind) {
+    case 'turn': left = <><b>{a}</b> <Op>+</Op> <b>{b}</b></>; right = <><b>{b}</b> <Op>+</Op> <b>{a}</b></>; cmp = 0; explanation = 'Turning the parts around doesn’t change the whole.'; break;
+    case 'add': left = <><b>{a}</b> <Op>+</Op> <b>{b}</b></>; right = <b>{a}</b>; cmp = 1; explanation = 'Adding a part makes more.'; break;
+    case 'take': left = <><b>{n}</b> <Op>−</Op> <b>{b}</b></>; right = <b>{n}</b>; cmp = -1; explanation = 'Taking a part away leaves less.'; break;
+    case 'bigger-part': left = <><b>{a}</b> <Op>+</Op> <b>{b}</b></>; right = <><b>{a}</b> <Op>+</Op> <b>{c}</b></>; cmp = -1; explanation = 'Both start with the same number. The one that adds the bigger part makes more.'; break;
+    default: left = <><b>{a + c}</b> <Op>−</Op> <b>{b}</b></>; right = <><b>{a + c}</b> <Op>−</Op> <b>{c}</b></>; cmp = 1; explanation = 'Both start with the same number. Taking more away leaves less.';
+  }
+  if (flip) { [left, right] = [right, left]; cmp = -cmp; }
+  return {
+    key: `sign-${kind}-${a}-${b}-${c}-${flip}`,
+    prompt: <>{left} <Circle /> {right}</>,
+    say: 'Which sign goes in the circle?',
+    answer: { kind: 'choice', options: SIGNS, correct: cmp + 1 },
+    explanation: `${explanation} You don’t need to work it out!`,
+  };
+}
+
+function cupQuestion(max: 10 | 20): Question {
+  for (;;) {
+    const total = max === 10 ? int(4, 10) : int(11, 20);
+    const shown = int(1, Math.min(10, total - 1));
+    if (max === 20 && !noCross(shown, total - shown)) continue;
+    return {
+      key: `cup-${total}-${shown}`,
+      prompt: <><CupIcon size={48} /> <Op>=</Op> ?</>,
+      say: CUP_SAY,
+      visual: <CupPicture total={total} shown={shown} />,
+      answer: { kind: 'number', value: total - shown },
+      explanation: 'The blocks you can see and the blocks under the cup make the whole. The missing part is under the cup.',
+    };
+  }
+}
+
+const cup: ExerciseBlock = {
+  id: 'cup',
+  title: 'What’s under the cup?',
+  goal: 'Predict: how many blocks hide under a cup when you know how many there are in all; and choose <, = or > without working anything out.',
+  thumb: <CupIcon size={34} />,
+  generate: (i) => {
+    switch (i) {
+      case 0: return cupQuestion(10);
+      case 1: return signQuestion();
+      case 2: return cupQuestion(10);
+      case 3: return signQuestion();
+      default: return cupQuestion(20);
+    }
+  },
+};
+
+/* ---------- level 8: puzzle — number pyramids ---------- */
+
+const PyramidIcon = ({ size = 34 }: { size?: number }) => (
+  <svg className="icon" width={size} height={size} viewBox="0 0 48 48" aria-hidden="true">
+    {[[17, 4], [8, 18], [26, 18], [0, 32], [17, 32], [34, 32]].map(([x, y], k) => <rect key={k} x={x + 1} y={y + 1} width="13" height="12" rx="3" fill={k === 0 ? '#FFF6DA' : '#fff'} stroke={k === 0 ? '#FFC531' : '#C9C5DD'} strokeWidth="2" />)}
+  </svg>
+);
+
+function pyramidQuestion(puzzle: PyramidPuzzle, stumper = false): Question {
+  const solution = puzzle.solution.map(String);
+  const initial = puzzle.solution.map((n, k) => (puzzle.given[k] ? String(n) : ''));
+  return {
+    key: `pyr-${solution.join('.')}-${puzzle.given.map(Number).join('')}`,
+    prompt: <><PyramidIcon size={44} /> ?</>,
+    say: stumper ? 'A tricky pyramid! Each brick is the two bricks under it added together.' : 'Fill in the number pyramid. Each brick is the two bricks under it added together.',
+    answer: {
+      kind: 'custom', initial,
+      Input: (p: { value: string[]; onChange: (v: string[]) => void; disabled: boolean; onSubmit?: () => void; verdict?: Verdict }) => <PyramidInput puzzle={puzzle} {...p} />,
+      ready: (v: string[]) => v.every((x) => x !== ''),
+      check: (v: string[]) => v.every((x, k) => Number(x) === puzzle.solution[k]),
+      solution,
+    },
+    explanation: stumper
+      ? 'The middle bottom brick is added in twice on the way to the top. Take the two corners away from the top, then halve what is left.'
+      : 'Add two bricks to get the brick above them. If you know a brick and one brick under it, the other one is the missing part.',
+  };
+}
+
+const pyramid: ExerciseBlock = {
+  id: 'pyramid',
+  title: 'Number pyramids',
+  goal: 'Fill in number pyramids: each brick is the sum of the two bricks under it. Later ones need finding missing parts.',
+  thumb: <PyramidIcon size={30} />,
+  generate: (i) => pyramidQuestion(makePyramid([0, 1, 1, 2, 2][Math.min(i, 4)])),
+};
+
+/* ---------- stretch ---------- */
+
+const stretchQuestions: (() => Question)[] = [
+  // Both sides of = are the same: the answer isn't the total of everything.
+  () => {
+    const { n, a, b } = split(10, 5);
+    let c = int(1, n - 1);
+    while (c === a || c === b) c = int(1, n - 1);
+    return {
+      key: `balance-${a}-${b}-${c}`,
+      prompt: <><b>{a}</b> <Op>+</Op> <b>{b}</b> <Op>=</Op> <b>{c}</b> <Op>+</Op> ?</>,
+      say: 'What number makes both sides the same? Careful!',
+      answer: { kind: 'number', value: n - c },
+      explanation: 'The equals sign means both sides make the same number. Work out the left side first, then find the missing part on the right.',
+    };
+  },
+  // Tens make tens: 70 = 40 + 30.
+  () => {
+    const { n, a } = split(10, 3);
+    return {
+      key: `tens-${n}-${a}`,
+      prompt: <><b>{n * 10}</b> <Op>=</Op> <b>{a * 10}</b> <Op>+</Op> ?</>,
+      say: 'What is the missing part?',
+      answer: { kind: 'number', value: (n - a) * 10 },
+      explanation: 'Think in tens: the whole and the parts are all tens, so it works just like the ones.',
+    };
+  },
+  // A number is its tens and its ones.
+  () => {
+    const t = int(2, 9), o = int(1, 9), n = t * 10 + o;
+    return Math.random() < 0.5
+      ? { key: `pv-o-${n}`, prompt: <><b>{n}</b> <Op>=</Op> <b>{t * 10}</b> <Op>+</Op> ?</>, say: 'What is the missing part?', answer: { kind: 'number', value: o }, explanation: 'A number is made of its tens and its ones.' }
+      : { key: `pv-t-${n}`, prompt: <><b>{n}</b> <Op>=</Op> ? <Op>+</Op> <b>{o}</b></>, say: 'What number is missing?', answer: { kind: 'number', value: t * 10 }, explanation: 'A number is made of its tens and its ones.' };
+  },
+  // Three parts.
+  () => {
+    const a = int(1, 4), b = int(1, 4), c = int(1, 9 - a - b + 1);
+    const n = a + b + c;
+    return {
+      key: `three-${a}-${b}-${c}`,
+      prompt: <><b>{n}</b> <Op>=</Op> <b>{a}</b> <Op>+</Op> <b>{b}</b> <Op>+</Op> ?</>,
+      say: 'What is the missing part?',
+      answer: { kind: 'number', value: c },
+      explanation: 'Add the parts you know first. Then find what’s missing to make the whole.',
+    };
+  },
+  // A pyramid that plain steps can't finish.
+  () => pyramidQuestion(makePyramid(0, true), true),
+  // A family fact to 20 with the part missing in the middle.
+  () => {
+    const { n, a, b } = split(20);
+    return {
+      key: `s-mid-${n}-${a}`,
+      prompt: <Fact x={n} op="−" y="?" z={b} />,
+      say: 'What number is missing?',
+      answer: { kind: 'number', value: a },
+      explanation: 'Taking a part away from the whole leaves the other part. So the missing number is the part that isn’t there.',
+    };
+  },
+];
+
+const stretch: ExerciseBlock = {
+  id: 'stretch',
+  title: 'Stretch: tricky questions',
+  goal: 'Harder and sneakier: both sides of =, bonds of tens, three parts, a pyramid with the middle missing, and families to 20.',
+  stretch: true,
+  thumb: <span className="thumb-stretch">?!</span>,
+  generate: () => pick(stretchQuestions)(),
+};
+
+export const blocks: ExerciseBlock[] = [split1, missing, turn, family, cut, more, cup, pyramid, stretch];
+
+/** The playground's picture in the dock. */
+export const playThumb = (
+  <span className="thumb-play">
+    <svg viewBox="0 0 100 100" aria-hidden="true"><path d={blobPath(23)} fill="#FFE3C8" /></svg>
+    <MiniTowers ns={[3, 4]} unit={6} />
+  </span>
+);

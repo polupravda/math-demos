@@ -51,12 +51,31 @@ export const concepts: Concept[] = [
     blocks: [
       { id: 'compare', title: 'Greater or less?' },
       { id: 'line', title: 'Where on the line?' },
+      { id: 'make', title: 'Make the hundred square' },
       { id: 'square', title: 'The hundred square' },
       { id: 'predict', title: 'Which ten is closer?' },
       { id: 'path', title: 'Number paths' },
       { id: 'stretch', title: 'Stretch: tricky questions', stretch: true },
     ],
     load: () => import('./number-line').then((m) => m.default),
+  },
+  {
+    name: 'part-whole',
+    title: 'Part-whole and fact families',
+    blurb: 'Split a number into two parts, turn the parts around and take one away, find the missing part, compare with “how many more?”, and solve number pyramids.',
+    colour: '#42B649',
+    blocks: [
+      { id: 'split', title: 'Split the tower' },
+      { id: 'missing', title: 'Missing part' },
+      { id: 'turn', title: 'Turn it around, take it away' },
+      { id: 'family', title: 'Fact families' },
+      { id: 'cut', title: 'Cut it to size' },
+      { id: 'more', title: 'How many more?' },
+      { id: 'cup', title: 'What’s under the cup?' },
+      { id: 'pyramid', title: 'Number pyramids' },
+      { id: 'stretch', title: 'Stretch: tricky questions', stretch: true },
+    ],
+    load: () => import('./part-whole').then((m) => m.default),
   },
 ];
 

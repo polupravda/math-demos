@@ -12,6 +12,7 @@ import { HundredPiece, PieceChoice, type PieceCell } from './HundredPiece';
 import { NumberLine, NumberLineTap, type LineSpec } from './NumberLine';
 import { PathInput, makePath, type PathPuzzle } from './NumberPath';
 import MiniSquare from './MiniSquare';
+import { SquareWalk, TrackCutter, walkStart, walkTo, type Walk } from './SquareMaker';
 
 /*
  * "Number line and hundred square" (docs/curriculum.md, P1.2): compare and order numbers to 100, find them on a
@@ -168,7 +169,92 @@ const line: ExerciseBlock = {
   },
 };
 
-/* ---------- level 3: the hundred square ---------- */
+/* ---------- level 3: make the hundred square (interactive) ---------- */
+
+/*
+ * The hundred square changes how numbers are laid out: the long row is cut after every ten, so one step down is
+ * 10 more. Before the next level asks for that in numbers, the child makes it happen: cuts a number track into rows
+ * of ten, then walks the counter on the square and watches the number sentence follow. See "Show it before you
+ * change it" in docs/design-decisions.md.
+ */
+
+const CUT_SAY = 'Cut the long row after every ten. Tap the box where a row ends.';
+const WALK_SAY = 'Move the counter to the answer. Use the arrows.';
+
+function cutQuestion(tens: 2 | 3): Question {
+  const t = int(0, 10 - tens);
+  const from = t * 10 + 1, count = tens * 10;
+  const solution = Array.from({ length: tens - 1 }, (_, k) => k * 10 + 9);
+  return {
+    key: `cut-${from}-${count}`,
+    prompt: <><Num n={from} /> <Op>…</Op> <Num n={from + count - 1} /> <Op>→</Op> <MiniSquare size={44} /></>,
+    say: CUT_SAY,
+    answer: {
+      kind: 'custom', initial: [] as number[],
+      Input: (p: { value: number[]; onChange: (v: number[]) => void; disabled: boolean; verdict?: 'right' | 'wrong' | null }) => <TrackCutter from={from} count={count} {...p} />,
+      ready: (v: number[]) => v.length === tens - 1,
+      check: (v: number[]) => v.length === solution.length && v.every((c, k) => c === solution[k]),
+      solution,
+    },
+    explanation: 'Every row ends with a number that ends in 0: 10, 20, 30. Cut there, and the numbers under each other end in the same digit.',
+  };
+}
+
+const WALK_EXPLAIN: Record<string, string> = {
+  '10': 'One step down is 10 more. It’s the same as 10 steps to the right.',
+  '-10': 'One step up is 10 less.',
+  '20': 'Two steps down are 20 more.',
+  '-20': 'Two steps up are 20 less.',
+  'down-right': 'Go down for the tens, then right for the ones.',
+  'up-left': 'Go up for the tens, then left for the ones.',
+  '9': 'One step down is 10 more. Then one step left is 1 less. So you went 9 more.',
+  '-9': 'One step up is 10 less. Then one step right is 1 more. So you went 9 less.',
+};
+
+function walkQuestion(ds: number[]): Question {
+  for (;;) {
+    const d = pick(ds), n = int(1, 100), target = n + d;
+    const tens = Math.round(d / 10);
+    if (target < 1 || target > 100 || n + tens * 10 < 1 || n + tens * 10 > 100) continue;
+    const kind = Math.abs(d) % 10 === 0 || Math.abs(d) === 9 ? String(d) : d > 0 ? 'down-right' : 'up-left';
+    return {
+      key: `walk-${n}-${d}`,
+      prompt: <><Num n={n} /> <Op>{d > 0 ? '+' : '−'}</Op> {Math.abs(d)} <Op>=</Op> ?</>,
+      say: WALK_SAY,
+      answer: {
+        kind: 'custom', initial: walkStart(n), Input: SquareWalk,
+        ready: (v: Walk) => v.at !== n,
+        check: (v: Walk) => v.at === target,
+        solution: walkTo(n, d),
+      },
+      explanation: WALK_EXPLAIN[kind],
+    };
+  }
+}
+
+const make: ExerciseBlock = {
+  id: 'make',
+  title: 'Make the hundred square',
+  goal: 'Cut a long row of numbers after every ten to make rows, then move a counter on the hundred square: one step down is 10 more.',
+  thumb: (
+    <svg className="icon" width="40" height="34" viewBox="0 0 40 34" aria-hidden="true">
+      {[0, 1, 2, 3].map((k) => <rect key={k} x={2 + k * 9} y={3} width="8" height="8" rx="2" fill="#fff" stroke="#C9C5DD" strokeWidth="1.4" />)}
+      {[0, 1, 2, 3].map((k) => <rect key={k} x={2 + k * 9} y={22} width="8" height="8" rx="2" fill={k === 1 ? '#FFC531' : '#fff'} stroke="#C9C5DD" strokeWidth="1.4" />)}
+      <path d="M15 11v8m-3-3 3 3 3-3" fill="none" stroke="#4D7CFE" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  ),
+  generate: (i) => {
+    switch (i) {
+      case 0: return cutQuestion(2);
+      case 1: return cutQuestion(3);
+      case 2: return walkQuestion([10]);
+      case 3: return walkQuestion([-10, 20]);
+      default: return walkQuestion([11, 12, 21, -11, 9, -9]);
+    }
+  },
+};
+
+/* ---------- level 4: the hundred square ---------- */
 
 const SQUARE_RULE = 'In the hundred square, one step right is 1 more and one step left is 1 less. One step down is 10 more and one step up is 10 less.';
 
@@ -275,7 +361,7 @@ const square: ExerciseBlock = {
   },
 };
 
-/* ---------- level 4: predict ---------- */
+/* ---------- level 5: predict ---------- */
 
 const MiddleIcon = () => (
   <svg className="icon" width="70" height="36" viewBox="0 0 70 36" aria-label="right in the middle">
@@ -330,7 +416,7 @@ const predict: ExerciseBlock = {
   },
 };
 
-/* ---------- level 5: puzzle — number paths ---------- */
+/* ---------- level 6: puzzle — number paths ---------- */
 
 const PathIcon = ({ size = 34 }: { size?: number }) => (
   <svg className="icon" width={size} height={size} viewBox="0 0 48 48" aria-hidden="true">
@@ -452,7 +538,7 @@ const stretch: ExerciseBlock = {
   generate: () => pick(stretchQuestions)(),
 };
 
-export const blocks: ExerciseBlock[] = [compare, line, square, predict, path, stretch];
+export const blocks: ExerciseBlock[] = [compare, line, make, square, predict, path, stretch];
 
 export const playThumb = (
   <span className="thumb-play">

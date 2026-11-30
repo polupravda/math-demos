@@ -337,8 +337,77 @@ input.np-cell:focus{ outline:none; box-shadow:0 0 0 4px var(--k-ink) inset; }
 input.np-cell:disabled{ opacity:1; -webkit-text-fill-color:currentColor; }
 input.np-cell.right{ background:#E3F8EA; box-shadow:0 0 0 4px var(--k-green) inset; color:var(--k-green-d); }
 input.np-cell.wrong{ box-shadow:0 0 0 4px #C9C5DD inset; animation:shake .4s ease-in-out; }
+/* make the hundred square: cut a track into rows, walk a counter on the square */
+.ex-answer:has(.sm){ align-self:stretch; flex:1; min-width:0; }
+.sm{ height:100%; min-height:0; width:100%; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:clamp(6px, 1.4vh, 14px); }
+.sm-pic{ display:block; min-height:0; max-width:100%; overflow:visible; }
+.sm-scroll{ flex:none; width:100%; max-width:1100px; overflow-x:auto; overflow-y:hidden; padding:4px 0 8px; }
+/* fits the width when it can, but a box never gets smaller than 34px: then the row scrolls */
+.sm-track{ width:max(calc(var(--n) * 34px), min(100%, calc(var(--n) * 46px))); max-width:none; height:auto; }
+.sm-square{ flex:1; width:100%; height:auto; }
+.sm text{ font:700 17px var(--k-font); fill:var(--k-ink); pointer-events:none; }
+.sm rect{ fill:var(--k-white); stroke:#C9C5DD; stroke-width:2; transition:fill .3s ease, stroke .3s ease; }
+.sm-box{ transition:transform .8s cubic-bezier(.45, 0, .25, 1); }
+.sm-box.tappable{ cursor:pointer; }
+.sm-box.tappable:hover rect{ fill:var(--k-soft); }
+.sm rect.end{ stroke:var(--k-ink); stroke-width:3; }
+.sm rect.start{ stroke:var(--k-ink); stroke-width:3; }
+.sm rect.by1{ fill:#B8EBC8; }
+.sm rect.by10{ fill:#C4D8FF; }
+.sm rect.here{ fill:var(--k-yellow); stroke:#B58900; stroke-width:3; }
+.sm-sum{ flex:none; margin:0; min-height:1.3em; display:flex; align-items:center; gap:8px; font-size:clamp(24px, 4vh, 40px); font-weight:600; }
+.sm.right .sm-sum{ color:var(--k-green-d); }
+.sm.wrong .sm-pic{ animation:shake .4s ease-in-out; }
+.sm-arrows{ flex:none; display:flex; gap:10px; }
+.sm-arrow{ padding:0 14px; }
+@media (prefers-reduced-motion: reduce){ .sm-box{ transition:none; } }
 .thumb-grid{ display:grid; grid-template-columns:repeat(3, 15px); gap:2px; }
 .thumb-grid i{ font-style:normal; font-size:9px; font-weight:700; background:#fff; border-radius:3px; box-shadow:0 0 0 1px #C9C5DD inset; text-align:center; line-height:15px; }
+
+/* ---------- part-whole and fact families ---------- */
+/* towers: split one, turn two around or take one away, cut one to size */
+.ex-answer:has(.tw){ align-self:stretch; flex:1; min-width:0; }
+.tw{ height:100%; min-height:0; width:100%; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:clamp(6px, 1.4vh, 14px); }
+.tw .tw-pic{ flex:1; }
+.tw-pic{ display:block; min-height:0; width:auto; height:auto; max-width:100%; max-height:100%; overflow:visible; }
+.tw-block{ stroke-width:3; transition:transform .8s cubic-bezier(.45, 0, .25, 1), fill .8s ease, stroke .8s ease, opacity .6s ease; }
+.tw-block.tappable{ cursor:pointer; }
+.tw-block.tappable:hover{ filter:brightness(1.06); }
+.tw-label{ font:700 44px var(--k-font); fill:var(--k-ink); transition:transform .8s cubic-bezier(.45, 0, .25, 1), opacity .6s ease; }
+.tw-sum{ flex:none; margin:0; min-height:1.3em; display:flex; align-items:center; gap:8px; font-size:clamp(24px, 4vh, 40px); font-weight:600; }
+.tw.right .tw-sum{ color:var(--k-green-d); }
+.tw.wrong .tw-pic{ animation:shake .4s ease-in-out; }
+.tw-actions{ flex:none; display:flex; gap:12px; }
+.tw-cup{ fill:#E8E4F7; stroke:#B9B5D2; stroke-width:5; stroke-linejoin:round; }
+.tw-cup-rim{ stroke:#B9B5D2; stroke-width:6; stroke-linecap:round; }
+.tw-bracket{ fill:none; stroke:#B9B5D2; stroke-width:5; stroke-linejoin:round; }
+.tw-total{ font:700 52px var(--k-font); fill:var(--k-ink); }
+@media (prefers-reduced-motion: reduce){ .tw-block, .tw-label{ transition:none; } }
+/* a number bond: the whole on top, two parts under it */
+.bond{ display:block; }
+.bond-line{ stroke:#B9B5D2; stroke-width:7; }
+.bond-c{ fill:var(--k-white); stroke:#C9C5DD; stroke-width:6; }
+.bond-c.whole{ fill:#FFF6DA; stroke:var(--k-yellow); }
+.bond-c.ask{ stroke-dasharray:12 9; stroke:var(--k-muted); }
+.bond-t{ font:700 58px var(--k-font); fill:var(--k-ink); }
+.thumb-bond .bond{ width:48px; height:40px; }
+/* a comparison bar model */
+.bar.big{ fill:#FFD9B5; }
+.bar.small{ fill:#C4D8FF; }
+.bar.diff{ fill:#FFF6DA; stroke:#B58900; stroke-width:4; stroke-dasharray:12 8; }
+.bar-t{ font:700 44px var(--k-font); fill:var(--k-ink); }
+.bar-t.diff{ fill:#8A6500; }
+.pw-fact{ display:inline-flex; align-items:center; gap:6px; white-space:nowrap; }
+.pw-family{ display:inline-flex; padding:4px 16px; border-radius:999px; background:#FFF6DA; box-shadow:0 0 0 3px #FBE3A2 inset; font-weight:700; white-space:nowrap; }
+/* number pyramid puzzle: each brick spans two columns, so it sits centred over the two bricks under it */
+.pyr{ --pyr:clamp(54px, 10vh, 92px); display:grid; grid-template-columns:repeat(6, calc(var(--pyr) * .62)); grid-auto-rows:var(--pyr); gap:6px; }
+.pyr-cell{ width:100%; height:100%; padding:0; border:0; border-radius:14px; text-align:center; font:700 calc(var(--pyr) * .46)/1 var(--k-font); color:var(--k-ink);
+  background:var(--k-white); box-shadow:0 0 0 3px var(--k-line) inset; display:flex; align-items:center; justify-content:center; }
+.pyr-cell.given{ background:#FFF6DA; box-shadow:0 0 0 3px #FBE3A2 inset; }
+input.pyr-cell:focus{ outline:none; box-shadow:0 0 0 4px var(--k-ink) inset; }
+input.pyr-cell:disabled{ opacity:1; -webkit-text-fill-color:currentColor; }
+input.pyr-cell.right{ background:#E3F8EA; box-shadow:0 0 0 4px var(--k-green) inset; color:var(--k-green-d); }
+input.pyr-cell.wrong{ box-shadow:0 0 0 4px #C9C5DD inset; animation:shake .4s ease-in-out; }
 
 /* a digit card in a prompt: "use the cards 3 and 7" */
 .q-card{ display:inline-flex; align-items:center; justify-content:center; width:1.4em; height:1.8em; border-radius:10px; background:var(--k-white); box-shadow:0 0 0 3px var(--k-line) inset, 0 3px 0 var(--k-line); font-weight:700; }

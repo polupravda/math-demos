@@ -1,0 +1,157 @@
+import { useEffect } from 'react';
+
+/*
+ * Make the hundred square: two interactive pictures for the change the hundred square makes to counting.
+ * A child knows numbers as one long row (counting, the number line); the hundred square cuts that row after every
+ * ten and stacks the pieces, so one step down is suddenly 10 more. Before any question asks that in numbers, the
+ * child makes the square and walks on it (see "Show it before you change it" in docs/design-decisions.md).
+ *
+ *   TrackCutter  a number track of two or three tens in one long row. Tapping a box cuts the row after it, and the
+ *                rest slides down into a new row under the first; tapping the end of a row again joins it back.
+ *                Cut after every ten and the columns line up: 34, 44 and 54 stand on top of each other.
+ *   SquareWalk   the whole hundred square with a counter. The arrows move it one box at a time; going right past
+ *                the end of a row carries on at the start of the next one, as in the track. Under the square, the
+ *                number sentence follows the counter: one step down turns "34" into "34 + 10 = 44".
+ */
+
+type Verdict = 'right' | 'wrong' | null | undefined;
+const C = 44; // one box, in picture units
+const ROW_GAP = 10;
+
+/* ---------- cut the track into rows ---------- */
+
+/** Where each box stands, given the cuts (each cut is the index of the box a row ends with). */
+function trackLayout(count: number, cuts: number[]) {
+  const sorted = [...cuts].sort((a, b) => a - b);
+  let row = 0, rowStart = 0;
+  return Array.from({ length: count }, (_, i) => {
+    const at = { col: i - rowStart, row };
+    if (sorted.includes(i)) { row++; rowStart = i + 1; }
+    return at;
+  });
+}
+
+export function TrackCutter({ from, count, value, onChange, disabled, verdict }: {
+  from: number; count: number; value: number[]; onChange: (v: number[]) => void; disabled: boolean; verdict?: Verdict;
+}) {
+  const rows = count / 10;
+  const maxCuts = rows - 1;
+  const at = trackLayout(count, value);
+  const W = count * C, H = rows * C + (rows - 1) * ROW_GAP;
+
+  const tap = (i: number) => {
+    if (disabled) return;
+    if (value.includes(i)) onChange(value.filter((c) => c !== i)); // join the rows back
+    else if (i < count - 1 && value.length < maxCuts) onChange([...value, i].sort((a, b) => a - b));
+  };
+
+  return (
+    <div className={`sm${verdict ? ` ${verdict}` : ''}`}>
+      {/* Boxes stay big enough to tap: on a narrow screen the long row scrolls sideways instead of shrinking. */}
+      <div className="sm-scroll">
+      <svg className="sm-pic sm-track" style={{ ['--n' as string]: count }} viewBox={`-3 -3 ${W + 6} ${H + 6}`} role="img" aria-label={`The numbers ${from} to ${from + count - 1} in ${value.length + 1} rows`}>
+        {at.map((p, i) => {
+          const ends = value.includes(i);
+          return (
+            <g key={i} className="sm-box tappable" style={{ transform: `translate(${p.col * C}px, ${p.row * (C + ROW_GAP)}px)` }} onClick={() => tap(i)}>
+              <rect width={C - 4} height={C - 4} x={2} y={2} rx={7} className={ends ? 'end' : ''} />
+              <text x={C / 2} y={C / 2 + 7} textAnchor="middle">{from + i}</text>
+            </g>
+          );
+        })}
+      </svg>
+      </div>
+    </div>
+  );
+}
+
+/* ---------- walk on the hundred square ---------- */
+
+export interface Walk {
+  start: number;
+  /** Where the counter is. */
+  at: number;
+  /** The boxes it went into, and how: along the row (1) or down or up a column (10). */
+  trail: { n: number; by: 1 | 10 }[];
+}
+
+export const walkStart = (n: number): Walk => ({ start: n, at: n, trail: [] });
+
+/** One step: right is 1 more (carrying on at the start of the next row), down is 10 more. */
+export function step(w: Walk, by: 1 | -1 | 10 | -10): Walk {
+  const next = w.at + by;
+  if (next < 1 || next > 100) return w;
+  // Going back the way it came takes the last step off the trail.
+  const before = w.trail.length > 1 ? w.trail[w.trail.length - 2].n : w.trail.length === 1 ? w.start : null;
+  if (next === before) return { ...w, at: next, trail: w.trail.slice(0, -1) };
+  return { ...w, at: next, trail: [...w.trail, { n: next, by: Math.abs(by) as 1 | 10 }] };
+}
+
+/** The steps from n to n + d: down or up for the tens, then right or left for the ones. */
+export function walkTo(n: number, d: number): Walk {
+  const tens = Math.round(d / 10), ones = d - tens * 10;
+  let w = walkStart(n);
+  for (let k = 0; k < Math.abs(tens); k++) w = step(w, tens > 0 ? 10 : -10);
+  for (let k = 0; k < Math.abs(ones); k++) w = step(w, ones > 0 ? 1 : -1);
+  return w;
+}
+
+const ARROWS: { by: 1 | -1 | 10 | -10; key: string; label: string; path: string }[] = [
+  { by: -1, key: 'ArrowLeft', label: 'One step left', path: 'M30 12 14 24l16 12' },
+  { by: -10, key: 'ArrowUp', label: 'One step up', path: 'M12 30 24 14l12 16' },
+  { by: 10, key: 'ArrowDown', label: 'One step down', path: 'M12 18 24 34l12-16' },
+  { by: 1, key: 'ArrowRight', label: 'One step right', path: 'M18 12 34 24 18 36' },
+];
+
+export function SquareWalk({ value, onChange, disabled, onSubmit, verdict }: {
+  value: Walk; onChange: (v: Walk) => void; disabled: boolean; onSubmit?: () => void; verdict?: Verdict;
+}) {
+  const { start } = value;
+  // Arrow keys move the counter too, and Enter checks.
+  useEffect(() => {
+    if (disabled) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.metaKey || e.ctrlKey || e.altKey) return;
+      if (e.key === 'Enter' && (e.target as HTMLElement).tagName !== 'BUTTON') { e.preventDefault(); onSubmit?.(); return; }
+      const a = ARROWS.find((x) => x.key === e.key);
+      if (!a) return;
+      e.preventDefault();
+      const next = step(value, a.by);
+      if (next !== value) onChange(next);
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  });
+
+  const hue = new Map(value.trail.map((t) => [t.n, t.by]));
+  const d = value.at - start;
+  const W = 10 * C;
+
+  return (
+    <div className={`sm${verdict ? ` ${verdict}` : ''}`}>
+      <svg className="sm-pic sm-square" viewBox={`-3 -3 ${W + 6} ${W + 6}`} role="img" aria-label={`The hundred square. The counter is on ${value.at}.`}>
+        {Array.from({ length: 100 }, (_, k) => {
+          const n = k + 1;
+          const cls = n === value.at ? 'here' : n === start ? 'start' : hue.get(n) === 10 ? 'by10' : hue.get(n) === 1 ? 'by1' : '';
+          return (
+            <g key={n} transform={`translate(${(k % 10) * C}, ${Math.floor(k / 10) * C})`}>
+              <rect width={C - 4} height={C - 4} x={2} y={2} rx={7} className={cls} />
+              <text x={C / 2} y={C / 2 + 6} textAnchor="middle">{n}</text>
+            </g>
+          );
+        })}
+      </svg>
+      <p className="sm-sum" aria-live="polite">
+        <b>{start}</b>
+        {d !== 0 && <><span className="q-op">{d > 0 ? '+' : '−'}</span><b>{Math.abs(d)}</b><span className="q-op">=</span><b className="sm-at">{value.at}</b></>}
+      </p>
+      <div className="sm-arrows">
+        {ARROWS.map((a) => (
+          <button key={a.key} className="rg-btn sm-arrow" disabled={disabled || step(value, a.by) === value} onClick={() => onChange(step(value, a.by))} aria-label={a.label}>
+            <svg viewBox="0 0 48 48" width="34" height="34" aria-hidden="true"><path d={a.path} fill="none" stroke="currentColor" strokeWidth="6" strokeLinecap="round" strokeLinejoin="round" /></svg>
+          </button>
+        ))}
+      </div>
+    </div>
+  );
+}
