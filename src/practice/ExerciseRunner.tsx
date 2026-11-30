@@ -168,10 +168,9 @@ export default function ExerciseRunner({ concept, block, nextHref }: Props) {
     if (status === 'wrong') setStatus('answering'); // changing the answer clears the feedback
   };
 
-  // After checking, move the focus to the main button, so Enter keeps going; bring an explanation into view.
+  // After checking, move the focus to the main button, so Enter keeps going.
   useEffect(() => {
     if (status !== 'answering') mainRef.current?.focus({ preventScroll: true });
-    if (status === 'revealed') document.querySelector('.ex-explain')?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
   }, [status]);
 
   if (outcome) {
@@ -199,8 +198,9 @@ export default function ExerciseRunner({ concept, block, nextHref }: Props) {
           {bonus && <span className="ex-bonus-tag"><StarIcon size={20} /> Bonus</span>}
           <div className="ex-q">
             <button className="kround speak" onClick={() => speak(q.say, true)}><SpeakerIcon size={30} label="Listen to the question" /></button>
-            <p className="ex-prompt">{q.prompt}</p>
+            {q.prompt && <p className="ex-prompt">{q.prompt}</p>}
             <span className="sr-only">{q.say}</span>
+            {status === 'revealed' && <span className="sr-only" aria-live="polite">{q.explanation}</span>}
           </div>
           <div className={`ex-work${q.visual ? ' has-visual' : ''}`}>
             {q.visual && <div className="ex-visual">{q.visual}</div>}
@@ -208,13 +208,6 @@ export default function ExerciseRunner({ concept, block, nextHref }: Props) {
               <AnswerArea answer={q.answer} value={value} onChange={onChange} onSubmit={onMain} disabled={status === 'right' || status === 'revealed'} verdict={verdict} />
             </div>
           </div>
-          {status === 'revealed' && (
-            <div className="ex-explain">
-              <BulbIcon size={34} />
-              <p>{q.explanation}</p>
-              <button className="kround small" onClick={() => speak(q.explanation, true)}><SpeakerIcon size={22} label="Listen" /></button>
-            </div>
-          )}
         </div>
       </div>
 
@@ -239,6 +232,8 @@ export default function ExerciseRunner({ concept, block, nextHref }: Props) {
             <div className="ex-pop revealed">
               <BulbIcon size={34} />
               <b className="fb-word soft">Now you know!</b>
+              {/* The explanation is read aloud, not written on the screen; this plays it again. */}
+              <button className="kround small" onClick={() => speak(q.explanation, true)}><SpeakerIcon size={22} label="Listen again" /></button>
             </div>
           )}
         </div>

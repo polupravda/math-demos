@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import { useEffect, useRef, type ReactNode } from 'react';
 import { TEN_WHITE, darken, onesColumnColour } from '../../characters/palette';
 
 /*
@@ -11,8 +11,10 @@ import { TEN_WHITE, darken, onesColumnColour } from '../../characters/palette';
  *
  * Every block is its own element with a stable key, so CSS transitions slide it from its old place to its new one.
  *
- *   SplitTower    tap a block: it and the blocks above it step out as a second part. "7 = 3 + 4".
- *   FamilyTowers  two parts side by side. Turn them around (3 + 4 → 4 + 3), or tap one to take it away (7 − 3 = 4).
+ *   SplitTower    tap the last block of the first part (counting up from the bottom): the blocks above it step
+ *                 out as a second part. "7 = 3 + 4".
+ *   FamilyTowers  two parts side by side under "3 + 4 = 7". Turn them around, or tap one to take it away; then say the
+ *                 missing number of the new fact (4 + 3 = ?, 7 − 3 = ?).
  *   CompareCut    two towers; tap a block of the taller one to cut it down to the other's height. The piece cut off
  *                 is how many more: "9 = 5 + 4".
  */
@@ -79,31 +81,68 @@ export function BrickPicture({ bricks, labels = [], size, onTap, tappable, class
 const Sentence = ({ children }: { children: ReactNode }) => <p className="tw-sum" aria-live="polite">{children}</p>;
 const Op = ({ children }: { children: ReactNode }) => <span className="q-op">{children}</span>;
 
+/** What the child did with the towers, and the number they say comes of it. */
+export interface Acted<V> { at: V; typed: string }
+
+/** The blank in a number sentence: a small answer field that takes the focus as soon as it's needed. */
+function Blank({ value, onChange, open, disabled, onSubmit, verdict, finished }: {
+  value: string; onChange: (t: string) => void; open: boolean; disabled: boolean; onSubmit?: () => void; verdict?: Verdict; finished: boolean;
+}) {
+  const field = useRef<HTMLInputElement>(null);
+  useEffect(() => {
+    if (open && !disabled && !verdict) { field.current?.focus({ preventScroll: true }); field.current?.select(); }
+  }, [open, disabled, verdict]);
+  return (
+    <input
+      ref={field}
+      className={`rg-field${verdict ? ` ${verdict}` : ''}${finished ? ' right' : ''}`}
+      type="text" inputMode="numeric" pattern="[0-9]*" autoComplete="off" maxLength={2} placeholder="?" aria-label="The missing number"
+      value={value} disabled={disabled || !open} tabIndex={open ? 0 : -1}
+      onChange={(e) => onChange(e.target.value.replace(/\D/g, '').slice(0, 2))}
+      onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); onSubmit?.(); } }}
+    />
+  );
+}
+
 /* ---------- split a tower into two parts ---------- */
 
-/** `value` is the size of the bottom part once the tower is split, or null while it's whole. */
-export function SplitTower({ n, value, onChange, disabled, verdict }: { n: number; value: number | null; onChange: (v: number | null) => void; disabled: boolean; verdict?: Verdict }) {
-  const b = value;
+/**
+ * `at` is the size of the bottom part once the tower is split, or null while it's whole. The child counts up from the
+ * bottom and taps the last block of the first part: the blocks above it step out to the right as the second part.
+ * Then "7 = 4 + ?" appears, in the same order as the towers (the part on the left first), and the child counts the
+ * part on the right. Its number shows under it only after checking.
+ */
+export function SplitTower({ n, value, onChange, disabled, onSubmit, verdict }: {
+  n: number; value: Acted<number | null>; onChange: (v: Acted<number | null>) => void; disabled: boolean; onSubmit?: () => void; verdict?: Verdict;
+}) {
+  const b = value.at;
   const right = 1 + GAP;
   const bricks: Brick[] = Array.from({ length: n }, (_, k) => {
     if (b === null) return { id: k, x: 0, y: k, ...towerColour(n, k) };
     return k < b ? { id: k, x: 0, y: k, ...towerColour(b, k) } : { id: k, x: right, y: k - b, ...towerColour(n - b, k - b) };
   });
+  const finished = disabled && b !== null && value.typed === String(n - b);
   const labels: Label[] = [
     { id: 'whole', x: 0.5, text: String(n), o: b === null ? 1 : 0 },
-    { id: 'a', x: 0.5, text: String(b ?? ''), o: b === null ? 0 : 1 },
-    { id: 'b', x: right + 0.5, text: String(b === null ? '' : n - b), o: b === null ? 0 : 1 },
+    { id: 'a', x: 0.5, text: b === null ? '' : String(b), o: b === null ? 0 : 1 },
+    { id: 'b', x: right + 0.5, text: b === null ? '' : String(n - b), o: finished ? 1 : 0 },
   ];
+  // The top block can't end the first part: nothing would be left to step out.
   const tap = (k: number) => {
     if (disabled) return;
-    if (b !== null) onChange(null);
-    else if (k > 0) onChange(k);
+    if (b !== null) onChange({ at: null, typed: '' });
+    else if (k < n - 1) onChange({ at: k + 1, typed: '' });
   };
   return (
-    <div className={`tw${verdict ? ` ${verdict}` : ''}`}>
-      <BrickPicture bricks={bricks} labels={labels} size={{ w: right + 1, h: n }} onTap={tap} tappable={(k) => !disabled && (b !== null || k > 0)}
-        title={b === null ? `A tower of ${n}` : `${n} split into ${b} and ${n - b}`} />
-      <Sentence>{b !== null && <><b>{n}</b><Op>=</Op><b>{b}</b><Op>+</Op><b>{n - b}</b></>}</Sentence>
+    <div className={`tw${verdict ? ` ${verdict}` : ''}${finished ? ' finished' : ''}`}>
+      <BrickPicture bricks={bricks} labels={labels} size={{ w: right + 1, h: n }} onTap={tap} tappable={(k) => !disabled && (b !== null || k < n - 1)}
+        title={b === null ? `A tower of ${n}` : `${n} split into two parts`} />
+      <Sentence>
+        <span className={`rg-after${b !== null ? ' shown' : ''}`}>
+          <b className="rg-n">{n}</b> <Op>=</Op> <b>{b ?? ''}</b> <Op>+</Op>{' '}
+          <Blank value={value.typed} onChange={(t) => onChange({ ...value, typed: t })} open={b !== null} disabled={disabled} onSubmit={onSubmit} verdict={verdict} finished={finished} />
+        </span>
+      </Sentence>
     </div>
   );
 }
@@ -125,28 +164,71 @@ export function familySentence(parts: [number, number], v: Family): [number, '+'
   return [l, '+', r, whole];
 }
 
-export function FamilyTowers({ parts, value, onChange, disabled, verdict }: { parts: [number, number]; value: Family; onChange: (v: Family) => void; disabled: boolean; verdict?: Verdict }) {
+export interface FamilyAnswer extends Family {
+  /** What the child says the blank in the new fact is. */
+  typed: string;
+}
+
+const same = (a: Family, b: Family) => a.away === b.away && (a.away !== null || a.turned === b.turned);
+
+/**
+ * Two parts with "3 + 4 = 7" written under them, and nothing else. Turning them around or taking one away is only half the task: as
+ * soon as the towers change, the new fact appears under the first one, lined up with it, with its answer blank
+ * ("4 + 3 = ?", "7 − 3 = ?"), and the child types it. Seeing 7 under 7 is the point.
+ */
+export function FamilyTowers({ parts, mode, value, onChange, disabled, onSubmit, verdict }: {
+  parts: [number, number]; mode: 'turn' | 'away'; value: FamilyAnswer; onChange: (v: FamilyAnswer) => void; disabled: boolean; onSubmit?: () => void; verdict?: Verdict;
+}) {
+  const blank = 3;
   const right = 1 + GAP;
   const lift = 1.6; // a part taken away rises and fades
   const h = Math.max(...parts) + lift;
   const xOf = (p: 0 | 1) => ((p === 0) !== value.turned ? 0 : right);
   const bricks = ([0, 1] as const).flatMap((p) => tower(parts[p], xOf(p), p * 100, value.away === p ? lift : 0, value.away === p ? 0.18 : 1));
   const labels: Label[] = ([0, 1] as const).map((p) => ({ id: `p${p}`, x: xOf(p) + 0.5, text: String(parts[p]), o: value.away === p ? 0.3 : 1 }));
+  const done = !same(value, { turned: false, away: null });
+  const after = familySentence(parts, value);
+  const finished = disabled && done && value.typed === String(after[blank]);
+  const field = useRef<HTMLInputElement>(null);
+  useEffect(() => {
+    if (done && !disabled && !verdict) { field.current?.focus({ preventScroll: true }); field.current?.select(); }
+  }, [done, disabled, verdict]);
+
+  const set = (f: Family) => onChange({ ...f, typed: '' });
+  // No buttons: in a "turn" task a tap on either tower turns them around; otherwise a tap takes that part away.
   const tap = (id: number) => {
     if (disabled) return;
+    if (mode === 'turn') { set({ turned: !value.turned, away: null }); return; }
     const p = id < 100 ? 0 : 1;
-    onChange({ ...value, away: value.away === p ? null : p });
+    set({ turned: value.turned, away: value.away === p ? null : p });
   };
-  const [a, op, b, c] = familySentence(parts, value);
+  const shown = `rg-after${done ? ' shown' : ''}`;
+  // The whole lines up under the whole: in "4 + 3 = 7" it's the last number, in "7 − 3 = 4" the first.
+  const isWhole = (k: 0 | 2 | 3) => (after[1] === '+' ? k === 3 : k === 0);
+  const cell = (k: 0 | 2 | 3) => k === blank
+    ? (
+      <input
+        ref={field}
+        className={`rg-field${verdict ? ` ${verdict}` : ''}`}
+        type="text" inputMode="numeric" pattern="[0-9]*" autoComplete="off" maxLength={2} placeholder="?" aria-label="The missing number"
+        value={value.typed} disabled={disabled || !done} tabIndex={done ? 0 : -1}
+        onChange={(e) => onChange({ ...value, typed: e.target.value.replace(/\D/g, '').slice(0, 2) })}
+        onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); onSubmit?.(); } }}
+      />
+    )
+    : <b className={isWhole(k) ? 'rg-n' : ''}>{after[k]}</b>;
+
   return (
-    <div className={`tw${verdict ? ` ${verdict}` : ''}`}>
+    <div className={`tw${verdict ? ` ${verdict}` : ''}${finished ? ' finished' : ''}`}>
       <BrickPicture bricks={bricks} labels={labels} size={{ w: right + 1, h }} onTap={tap} tappable={() => !disabled}
         title={`Two parts, ${parts[0]} and ${parts[1]}`} />
-      <Sentence><b>{a}</b><Op>{op}</Op><b>{b}</b><Op>=</Op><b>{c}</b></Sentence>
-      <div className="tw-actions">
-        <button className="rg-btn" disabled={disabled} onClick={() => onChange({ turned: !value.turned, away: null })} aria-label="Turn the parts around">
-          <svg viewBox="0 0 48 48" width="34" height="34" aria-hidden="true"><path d="M8 18h30m-8-8 8 8-8 8M40 32H10m8-8-8 8 8 8" fill="none" stroke="currentColor" strokeWidth="5" strokeLinecap="round" strokeLinejoin="round" /></svg>
-        </button>
+      <div className="rg-lines">
+        <b>{parts[0]}</b><Op>+</Op><b>{parts[1]}</b><Op>=</Op><b className="rg-n">{parts[0] + parts[1]}</b>
+        <span className={shown}>{cell(0)}</span>
+        <span className={shown}><Op>{after[1]}</Op></span>
+        <span className={shown}>{cell(2)}</span>
+        <span className={shown}><Op>=</Op></span>
+        <span className={shown}>{cell(3)}</span>
       </div>
     </div>
   );
@@ -154,10 +236,16 @@ export function FamilyTowers({ parts, value, onChange, disabled, verdict }: { pa
 
 /* ---------- cut the taller tower down to the other's height ---------- */
 
-/** `value` is how many blocks the taller tower keeps after the cut, or null before cutting. */
-export function CompareCut({ tall, short, value, onChange, disabled, verdict }: { tall: number; short: number; value: number | null; onChange: (v: number | null) => void; disabled: boolean; verdict?: Verdict }) {
+/**
+ * `at` is how many blocks the taller tower keeps after the cut, or null before cutting. Once it's cut, "9 = 5 + ?"
+ * appears and the child counts the piece cut off: that's how many more. Its number shows only after checking.
+ */
+export function CompareCut({ tall, short, value, onChange, disabled, onSubmit, verdict }: {
+  tall: number; short: number; value: Acted<number | null>; onChange: (v: Acted<number | null>) => void; disabled: boolean; onSubmit?: () => void; verdict?: Verdict;
+}) {
   const xs = 0, xt = 1 + GAP, xc = 2 * (1 + GAP); // the short tower, the tall one, and the piece cut off
-  const keep = value;
+  const keep = value.at;
+  const finished = disabled && keep !== null && value.typed === String(tall - keep);
   const bricks: Brick[] = [
     ...tower(short, xs, 100),
     ...Array.from({ length: tall }, (_, k): Brick => {
@@ -168,18 +256,23 @@ export function CompareCut({ tall, short, value, onChange, disabled, verdict }: 
   const labels: Label[] = [
     { id: 's', x: xs + 0.5, text: String(short), o: 1 },
     { id: 't', x: xt + 0.5, text: String(keep ?? tall), o: 1 },
-    { id: 'c', x: xc + 0.5, text: keep === null ? '' : `+${tall - keep}`, o: keep === null ? 0 : 1 },
+    { id: 'c', x: xc + 0.5, text: keep === null ? '' : `+${tall - keep}`, o: finished ? 1 : 0 },
   ];
   const tap = (id: number) => {
     if (disabled || id >= 100) return;
-    if (keep !== null) onChange(null);
-    else if (id > 0) onChange(id);
+    if (keep !== null) onChange({ at: null, typed: '' });
+    else if (id > 0) onChange({ at: id, typed: '' });
   };
   return (
-    <div className={`tw${verdict ? ` ${verdict}` : ''}`}>
+    <div className={`tw${verdict ? ` ${verdict}` : ''}${finished ? ' finished' : ''}`}>
       <BrickPicture bricks={bricks} labels={labels} size={{ w: xc + 1, h: tall }} onTap={tap} tappable={(id) => !disabled && id < 100 && (keep !== null || id > 0)}
         title={`A tower of ${short} and a tower of ${tall}`} />
-      <Sentence>{keep !== null && <><b>{tall}</b><Op>=</Op><b>{keep}</b><Op>+</Op><b>{tall - keep}</b></>}</Sentence>
+      <Sentence>
+        <span className={`rg-after${keep !== null ? ' shown' : ''}`}>
+          <b className="rg-n">{tall}</b> <Op>=</Op> <b>{keep ?? ''}</b> <Op>+</Op>{' '}
+          <Blank value={value.typed} onChange={(t) => onChange({ ...value, typed: t })} open={keep !== null} disabled={disabled} onSubmit={onSubmit} verdict={verdict} finished={finished} />
+        </span>
+      </Sentence>
     </div>
   );
 }

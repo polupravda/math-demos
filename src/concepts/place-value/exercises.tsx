@@ -5,7 +5,7 @@ import { int, pick, shuffle } from '../../practice/random';
 import type { ExerciseBlock, Question } from '../../practice/types';
 import BlocksPicture, { digitColour } from './blocksPicture';
 import Crossword, { type Cells, type Clues } from './Crossword';
-import RegroupInput, { breakTen, makeTen, regroupOf, type Regroup } from './Regroup';
+import RegroupInput, { breakTen, makeTen, regroupOf, type RegroupAnswer } from './Regroup';
 
 /*
  * Questions are written for children who can't read well yet: each prompt is a short picture equation
@@ -179,43 +179,54 @@ const digits: ExerciseBlock = {
 /* ---------- level 4: break a ten, make a ten (interactive) ---------- */
 
 /*
- * Before renaming is asked in numbers ("45 is 3 tens and how many ones?"), the child does it with their hands:
- * tap a ten and it breaks into ten ones; tap the loose ones and ten of them make a ten. The number under the
- * picture never changes while the tens and ones do. See "Show it before you change it" in design-decisions.md.
+ * Before renaming is asked in numbers ("45 is 3 tens and how many ones?"), the child does it with their hands: tap a
+ * ten and it breaks into ten ones, or tap the ones and ten of them make a ten. Doing it isn't enough, though: the
+ * point is that the number stays the same. So after the change the child says how many blocks there are now, under
+ * the sentence for how it stood before ("35 = 3 tens + 5 ones", "? = 2 tens + 15 ones"), and then watches them being
+ * counted. See "Show it before you change it" in design-decisions.md.
+ *
+ * Nothing else is on the screen: no prompt and no buttons. The spoken task says how to do it only the first time it
+ * comes up in a round; after that it just asks how many there are now.
  */
-function regroupQuestion(t: number, o: number, change: -2 | -1 | 1): Question {
+const REGROUP_SAY = {
+  first: 'Tap a ten to break it into ones. Then how many blocks are there?',
+  make: 'Now tap the ones to make a ten. How many blocks are there now?',
+  two: 'Break two tens this time. How many blocks are there now?',
+  again: 'How many blocks are there now?',
+};
+
+function regroupQuestion(t: number, o: number, change: -2 | -1 | 1, say: string): Question {
   // `change` is how the number of tens must change: -1 or -2 break tens, +1 makes one.
   const start = change > 0 ? regroupOf(t - 1, o + 10) : regroupOf(t, o);
   const n = t * 10 + o;
-  const targetTens = start.tens.length + change;
+  const target = start.tens.length + change;
   let solution = start;
   for (let k = 0; k < Math.abs(change); k++) solution = change > 0 ? makeTen(solution) : breakTen(solution);
-  const room = { tens: Math.max(start.tens.length, targetTens), ones: Math.max(start.ones.length, solution.ones.length) };
-  const Input = (p: { value: Regroup; onChange: (v: Regroup) => void; disabled: boolean; verdict?: 'right' | 'wrong' | null }) => <RegroupInput room={room} {...p} />;
+  const room = { tens: Math.max(start.tens.length, target), ones: Math.max(start.ones.length, solution.ones.length) };
+  const Input = (p: { value: RegroupAnswer; onChange: (v: RegroupAnswer) => void; disabled: boolean; onSubmit?: () => void; verdict?: 'right' | 'wrong' | null }) =>
+    <RegroupInput start={start} target={target} room={room} {...p} />;
   return {
     key: `regroup-${n}-${change}`,
-    prompt: <><Num n={n} /> <Op>=</Op> <Qty n={targetTens} of="ten" /> <Op>+</Op> ? <One /></>,
-    say: change > 0
-      ? `Make it with ${plural(targetTens, 'ten')}. Tap the loose ones to make a ten.`
-      : `Make it with ${plural(targetTens, 'ten')}. Tap a ten to break it into ones.`,
+    prompt: null, // the blocks and their sentence are the whole task
+    say,
     answer: {
       kind: 'custom',
-      initial: start,
+      initial: { blocks: start, typed: '' } as RegroupAnswer,
       Input,
-      ready: (v: Regroup) => v.tens.length !== start.tens.length,
-      check: (v: Regroup) => v.tens.length === targetTens,
-      solution,
+      ready: (v: RegroupAnswer) => v.blocks.tens.length === target && v.typed !== '',
+      check: (v: RegroupAnswer) => v.blocks.tens.length === target && Number(v.typed) === n,
+      solution: { blocks: solution, typed: String(n) } as RegroupAnswer,
     },
     explanation: change > 0
-      ? '10 ones make a ten. The number stays the same: there are more tens and fewer ones.'
-      : 'A ten is 10 ones. Breaking it doesn’t change the number: there are fewer tens and more ones.',
+      ? 'Making a ten doesn’t add or take away any blocks. There are more tens and fewer ones, but it’s the same number.'
+      : 'Breaking a ten doesn’t add or take away any blocks. There are fewer tens and more ones, but it’s the same number.',
   };
 }
 
 const regroup: ExerciseBlock = {
   id: 'regroup',
   title: 'Break a ten, make a ten',
-  goal: 'Tap a ten to break it into 10 ones, or tap the loose ones to make a ten, until the number is made with the tens asked for. The number never changes.',
+  goal: 'Break a ten into 10 ones, or make a ten from 10 ones, then say how many blocks there are now: the number stays the same, only the tens and ones change.',
   thumb: (
     <span className="thumb-stack">
       <TenIcon size={30} />
@@ -225,11 +236,11 @@ const regroup: ExerciseBlock = {
   ),
   generate: (i) => {
     switch (i) {
-      case 0: return regroupQuestion(int(2, 5), int(1, 9), -1);
-      case 1: return regroupQuestion(int(3, 7), int(0, 9), -1);
-      case 2: return regroupQuestion(int(2, 8), int(0, 9), 1);
-      case 3: return regroupQuestion(int(3, 6), int(0, 9), -2);
-      default: return regroupQuestion(int(4, 9), int(0, 9), pick([-1, 1] as const));
+      case 0: return regroupQuestion(int(2, 5), int(1, 9), -1, REGROUP_SAY.first);
+      case 1: return regroupQuestion(int(3, 7), int(0, 9), -1, REGROUP_SAY.again);
+      case 2: return regroupQuestion(int(2, 8), int(0, 9), 1, REGROUP_SAY.make);
+      case 3: return regroupQuestion(int(3, 6), int(0, 9), -2, REGROUP_SAY.two);
+      default: return regroupQuestion(int(4, 9), int(0, 9), pick([-1, 1] as const), REGROUP_SAY.again);
     }
   },
 };

@@ -2,17 +2,18 @@ import type { ReactNode } from 'react';
 import type { Block, NumberCharacter } from '../../characters/types';
 import { UNIT, darken } from '../../characters/palette';
 import NumberCharacterView from '../../characters/NumberCharacterView';
+import { layout } from '../../characters/render';
 import { blobPath } from '../../kid/Blob';
 import { OneIcon, TenIcon } from '../../kid/icons';
 import { int, pick, shuffle } from '../../practice/random';
 import type { ExerciseBlock, Question } from '../../practice/types';
+import { signOf, signQuestion } from '../../practice/SignChoice';
 import { digitColour, tensOnes } from '../place-value/blocksPicture';
-import { layout } from '../../characters/render';
 import { HundredPiece, PieceChoice, type PieceCell } from './HundredPiece';
 import { NumberLine, NumberLineTap, type LineSpec } from './NumberLine';
 import { PathInput, makePath, type PathPuzzle } from './NumberPath';
 import MiniSquare from './MiniSquare';
-import { SquareWalk, TrackCutter, walkStart, walkTo, type Walk } from './SquareMaker';
+import { SquareWalk, TrackCutter, walkStart, walkTo, type Cuts, type Walk } from './SquareMaker';
 
 /*
  * "Number line and hundred square" (docs/curriculum.md, P1.2): compare and order numbers to 100, find them on a
@@ -31,26 +32,21 @@ const Num = ({ n }: { n: number }) => {
   return <span className="q-num"><span style={{ color: digitColour(t, 'tens') }}>{t}</span><span style={{ color: digitColour(o, 'ones') }}>{o}</span></span>;
 };
 const Qty = ({ n, of }: { n: number; of: 'ten' | 'one' }) => <span className="qty"><b>{n}</b>{of === 'ten' ? <TenIcon className="q-ten" /> : <OneIcon className="q-one" />}</span>;
-const Circle = () => <span className="q-circle" aria-label="which sign?" />;
-const SIGNS = [<span className="q-sign">&lt;</span>, <span className="q-sign">=</span>, <span className="q-sign">&gt;</span>];
-const signOf = (a: number, b: number) => (a < b ? 0 : a === b ? 1 : 2);
-
-/** Two numbers as tens and ones, side by side, standing on the same ground: one picture, so it scales as one. */
-function TwoNumbers({ a, b }: { a: number; b: number }) {
-  const U = 60, GAP = 4;
-  const [ca, cb] = [a, b].map((n) => tensOnes(Math.floor(n / 10), n % 10));
-  const h = Math.max(ca.height, cb.height);
-  const w = ca.width + GAP + cb.width;
-  const rects = [
-    ...layout(ca, U).map((r) => ({ ...r, y: r.y + (h - ca.height) * U })),
-    ...layout(cb, U).map((r) => ({ ...r, x: r.x + (ca.width + GAP) * U, y: r.y + (h - cb.height) * U })),
-  ];
+/** A number with its tens and ones standing above it, for a side of a comparison. */
+/**
+ * A number with its tens and ones, for a side of a comparison. Both sides are drawn in a box of the same width
+ * (`w` blocks, the wider of the two), so their blocks come out the same size however the screen scales them.
+ */
+function Pic({ n, w }: { n: number; w: number }) {
+  const U = 40, c = tensOnes(Math.floor(n / 10), n % 10);
+  const dx = ((w - c.width) * U) / 2;
   return (
-    <svg width={w * U} height={h * U} viewBox={`0 0 ${w * U} ${h * U}`} role="img" aria-label={`${a} and ${b} in tens and ones`}>
-      {rects.map((r, i) => <rect key={i} x={r.x} y={r.y} width={r.w} height={r.h} fill={r.fill} />)}
+    <svg width={w * U} height={c.height * U} viewBox={`${-dx} 0 ${w * U} ${c.height * U}`} role="img" aria-label={`${n} in tens and ones`}>
+      {layout(c, U).map((r, k) => <rect key={k} x={r.x} y={r.y} width={r.w} height={r.h} fill={r.fill} />)}
     </svg>
   );
 }
+const picWidth = (a: number, b: number) => Math.max(...[a, b].map((n) => tensOnes(Math.floor(n / 10), n % 10).width));
 
 /* ---------- level 1: compare and order ---------- */
 
@@ -96,25 +92,24 @@ const compare: ExerciseBlock = {
       const renamed = Math.random() < 0.4 && t > 1;
       const left = renamed ? { t: t - 1, o: o + 10 } : { t, o };
       const right = pick([n, n, n - 10, n - 1, n + 1, n + 10]);
-      return {
+      return signQuestion({
         key: `cmp-qty-${left.t}-${left.o}-${right}`,
-        prompt: <><Qty n={left.t} of="ten" /> <Op>+</Op> <Qty n={left.o} of="one" /> <Circle /> <Num n={right} /></>,
-        say: 'Which sign goes in the circle?',
-        answer: { kind: 'choice', options: SIGNS, correct: signOf(n, right) },
+        left: { body: <span className="sc-expr"><Qty n={left.t} of="ten" /> <Op>+</Op> <Qty n={left.o} of="one" /></span> },
+        right: { body: <Num n={right} /> },
+        correct: signOf(n, right),
         explanation: renamed
           ? `More than 9 ones: make a ten from 10 of them first. ${COMPARE_RULE}`
           : COMPARE_RULE,
-      };
+      });
     }
     const [a, b] = pair();
-    return {
+    return signQuestion({
       key: `cmp-${a}-${b}`,
-      prompt: <><Num n={a} /> <Circle /> <Num n={b} /></>,
-      say: 'Which sign goes in the circle?',
-      visual: k === 0 ? <TwoNumbers a={a} b={b} /> : undefined,
-      answer: { kind: 'choice', options: SIGNS, correct: signOf(a, b) },
+      left: { body: <Num n={a} />, pic: k === 0 ? <Pic n={a} w={picWidth(a, b)} /> : undefined },
+      right: { body: <Num n={b} />, pic: k === 0 ? <Pic n={b} w={picWidth(a, b)} /> : undefined },
+      correct: signOf(a, b),
       explanation: COMPARE_RULE,
-    };
+    });
   },
 };
 
@@ -178,25 +173,30 @@ const line: ExerciseBlock = {
  * change it" in docs/design-decisions.md.
  */
 
-const CUT_SAY = 'Cut the long row after every ten. Tap the box where a row ends.';
-const WALK_SAY = 'Move the counter to the answer. Use the arrows.';
+const CUT_SAY = {
+  first: 'Cut the long row after every ten: tap the box where a row ends. Then, which number goes in the question box?',
+  again: 'Which number goes in the question box?',
+};
+const WALK_SAY = { first: 'Move the counter to the answer. Use the arrows.', again: 'Where does the counter go?' };
 
-function cutQuestion(tens: 2 | 3): Question {
+function cutQuestion(tens: 2 | 3, say: string): Question {
   const t = int(0, 10 - tens);
   const from = t * 10 + 1, count = tens * 10;
-  const solution = Array.from({ length: tens - 1 }, (_, k) => k * 10 + 9);
+  const ask = int(0, 9);
+  const cuts = Array.from({ length: tens - 1 }, (_, k) => k * 10 + 9);
+  const Input = (p: { value: Cuts; onChange: (v: Cuts) => void; disabled: boolean; onSubmit?: () => void; verdict?: 'right' | 'wrong' | null }) =>
+    <TrackCutter from={from} count={count} ask={ask} {...p} />;
   return {
     key: `cut-${from}-${count}`,
-    prompt: <><Num n={from} /> <Op>…</Op> <Num n={from + count - 1} /> <Op>→</Op> <MiniSquare size={44} /></>,
-    say: CUT_SAY,
+    prompt: null, // the row of numbers is the whole task
+    say,
     answer: {
-      kind: 'custom', initial: [] as number[],
-      Input: (p: { value: number[]; onChange: (v: number[]) => void; disabled: boolean; verdict?: 'right' | 'wrong' | null }) => <TrackCutter from={from} count={count} {...p} />,
-      ready: (v: number[]) => v.length === tens - 1,
-      check: (v: number[]) => v.length === solution.length && v.every((c, k) => c === solution[k]),
-      solution,
+      kind: 'custom', initial: { at: [], typed: '' } as Cuts, Input,
+      ready: (v: Cuts) => v.at.length === tens - 1 && v.typed !== '',
+      check: (v: Cuts) => v.at.length === cuts.length && v.at.every((c, k) => c === cuts[k]) && Number(v.typed) === from + ask + 10,
+      solution: { at: cuts, typed: String(from + ask + 10) } as Cuts,
     },
-    explanation: 'Every row ends with a number that ends in 0: 10, 20, 30. Cut there, and the numbers under each other end in the same digit.',
+    explanation: 'Every row ends with a number that ends in 0. Cut there, and the box under a number is ten more: ten steps along the row is one step down.',
   };
 }
 
@@ -211,7 +211,7 @@ const WALK_EXPLAIN: Record<string, string> = {
   '-9': 'One step up is 10 less. Then one step right is 1 more. So you went 9 less.',
 };
 
-function walkQuestion(ds: number[]): Question {
+function walkQuestion(ds: number[], say: string): Question {
   for (;;) {
     const d = pick(ds), n = int(1, 100), target = n + d;
     const tens = Math.round(d / 10);
@@ -220,7 +220,7 @@ function walkQuestion(ds: number[]): Question {
     return {
       key: `walk-${n}-${d}`,
       prompt: <><Num n={n} /> <Op>{d > 0 ? '+' : '−'}</Op> {Math.abs(d)} <Op>=</Op> ?</>,
-      say: WALK_SAY,
+      say,
       answer: {
         kind: 'custom', initial: walkStart(n), Input: SquareWalk,
         ready: (v: Walk) => v.at !== n,
@@ -235,7 +235,7 @@ function walkQuestion(ds: number[]): Question {
 const make: ExerciseBlock = {
   id: 'make',
   title: 'Make the hundred square',
-  goal: 'Cut a long row of numbers after every ten to make rows, then move a counter on the hundred square: one step down is 10 more.',
+  goal: 'Cut a long row of numbers after every ten and say which number lands under a marked one; then move a counter on the hundred square: one step down is 10 more.',
   thumb: (
     <svg className="icon" width="40" height="34" viewBox="0 0 40 34" aria-hidden="true">
       {[0, 1, 2, 3].map((k) => <rect key={k} x={2 + k * 9} y={3} width="8" height="8" rx="2" fill="#fff" stroke="#C9C5DD" strokeWidth="1.4" />)}
@@ -245,11 +245,11 @@ const make: ExerciseBlock = {
   ),
   generate: (i) => {
     switch (i) {
-      case 0: return cutQuestion(2);
-      case 1: return cutQuestion(3);
-      case 2: return walkQuestion([10]);
-      case 3: return walkQuestion([-10, 20]);
-      default: return walkQuestion([11, 12, 21, -11, 9, -9]);
+      case 0: return cutQuestion(2, CUT_SAY.first);
+      case 1: return cutQuestion(3, CUT_SAY.again);
+      case 2: return walkQuestion([10], WALK_SAY.first);
+      case 3: return walkQuestion([-10, 20], WALK_SAY.again);
+      default: return walkQuestion([11, 12, 21, -11, 9, -9], WALK_SAY.again);
     }
   },
 };
@@ -477,13 +477,14 @@ const stretchQuestions: (() => Question)[] = [
   // Tens and ones that need renaming, against a number with more tens.
   () => {
     const t = int(2, 7), o = int(11, 19), n = t * 10 + o, other = n + pick([-1, 1, -9, 9]);
-    return {
+    return signQuestion({
       key: `s-cmp-${t}-${o}-${other}`,
-      prompt: <><Qty n={t} of="ten" /> <Op>+</Op> <Qty n={o} of="one" /> <Circle /> <Num n={other} /></>,
+      left: { body: <span className="sc-expr"><Qty n={t} of="ten" /> <Op>+</Op> <Qty n={o} of="one" /></span> },
+      right: { body: <Num n={other} /> },
+      correct: signOf(n, other),
       say: 'Which sign goes in the circle? Careful!',
-      answer: { kind: 'choice', options: SIGNS, correct: signOf(n, other) },
       explanation: `More than 9 ones: make a ten from 10 of them first. ${COMPARE_RULE}`,
-    };
+    });
   },
   // A line marked in fives, with only the tens labelled: the arrow is on an unlabelled tick.
   () => {

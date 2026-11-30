@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
 
 /*
  * Make the hundred square: two interactive pictures for the change the hundred square makes to counting.
@@ -8,7 +8,8 @@ import { useEffect } from 'react';
  *
  *   TrackCutter  a number track of two or three tens in one long row. Tapping a box cuts the row after it, and the
  *                rest slides down into a new row under the first; tapping the end of a row again joins it back.
- *                Cut after every ten and the columns line up: 34, 44 and 54 stand on top of each other.
+ *                Cut after every ten and the columns line up: 34, 44 and 54 stand on top of each other. Then the
+ *                child says which number has landed under a yellow box (it shows "?").
  *   SquareWalk   the whole hundred square with a counter. The arrows move it one box at a time; going right past
  *                the end of a row carries on at the start of the next one, as in the track. Under the square, the
  *                number sentence follows the counter: one step down turns "34" into "34 + 10 = 44".
@@ -31,36 +32,63 @@ function trackLayout(count: number, cuts: number[]) {
   });
 }
 
-export function TrackCutter({ from, count, value, onChange, disabled, verdict }: {
-  from: number; count: number; value: number[]; onChange: (v: number[]) => void; disabled: boolean; verdict?: Verdict;
+export interface Cuts {
+  /** Each cut is the index of the box a row ends with. */
+  at: number[];
+  /** The number the child says is in the question box. */
+  typed: string;
+}
+
+/**
+ * One box of the first row is yellow, and the box ten further along shows "?". Once the row is cut after every ten,
+ * the question box lands right under the yellow one, and the child says which number it is: ten steps along the row
+ * is one step down.
+ */
+export function TrackCutter({ from, count, ask, value, onChange, disabled, onSubmit, verdict }: {
+  from: number; count: number; ask: number; value: Cuts; onChange: (v: Cuts) => void; disabled: boolean; onSubmit?: () => void; verdict?: Verdict;
 }) {
   const rows = count / 10;
   const maxCuts = rows - 1;
-  const at = trackLayout(count, value);
+  const at = trackLayout(count, value.at);
   const W = count * C, H = rows * C + (rows - 1) * ROW_GAP;
+  const done = value.at.length === maxCuts;
+  const hidden = ask + 10;
+  const finished = disabled && done && value.typed === String(from + hidden);
+  const field = useRef<HTMLInputElement>(null);
+  useEffect(() => {
+    if (done && !disabled && !verdict) { field.current?.focus({ preventScroll: true }); field.current?.select(); }
+  }, [done, disabled, verdict]);
 
   const tap = (i: number) => {
     if (disabled) return;
-    if (value.includes(i)) onChange(value.filter((c) => c !== i)); // join the rows back
-    else if (i < count - 1 && value.length < maxCuts) onChange([...value, i].sort((a, b) => a - b));
+    if (value.at.includes(i)) onChange({ at: value.at.filter((c) => c !== i), typed: '' }); // join the rows back
+    else if (i < count - 1 && value.at.length < maxCuts) onChange({ at: [...value.at, i].sort((a, b) => a - b), typed: '' });
   };
 
   return (
-    <div className={`sm${verdict ? ` ${verdict}` : ''}`}>
+    <div className={`sm${verdict ? ` ${verdict}` : ''}${finished ? ' finished' : ''}`}>
       {/* Boxes stay big enough to tap: on a narrow screen the long row scrolls sideways instead of shrinking. */}
       <div className="sm-scroll">
-      <svg className="sm-pic sm-track" style={{ ['--n' as string]: count }} viewBox={`-3 -3 ${W + 6} ${H + 6}`} role="img" aria-label={`The numbers ${from} to ${from + count - 1} in ${value.length + 1} rows`}>
-        {at.map((p, i) => {
-          const ends = value.includes(i);
-          return (
+        <svg className="sm-pic sm-track" style={{ ['--n' as string]: count }} viewBox={`-3 -3 ${W + 6} ${H + 6}`} role="img" aria-label={`The numbers ${from} to ${from + count - 1} in ${value.at.length + 1} rows`}>
+          {at.map((p, i) => (
             <g key={i} className="sm-box tappable" style={{ transform: `translate(${p.col * C}px, ${p.row * (C + ROW_GAP)}px)` }} onClick={() => tap(i)}>
-              <rect width={C - 4} height={C - 4} x={2} y={2} rx={7} className={ends ? 'end' : ''} />
-              <text x={C / 2} y={C / 2 + 7} textAnchor="middle">{from + i}</text>
+              <rect width={C - 4} height={C - 4} x={2} y={2} rx={7} className={i === ask ? 'mark' : i === hidden ? 'ask' : value.at.includes(i) ? 'end' : ''} />
+              <text x={C / 2} y={C / 2 + 7} textAnchor="middle">{i === hidden && !finished ? '?' : from + i}</text>
             </g>
-          );
-        })}
-      </svg>
+          ))}
+        </svg>
       </div>
+      <p className={`sm-sum rg-after${done ? ' shown' : ''}`}>
+        <b className="sm-mark">{from + ask}</b><span className="q-op">↓</span>
+        <input
+          ref={field}
+          className={`rg-field${verdict ? ` ${verdict}` : ''}${finished ? ' right' : ''}`}
+          type="text" inputMode="numeric" pattern="[0-9]*" autoComplete="off" maxLength={3} placeholder="?" aria-label="The number in the question box"
+          value={value.typed} disabled={disabled || !done} tabIndex={done ? 0 : -1}
+          onChange={(e) => onChange({ ...value, typed: e.target.value.replace(/\D/g, '').slice(0, 3) })}
+          onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); onSubmit?.(); } }}
+        />
+      </p>
     </div>
   );
 }

@@ -34,14 +34,17 @@ export type Answer = NumberAnswer | ChoiceAnswer | CustomAnswer<any>;
 export interface Question {
   /** Identifies the question, so a round never repeats one. */
   key: string;
-  /** Short, and mostly pictures: icons and numbers rather than sentences. */
+  /**
+   * Short, and mostly pictures: icons and numbers rather than sentences. Left out (null) when the picture to work on is
+   * the whole task, as in the interactive levels: the screen shows as little as it can.
+   */
   prompt: ReactNode;
   /** The question in words, read aloud, so children who can't read yet can still answer. */
   say: string;
   /** A picture to answer from, shown above the answer area. */
   visual?: ReactNode;
   answer: Answer;
-  /** How to work the answer out, in one or two short sentences. Shown and read aloud by "Show me". */
+  /** How to work the answer out, in one or two short sentences. Read aloud by "Show me" (not written on the screen). */
   explanation: string;
 }
 
