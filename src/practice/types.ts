@@ -58,8 +58,10 @@ export interface ExerciseBlock {
 
 /** What a concept's lazily loaded module provides. */
 export interface ConceptModule {
-  /** The interactive demo: the concept's first screen, filling it. */
+  /** The concept's first screen, filling it: today an explainer animation (see src/kid/Storyboard.tsx). */
   Playground: ComponentType<{ onPlay: () => void }>;
+  /** Every line the first screen can say, for the recording script. */
+  narration?: string[];
   /** A small picture of the playground, for the dock. */
   playThumb: ReactNode;
   /** In order of difficulty; the last one is the stretch. */

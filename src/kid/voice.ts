@@ -121,23 +121,33 @@ export function stopVoice() {
   playing = [];
 }
 
-/** Plays lines one after another, replacing whatever was playing. */
-export async function playLines(texts: string[]): Promise<void> {
+/**
+ * Plays lines one after another, replacing whatever was playing. Resolves when the last line has finished
+ * ('done'), when something newer replaced it ('stopped'), or at once if a recording is missing ('failed').
+ */
+export async function playLines(texts: string[]): Promise<'done' | 'stopped' | 'failed'> {
   stopVoice();
   const mine = ticket;
   const bufs = await Promise.all(texts.map((t) => line(t)));
-  if (mine !== ticket || bufs.some((b) => !b)) return; // something newer was asked for, or a line is missing
+  if (mine !== ticket) return 'stopped'; // something newer was asked for
+  if (bufs.some((b) => !b)) return 'failed'; // a line is missing
   const a = audioContext();
-  if (!a) return fail('This browser can’t play sound.');
+  if (!a) {
+    fail('This browser can’t play sound.');
+    return 'failed';
+  }
   let at = a.currentTime + 0.03;
+  let last: AudioBufferSourceNode | null = null;
   for (const buf of bufs as AudioBuffer[]) {
     const src = a.createBufferSource();
     src.buffer = buf;
     src.connect(a.destination);
     src.start(at);
     playing.push(src);
+    last = src;
     at += buf.duration + 0.12; // a short breath between lines
   }
+  return new Promise((done) => { last!.onended = () => done(mine === ticket ? 'done' : 'stopped'); });
 }
 
 /** "Try again" in the error message: forget everything and load the recordings again. */

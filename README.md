@@ -2,7 +2,7 @@
 
 Maths you can move. A React + TypeScript app built with Vite, with two sections.
 
-- **Concepts** teach one idea each. A concept opens with an interactive playground, followed by a series of exercises. Address: `#learn/NAME`.
+- **Concepts** teach one idea each. A concept opens with an explainer animation, followed by a series of exercises. Address: `#learn/NAME`.
 - **Explorations** are visual demos of maths and physics ideas. Address: `#explore/NAME`.
 
 ## Run it
@@ -53,13 +53,13 @@ src/
     NAME/demo.js              its code: export default function mount() { … }
 ```
 
-## Concepts: playground, exercises, progress and awards
+## Concepts: explainer, exercises, progress and awards
 
 Concepts are designed for primary school children who can't read well yet. They are bright, colourful and nearly wordless, and everything is read aloud. Why each design choice was made is recorded in [docs/design-decisions.md](docs/design-decisions.md). Read it before changing the look or the rules.
 
 A concept is a set of full-height screens, with a dock of thumbnails at the bottom to move between them:
 
-1. **Play**: an interactive playground for the one idea, filling the screen.
+1. **Play**: an explainer animation of the one idea, filling the screen. It starts when the child presses Play, moves slowly, and pauses after each step (see "Explainer animations" in the design decisions).
 2. **Levels**: one screen per block of exercises, easiest first. The last block is always the **stretch**: intentionally harder, with questions that try to trip you up. Each block is a round of 5 fresh questions.
 
 **The exercise screen**
@@ -89,9 +89,9 @@ Chapter milestones get a full-screen celebration, and other awards pop up as toa
 ### Adding a concept
 
 1. Create `src/concepts/NAME/` with:
-   - a `Playground` component, which calls `onPlay()` the first time it's used;
+   - a `Playground` component (today an explainer built on `src/kid/Storyboard.tsx`), which calls `onPlay()` the first time it's used, and its spoken lines as `narration`;
    - an `exercises.tsx` that exports the blocks. Each block has an `id`, a `title`, a `goal` and `generate(i)` returning a question, and the stretch block has `stretch: true`;
-   - an `index.ts` that exports `{ Playground, blocks }` (see `place-value/`).
+   - an `index.ts` that exports `{ Playground, narration, playThumb, blocks }` (see `place-value/`).
 2. Add the concept to `src/concepts/registry.ts`, with the same block ids and titles and `load: () => import('./NAME').then((m) => m.default)`.
 
 Prefer typed number answers. They can't be guessed. Multiple choice should have at least three options. The concept then gets its card, its address (`#learn/NAME`, and `#learn/NAME/BLOCK` per block) and its own set of awards.

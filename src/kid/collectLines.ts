@@ -16,6 +16,8 @@ export async function collectLines(): Promise<{ lines: string[]; report: string[
   for (const c of concepts) {
     if (!c.load) continue;
     const mod = await c.load();
+    for (const l of mod.narration ?? []) all.add(l);
+    report.push(`${c.name}/explainer: ${mod.narration?.length ?? 0} lines`);
     for (const block of mod.blocks) {
       const found = new Set<string>();
       let quiet = 0, runs = 0;

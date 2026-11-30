@@ -31,8 +31,7 @@ html[data-area="learn"] #root{ display:flex; flex-direction:column; height:100dv
 .blob-in{ position:relative; display:flex; align-items:center; justify-content:center; }
 .backdrop{ position:absolute; inset:0; overflow:hidden; pointer-events:none; z-index:0; }
 .backdrop .blob{ position:absolute; }
-.drift{ animation:drift 18s ease-in-out infinite alternate; }
-@keyframes drift{ 50%{ transform:translate(12px, -10px) rotate(8deg) scale(1.04); } 100%{ transform:translate(-8px, 8px) rotate(-6deg); } }
+/* The blobs stand still: nothing in Concepts moves unless something triggers it (docs/design-decisions.md §3). */
 
 /* ---------- buttons ---------- */
 .kbtn{ display:inline-flex; align-items:center; justify-content:center; gap:8px; min-height:56px; padding:0 26px; border-radius:999px; border:0; cursor:pointer;
@@ -95,8 +94,7 @@ html[data-area="learn"] #root{ display:flex; flex-direction:column; height:100dv
 .khome-page, .kawards{ position:relative; min-height:100%; overflow:hidden; }
 .khome-in{ position:relative; z-index:1; max-width:1080px; margin:0 auto; padding:34px 24px 48px; }
 .khello{ display:flex; align-items:center; gap:16px; margin:0 0 26px; font-size:44px; font-weight:600; }
-.khello-avatar{ width:84px; height:84px; border-radius:50%; display:flex; align-items:center; justify-content:center; box-shadow:0 6px 0 rgba(43,42,76,.12); animation:wiggle 3s ease-in-out infinite; }
-@keyframes wiggle{ 0%, 80%, 100%{ transform:rotate(0); } 85%{ transform:rotate(-8deg); } 90%{ transform:rotate(7deg); } 95%{ transform:rotate(-4deg); } }
+.khello-avatar{ width:84px; height:84px; border-radius:50%; display:flex; align-items:center; justify-content:center; box-shadow:0 6px 0 rgba(43,42,76,.12); }
 .kcards{ list-style:none; margin:0; padding:0; display:grid; grid-template-columns:repeat(auto-fill, minmax(260px, 1fr)); gap:22px; }
 .kcard{ display:flex; flex-direction:column; align-items:center; gap:8px; padding:20px 18px 18px; border-radius:36px; background:var(--k-white); color:var(--k-ink); text-decoration:none;
   border:4px solid var(--card, var(--k-line)); box-shadow:0 7px 0 var(--card, var(--k-line)); transition:transform .2s cubic-bezier(.2,1.5,.4,1); }
@@ -123,10 +121,18 @@ html[data-area="learn"] .concept{ height:100%; }
 .cscreen{ height:100%; display:flex; flex-direction:column; }
 .cscreen-main{ flex:1; min-height:0; position:relative; display:flex; flex-direction:column; overflow:hidden; }
 .play-go{ display:none; position:absolute; right:22px; bottom:18px; z-index:3; width:84px; height:84px; border-radius:50%; align-items:center; justify-content:center;
-  background:var(--k-green); color:#fff; box-shadow:0 6px 0 var(--k-green-d), 0 10px 24px rgba(47,194,102,.35); animation:nudge 1.6s ease-in-out infinite; }
+  background:var(--k-blue); color:#fff; box-shadow:0 6px 0 var(--k-blue-d), 0 10px 24px rgba(77,124,254,.3); }
 .play-go:active{ transform:translateY(4px); }
 .play-go:focus-visible{ outline:5px solid var(--k-yellow); outline-offset:4px; }
+
+/*
+ * Attention cues. Nothing moves on its own; a cue plays only when code adds the `cue` class in response to a
+ * trigger (to be decided), and then it plays three times and stops. Nothing adds `cue` yet.
+ */
+.play-go.cue, .dock-go.cue, .btn-next.cue{ animation:nudge 1.2s ease-in-out 3; }
+.dock-item.suggest.cue .dock-thumb{ animation:bob 1.4s ease-in-out 3; }
 @keyframes nudge{ 0%, 100%{ transform:translateX(0); } 50%{ transform:translateX(7px); } }
+@keyframes bob{ 50%{ transform:translateY(-5px) rotate(-3deg); } }
 
 /* the dock: playground and levels as thumbnails, always at the bottom */
 .dock{ flex:none; position:relative; z-index:4; display:flex; align-items:flex-end; justify-content:center; gap:14px; padding:10px 16px 12px;
@@ -141,15 +147,13 @@ a.dock-item:focus-visible{ outline:4px solid var(--k-yellow); outline-offset:2px
 .dock-item.current .dock-thumb{ filter:drop-shadow(0 0 0 var(--k-blue)) drop-shadow(0 4px 0 rgba(77,124,254,.35)); }
 .dock-item.current::after{ content:""; position:absolute; left:50%; bottom:-9px; width:22px; height:6px; margin-left:-11px; border-radius:3px; background:var(--k-blue); }
 .dock-item.locked{ opacity:.45; filter:grayscale(.8); }
-.dock-item.suggest .dock-thumb{ animation:bob 1.4s ease-in-out infinite; }
-@keyframes bob{ 50%{ transform:translateY(-5px) rotate(-3deg); } }
 .dock-num{ position:absolute; top:-2px; left:-2px; width:26px; height:26px; border-radius:50%; background:var(--k-ink); color:#fff; font-size:15px; font-weight:600;
   display:flex; align-items:center; justify-content:center; box-shadow:0 0 0 3px var(--k-white); }
 .dock-num.stretch{ background:linear-gradient(135deg, #FF5A5F, #FFC531, #3BCEAC, #4D7CFE, #8B5CF6); }
 .dock-stars{ display:flex; gap:1px; min-height:18px; align-items:center; }
 .dock-go{ flex:none; align-self:center; margin-left:10px; width:66px; height:66px; border-radius:50%; display:flex; align-items:center; justify-content:center;
-  background:var(--k-green); color:#fff; box-shadow:0 5px 0 var(--k-green-d), 0 8px 20px rgba(47,194,102,.3); animation:nudge 1.6s ease-in-out infinite; }
-.dock-go:active{ transform:translateY(4px); box-shadow:0 1px 0 var(--k-green-d); }
+  background:var(--k-blue); color:#fff; box-shadow:0 5px 0 var(--k-blue-d), 0 8px 20px rgba(77,124,254,.25); }
+.dock-go:active{ transform:translateY(4px); box-shadow:0 1px 0 var(--k-blue-d); }
 .dock-go:focus-visible{ outline:5px solid var(--k-yellow); outline-offset:3px; }
 .dock-sep{ width:3px; align-self:stretch; margin:8px 2px; border-radius:2px; background:var(--k-line); }
 .thumb-stack{ position:relative; display:flex; align-items:flex-end; gap:4px; }
@@ -160,140 +164,156 @@ a.dock-item:focus-visible{ outline:4px solid var(--k-yellow); outline-offset:2px
 .thumb-play > svg{ position:absolute; inset:0; width:100%; height:100%; }
 .thumb-play > svg + svg{ position:relative; inset:auto; width:auto; height:auto; }
 
-/* ---------- place-value playground ---------- */
-.pv{ position:relative; flex:1; min-height:0; display:grid; grid-template-columns:minmax(0, 1.25fr) minmax(300px, .9fr); }
-.pv-scene{ position:relative; z-index:1; display:flex; flex-direction:column; align-items:center; padding:20px 24px 0; min-height:0; overflow:hidden; }
-.pv-blocks{ position:relative; z-index:1; flex:1; min-height:0; width:100%; display:flex; align-items:flex-end; justify-content:center; margin-bottom:-34px; }
-.pv-blocks svg{ height:min(100%, calc(var(--rows) * 44px)); width:auto; max-width:100%; filter:drop-shadow(0 8px 0 rgba(43,42,76,.08)); }
-.pv-blocks.grouping svg{ animation:squeeze 1.1s ease-in-out; }
-@keyframes squeeze{ 40%{ transform:scale(1.08, .94); } 70%{ transform:scale(.97, 1.04); } }
-.pv-hill{ position:relative; flex:none; display:block; width:calc(100% + 48px); margin:0 -24px; height:80px; z-index:0; }
-.pv-empty{ color:var(--k-muted); font-size:20px; align-self:center; margin-bottom:60px; }
-.pv-panel{ position:relative; z-index:2; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:16px; padding:20px 24px; overflow-y:auto; min-height:0; }
-.pv-number{ border:0; background:none; padding:0; color:var(--k-ink); font:700 clamp(96px, 15vh, 150px)/1 var(--k-font); letter-spacing:.02em; font-variant-numeric:tabular-nums;
-  text-shadow:0 6px 0 rgba(43,42,76,.08); }
-.pv-number:focus-visible{ outline:4px solid var(--k-yellow); border-radius:16px; }
-.pv-sum{ display:flex; align-items:center; gap:10px; font-size:30px; }
+/* ---------- explainer animations (src/kid/Storyboard.tsx) ---------- */
+/*
+ * One SVG stage of fixed proportions, a caption under it and quiet controls. Nothing on the stage changes the page
+ * layout: pieces, labels and cards move with slow transitions (--story-move) between scenes, and only after Play.
+ */
+:root{ --story-move:1.8s; } /* keep in step with MOVE_MS in Storyboard.tsx */
+.story{ position:relative; flex:1; min-height:0; display:flex; flex-direction:column; align-items:center; gap:8px; padding:10px 20px 14px; background:var(--k-white); }
+.story-stage{ position:relative; flex:1; min-height:0; width:100%; }
+.story-stage > svg{ display:block; width:100%; height:100%; }
+.story-move{ transition:transform var(--story-move) cubic-bezier(.45, 0, .25, 1), opacity 1.2s ease; }
+.story rect{ transition:fill var(--story-move) ease, stroke-opacity .8s ease; }
+.story-text{ font-family:var(--k-font); font-weight:700; }
+.story-digit{ font-size:150px; }
+.story-card{ fill:#fff; stroke:#DCD9EA; stroke-width:4; }
+.story-ring{ fill:none; stroke:var(--k-yellow); stroke-width:7; transition:opacity .8s ease; }
+.story-start{ position:absolute; left:50%; bottom:3%; transform:translateX(-50%); width:104px; height:104px; border-radius:50%; border:0; cursor:pointer; color:var(--k-ink);
+  background:var(--k-white); box-shadow:0 0 0 3px var(--k-line) inset, 0 6px 0 var(--k-line), 0 12px 28px rgba(43,42,76,.12); display:flex; align-items:center; justify-content:center; padding-left:6px; }
+.story-start:active{ transform:translateX(-50%) translateY(4px); }
+.story-start:focus-visible{ outline:5px solid var(--k-yellow); outline-offset:4px; }
+.story-caption{ flex:none; min-height:2.6em; max-width:900px; margin:0; display:flex; align-items:center; justify-content:center; text-align:center;
+  font-size:clamp(20px, 3.4vh, 32px); font-weight:600; line-height:1.25; }
+.story-caption span{ animation:task-in .6s ease-out both; }
+.story-controls{ flex:none; display:flex; align-items:center; gap:14px; }
+.story-btn{ width:52px; height:52px; border-radius:50%; border:0; cursor:pointer; color:var(--k-ink); background:var(--k-white); display:flex; align-items:center; justify-content:center;
+  box-shadow:0 0 0 2px var(--k-line) inset, 0 3px 0 var(--k-line); }
+.story-btn.big{ width:66px; height:66px; }
+.story-btn:hover:not(:disabled){ background:var(--k-soft); }
+.story-btn:active:not(:disabled){ transform:translateY(3px); box-shadow:0 0 0 2px var(--k-line) inset; }
+.story-btn:disabled{ color:#C9C5DD; cursor:default; }
+.story-btn:focus-visible{ outline:4px solid var(--k-yellow); outline-offset:3px; }
+.story-progress{ width:clamp(70px, 14vw, 180px); height:8px; margin-left:6px; border-radius:4px; background:var(--k-line); overflow:hidden; }
+.story-progress i{ display:block; height:100%; background:#B9B5D2; transition:width .6s ease; }
+
+/* ---------- pieces shared by questions ---------- */
+.pv-empty{ color:var(--k-muted); font-size:20px; }
 .qty{ display:inline-flex; align-items:center; gap:4px; padding:4px 12px 4px 14px; border-radius:999px; background:var(--k-soft); }
 .qty b{ font-weight:700; }
 .q-op{ color:var(--k-muted); font-weight:500; padding:0 2px; }
-.pv-steppers{ display:flex; flex-direction:column; gap:14px; }
 .stepper{ display:flex; align-items:center; gap:12px; padding:8px; border-radius:999px; background:var(--k-soft); }
-.step-btn{ width:58px; height:58px; border-radius:50%; border:0; cursor:pointer; font:700 34px/1 var(--k-font); color:#fff; display:flex; align-items:center; justify-content:center;
-  transition:transform .1s; }
-.step-btn.plus{ background:var(--k-green); box-shadow:0 5px 0 var(--k-green-d); }
-.step-btn.minus{ background:#FF8A5B; box-shadow:0 5px 0 #D9653A; }
-.step-btn:active:not(:disabled){ transform:translateY(4px); box-shadow:none; }
-.step-btn:disabled{ background:#DCD9EA; box-shadow:0 5px 0 #C9C5DD; cursor:default; }
+/*
+ * Input buttons (+ and −, choices) share one quiet look: white, ink text, a thin grey edge.
+ * Colour is kept for the maths itself, for feedback, and for the one blue Next button.
+ */
+.step-btn, .choice{ border:0; cursor:pointer; color:var(--k-ink); background:var(--k-white); box-shadow:0 0 0 2px var(--k-line) inset, 0 3px 0 var(--k-line); transition:transform .08s; }
+.step-btn:hover:not(:disabled), .choice:hover:not(:disabled){ background:var(--k-soft); }
+.step-btn:active:not(:disabled), .choice:active:not(:disabled){ transform:translateY(3px); box-shadow:0 0 0 2px var(--k-line) inset; }
+.step-btn:disabled{ color:#C9C5DD; box-shadow:0 0 0 2px var(--k-line) inset; cursor:default; }
+.step-btn{ width:58px; height:58px; border-radius:50%; font:600 34px/1 var(--k-font); display:flex; align-items:center; justify-content:center; }
 .step-btn:focus-visible{ outline:4px solid var(--k-yellow); outline-offset:3px; }
 .step-val{ display:flex; align-items:center; justify-content:center; gap:8px; min-width:74px; font-size:30px; font-weight:700; }
-.stepper.big .step-btn{ width:72px; height:72px; font-size:42px; }
-.stepper.big .step-val{ min-width:90px; height:72px; }
-.pv-bubble{ min-height:64px; display:flex; align-items:center; gap:10px; padding:8px 10px 8px 18px; border-radius:28px; font-size:24px; background:transparent;
-  transform:scale(.6); opacity:0; transition:transform .35s cubic-bezier(.2,1.6,.4,1), opacity .2s; }
-.pv-bubble.show{ background:#FFF3D6; transform:none; opacity:1; }
-.pv-bubble-pic{ display:flex; align-items:center; gap:8px; }
-.pv-bubble .qty{ background:var(--k-white); }
-.pv-char{ position:absolute; top:18px; right:18px; width:56px; height:56px; border-radius:50%; border:0; cursor:pointer; background:var(--k-soft); display:flex; align-items:center; justify-content:center;
-  box-shadow:0 3px 0 var(--k-line); }
-.pv-char.on{ background:#FFF3D6; box-shadow:0 0 0 4px var(--k-yellow); }
-.pv-char:focus-visible{ outline:4px solid var(--k-yellow); outline-offset:3px; }
 
 /* ---------- an exercise screen ---------- */
-.ex{ flex:1; min-height:0; display:flex; flex-direction:column; background:var(--k-soft); }
-.ex-scroll{ flex:1; min-height:0; overflow-y:auto; display:flex; flex-direction:column; align-items:center; padding:16px 16px 22px; gap:14px; }
-.ex-top{ display:flex; align-items:center; gap:12px; }
+/*
+ * The whole screen is the canvas: no card around the task and no bar under it. The picture grows to fill the height
+ * that's left, and Next floats in the bottom-right corner. Wide screens keep a side margin on both sides (so the task
+ * stays centred) that the button lives in; narrow screens keep a bottom margin for it instead.
+ */
+.ex{ position:relative; flex:1; min-height:0; display:flex; flex-direction:column; background:var(--k-white); }
+.ex-canvas{ --ex-side:20px; --ex-bottom:96px; flex:1; min-height:0; overflow-y:auto; display:flex; flex-direction:column; align-items:center;
+  gap:clamp(8px, 1.8vh, 18px); padding:12px var(--ex-side) var(--ex-bottom); }
+@media (min-width: 900px){ .ex-canvas{ --ex-side:190px; --ex-bottom:24px; } }
+.ex-top{ flex:none; display:flex; align-items:center; gap:12px; }
 .ex-crown{ font-size:28px; }
 .ex-dots{ list-style:none; margin:0; padding:0; display:flex; gap:10px; align-items:center; }
-.dot{ width:34px; height:34px; border-radius:50%; background:var(--k-white); box-shadow:0 0 0 3px var(--k-line) inset; display:flex; align-items:center; justify-content:center; }
-.dot.current{ box-shadow:0 0 0 4px var(--k-blue) inset; animation:pulse-dot 1.4s ease-in-out infinite; }
-@keyframes pulse-dot{ 50%{ transform:scale(1.12); } }
+.dot{ width:30px; height:30px; border-radius:50%; background:var(--k-white); box-shadow:0 0 0 3px var(--k-line) inset; display:flex; align-items:center; justify-content:center; }
+.dot .icon{ width:20px; height:20px; }
+.dot.current{ box-shadow:0 0 0 4px var(--k-ink) inset; }
 .dot.right{ background:#E3F8EA; box-shadow:0 0 0 3px #9BE4B5 inset; animation:pop-in .45s cubic-bezier(.2,1.6,.4,1) both; }
 .dot.missed{ background:#E6E3F0; box-shadow:none; }
-.dot.bonus{ width:42px; height:42px; background:#FFF6DA; box-shadow:0 0 0 3px var(--k-yellow) inset; }
+.dot.bonus{ width:38px; height:38px; background:#FFF6DA; box-shadow:0 0 0 3px var(--k-yellow) inset; }
 @keyframes pop-in{ from{ transform:scale(0); } }
 
-.ex-card{ position:relative; width:min(860px, 100%); background:var(--k-white); border-radius:40px; padding:24px 26px 26px; box-shadow:var(--k-shadow);
-  display:flex; flex-direction:column; gap:18px; animation:card-in .4s cubic-bezier(.2,1.3,.4,1) both; }
-@keyframes card-in{ from{ transform:translateY(20px) scale(.97); opacity:0; } }
-.ex-card.is-bonus{ box-shadow:0 0 0 5px var(--k-yellow), var(--k-shadow); }
-.ex-bonus-tag{ position:absolute; top:-16px; left:50%; transform:translateX(-50%); display:flex; align-items:center; gap:6px; padding:4px 16px 4px 10px; border-radius:999px;
-  background:var(--k-yellow); color:#5A3E00; font-weight:600; font-size:18px; }
-.ex-q{ display:flex; align-items:center; justify-content:center; gap:14px; }
-.ex-prompt{ margin:0; font-size:34px; font-weight:600; line-height:1.25; display:flex; align-items:center; justify-content:center; flex-wrap:wrap; gap:6px 10px; text-align:center; }
-.q-ten{ width:16px; height:52px; }
-.q-one{ width:30px; height:30px; }
-.qty .q-ten{ height:44px; }
-.q-num{ font-size:44px; font-weight:700; letter-spacing:.02em; }
+.ex-task{ flex:1; min-height:0; width:100%; display:flex; flex-direction:column; align-items:center; gap:inherit; animation:task-in .3s ease-out both; }
+@keyframes task-in{ from{ opacity:0; } }
+.ex-bonus-tag{ flex:none; display:flex; align-items:center; gap:6px; padding:4px 16px 4px 10px; border-radius:999px; background:var(--k-yellow); color:#5A3E00; font-weight:600; font-size:18px; }
+.ex-q{ flex:none; display:flex; align-items:center; justify-content:center; gap:14px; }
+.ex-prompt{ margin:0; font-size:clamp(24px, 4.4vh, 44px); font-weight:600; line-height:1.25; display:flex; align-items:center; justify-content:center; flex-wrap:wrap; gap:6px 10px; text-align:center; }
+.q-ten{ width:16px; height:1.5em; }
+.q-one{ width:.85em; height:.85em; }
+.qty .q-ten{ height:1.3em; }
+.q-num{ font-size:1.3em; font-weight:700; letter-spacing:.02em; }
 .q-num .mark{ position:relative; display:inline-block; }
 .q-num .mark::after{ content:""; position:absolute; inset:-4px -8px; border:4px solid var(--k-yellow); border-radius:50%; transform:rotate(-8deg); }
-.ex-work{ display:flex; flex-direction:column; align-items:center; gap:18px; }
-.ex-work.has-visual{ flex-direction:row; justify-content:center; align-items:center; gap:34px; flex-wrap:wrap; }
-.ex-visual{ display:flex; justify-content:center; align-items:flex-end; padding:18px 22px; background:#F2FBF5; border-radius:32px; max-width:100%; overflow-x:auto; }
-.ex-answer{ display:flex; justify-content:center; }
+/* the work area takes all the height that's left; a picture fills it, the answer sits beside it, vertically centred */
+.ex-work{ flex:1; min-height:0; width:100%; display:flex; align-items:center; justify-content:center; gap:clamp(16px, 5vw, 80px); }
+.ex-work.has-visual{ align-items:stretch; }
+.ex-visual{ flex:0 1 auto; min-width:0; min-height:0; display:flex; align-items:center; justify-content:center; }
+/* pictures are drawn big (see exercises.tsx) and shrink to fit, so a ten always fills about the full height */
+.ex-visual svg, .build-pic svg{ display:block; width:auto; height:auto; max-width:100%; max-height:100%; }
+.ex-answer{ flex:none; align-self:center; display:flex; justify-content:center; max-height:100%; }
+.ex-answer:has(.build){ align-self:stretch; }
 
-/* keypad */
-.numpad-wrap{ display:flex; flex-direction:column; align-items:center; gap:14px; }
-.num-display{ min-width:150px; height:84px; padding:0 22px; border-radius:26px; display:flex; align-items:center; justify-content:center; font-size:56px; font-weight:700;
-  background:var(--k-white); box-shadow:0 0 0 4px var(--k-line) inset; font-variant-numeric:tabular-nums; }
-.num-display.empty{ color:#C9C5DD; }
-.num-display.right{ background:#E3F8EA; box-shadow:0 0 0 4px var(--k-green) inset; color:var(--k-green-d); animation:pop-in .35s ease-out; }
-.num-display.wrong{ box-shadow:0 0 0 4px #C9C5DD inset; animation:shake .4s ease-in-out; }
+/* the answer field: a real input, focused whenever the child can type */
+.num-input{ width:clamp(140px, 16vw, 240px); height:clamp(64px, 12vh, 120px); padding:0 18px; border:0; border-radius:clamp(18px, 3vh, 30px); text-align:center; font:700 clamp(40px, 8vh, 84px)/1 var(--k-font); color:var(--k-ink);
+  background:var(--k-white); box-shadow:0 0 0 3px var(--k-line) inset; font-variant-numeric:tabular-nums; caret-color:var(--k-ink); }
+.num-input::placeholder{ color:#C9C5DD; }
+.num-input:focus{ outline:none; box-shadow:0 0 0 4px var(--k-ink) inset; }
+.num-input:disabled{ opacity:1; -webkit-text-fill-color:currentColor; }
+.num-input.right{ background:#E3F8EA; box-shadow:0 0 0 4px var(--k-green) inset; color:var(--k-green-d); animation:pop-in .35s ease-out; }
+.num-input.wrong{ box-shadow:0 0 0 4px #C9C5DD inset; animation:shake .4s ease-in-out; }
 @keyframes shake{ 25%{ transform:translateX(-6px); } 75%{ transform:translateX(6px); } }
-.numpad{ display:grid; grid-template-columns:repeat(3, 64px); gap:10px; }
-.key{ height:58px; border-radius:20px; border:0; cursor:pointer; font:700 28px/1 var(--k-font); background:var(--key); color:var(--key-ink);
-  box-shadow:0 0 0 2px rgba(0,0,0,.06) inset, 0 5px 0 color-mix(in srgb, var(--key) 70%, #000); transition:transform .08s; }
-.key:active:not(:disabled){ transform:translateY(4px); box-shadow:0 1px 0 color-mix(in srgb, var(--key) 70%, #000); }
-.key.back{ background:var(--k-soft); color:var(--k-muted); box-shadow:0 5px 0 var(--k-line); font-size:26px; }
-.key:disabled{ opacity:.45; cursor:default; }
-.key:focus-visible{ outline:4px solid var(--k-yellow); outline-offset:2px; }
 
-/* picture choices */
-.choices{ display:flex; flex-wrap:wrap; justify-content:center; gap:14px; }
-.choice{ min-width:120px; min-height:84px; padding:10px 22px; border-radius:28px; border:0; cursor:pointer; font:700 32px/1 var(--k-font); color:var(--k-ink); background:var(--k-white);
-  box-shadow:0 0 0 4px var(--c) inset, 0 6px 0 var(--c); display:flex; align-items:center; justify-content:center; gap:8px; transition:transform .1s; }
-.choice.c0{ --c:#FFC9CF; } .choice.c1{ --c:#C9E2FF; } .choice.c2{ --c:#C8F1D6; } .choice.c3{ --c:#E5DBFF; }
-.choice:hover:not(:disabled){ transform:translateY(-2px); }
-.choice[aria-checked="true"]{ background:color-mix(in srgb, var(--c) 45%, #fff); box-shadow:0 0 0 5px var(--k-blue) inset, 0 6px 0 var(--k-blue-d); transform:translateY(-2px); }
-.choice.right{ background:#E3F8EA; box-shadow:0 0 0 5px var(--k-green) inset, 0 6px 0 var(--k-green-d); }
-.choice.wrong{ box-shadow:0 0 0 5px #C9C5DD inset, 0 6px 0 #C9C5DD; animation:shake .4s ease-in-out; }
+/* choices: only for quiz questions, where picking is the point (a typed answer is the default) */
+.choices{ display:flex; flex-wrap:wrap; justify-content:center; gap:clamp(10px, 2vw, 24px); }
+.choice{ min-width:clamp(96px, 14vw, 220px); min-height:clamp(68px, 15vh, 160px); padding:10px 22px; border-radius:clamp(22px, 3vh, 36px); font:600 clamp(26px, 5vh, 54px)/1 var(--k-font); display:flex; align-items:center; justify-content:center; gap:8px; }
+.choice[aria-checked="true"]{ box-shadow:0 0 0 4px var(--k-ink) inset, 0 3px 0 var(--k-line); }
+.choice.right{ background:#E3F8EA; box-shadow:0 0 0 4px var(--k-green) inset; }
+.choice.wrong{ box-shadow:0 0 0 4px #C9C5DD inset; animation:shake .4s ease-in-out; }
 .choice:focus-visible{ outline:4px solid var(--k-yellow); outline-offset:3px; }
 .choice .qty{ background:transparent; padding:0; }
 
-/* build input */
-.build{ display:flex; align-items:center; gap:28px; flex-wrap:wrap; justify-content:center; }
-.build-pic{ min-width:200px; min-height:170px; display:flex; align-items:flex-end; justify-content:center; padding:14px 18px; border-radius:32px; background:#F2FBF5; }
-.build-pic .pv-empty{ margin:0; align-self:center; font-size:16px; }
-.build-steppers{ display:flex; flex-direction:column; gap:12px; }
+/* build input: the picture takes the height of the work area and a steady width, so the buttons don't jump about */
+.build{ height:100%; min-height:0; display:flex; align-items:center; gap:clamp(16px, 4vw, 56px); justify-content:center; }
+.build-pic{ height:100%; min-height:0; width:clamp(110px, 28vw, 420px); display:flex; align-items:flex-end; justify-content:center; } /* blocks stand on the ground and grow upwards */
+.build-pic .pv-empty{ margin:0; align-self:center; font-size:18px; }
+.build-steppers{ flex:none; display:flex; flex-direction:column; gap:12px; }
 
-.ex-explain{ display:flex; align-items:center; gap:12px; padding:14px 16px; border-radius:26px; background:#FFF6DA; font-size:19px; animation:card-in .3s ease-out both; }
+.ex-explain{ flex:none; max-width:720px; display:flex; align-items:center; gap:12px; padding:14px 16px; border-radius:26px; background:#FFF6DA; font-size:19px; animation:task-in .3s ease-out both; }
 .ex-explain p{ margin:0; flex:1; }
 
-/* the bar: feedback on the left, the main button in the right corner */
-.ex-bar{ flex:none; display:flex; align-items:center; gap:14px; min-height:92px; padding:12px 22px; background:var(--k-white); border-top:3px solid var(--k-line); transition:background .25s; }
-.ex-bar.right{ background:#E3F8EA; border-top-color:#9BE4B5; }
-.ex-bar.wrong{ background:#F4F2FA; }
-.ex-bar.revealed{ background:#FFF6DA; border-top-color:#FBE3A2; }
-.ex-feedback{ flex:1; display:flex; align-items:center; gap:12px; min-width:0; }
-.ex-bar.right .ex-feedback > *{ animation:pop-in .45s cubic-bezier(.2,1.6,.4,1) both; }
-.ex-bar.right .ex-feedback > :nth-child(2){ animation-delay:.08s; } .ex-bar.right .ex-feedback > :nth-child(3){ animation-delay:.16s; }
-.fb-avatar{ width:58px; height:58px; border-radius:50%; display:flex; align-items:center; justify-content:center; animation:jump .6s ease-out both !important; }
+/* Next floats in the canvas's bottom-right corner, with feedback in a speech bubble just above it */
+.ex-next{ position:absolute; right:22px; bottom:20px; z-index:3; }
+.ex-pop{ position:absolute; right:0; bottom:calc(100% + 18px); display:flex; align-items:center; gap:12px; width:max-content; max-width:min(420px, calc(100vw - 24px));
+  padding:12px 18px 12px 12px; border-radius:26px; background:var(--k-white); border:3px solid var(--pop-edge, var(--k-line)); box-shadow:0 10px 30px rgba(43,42,76,.16);
+  transform-origin:calc(100% - 40px) 100%; animation:pop-up .3s cubic-bezier(.2,1.4,.4,1) both; }
+/* the tail, pointing down at the button */
+.ex-pop::after{ content:""; position:absolute; right:34px; bottom:-11px; width:18px; height:18px; background:inherit; border:3px solid var(--pop-edge, var(--k-line));
+  border-top:0; border-left:0; transform:rotate(45deg); border-bottom-right-radius:4px; }
+@keyframes pop-up{ from{ transform:translateY(10px) scale(.7); opacity:0; } }
+.ex-pop.right{ --pop-edge:#9BE4B5; background:#F1FBF4; }
+.ex-pop.wrong{ --pop-edge:#DCD9EA; background:#F7F6FD; }
+.ex-pop.revealed{ --pop-edge:#FBE3A2; background:#FFFAEA; }
+.ex-pop.right > *{ animation:pop-in .45s cubic-bezier(.2,1.6,.4,1) both; }
+.ex-pop.right > :nth-child(2){ animation-delay:.08s; } .ex-pop.right > :nth-child(3){ animation-delay:.16s; }
+.fb-avatar{ width:52px; height:52px; border-radius:50%; display:flex; align-items:center; justify-content:center; animation:jump .6s ease-out both !important; }
 @keyframes jump{ 0%{ transform:translateY(20px) scale(.5); } 50%{ transform:translateY(-12px) scale(1.05); } 100%{ transform:none; } }
 .fb-star{ animation:spin-pop .6s cubic-bezier(.2,1.6,.4,1) both !important; }
 @keyframes spin-pop{ 0%{ transform:scale(0) rotate(-180deg); } 100%{ transform:none; } }
-.fb-word{ font-size:30px; font-weight:700; color:var(--k-green-d); }
-.fb-word.soft{ color:var(--k-muted); font-size:26px; }
-.fb-retry{ width:48px; height:48px; border-radius:50%; background:var(--k-white); color:var(--k-muted); display:flex; align-items:center; justify-content:center; box-shadow:0 3px 0 var(--k-line); }
-.btn-hint{ display:flex; align-items:center; gap:6px; height:52px; padding:0 18px 0 10px; border-radius:999px; border:0; cursor:pointer; background:#FFF6DA; color:#7A5600;
-  font:600 18px var(--k-font); box-shadow:0 4px 0 #FBE3A2; }
+.fb-word{ font-size:28px; font-weight:700; color:var(--k-green-d); white-space:nowrap; }
+.fb-word.soft{ color:var(--k-muted); font-size:24px; }
+.fb-retry{ width:44px; height:44px; border-radius:50%; background:var(--k-white); color:var(--k-muted); display:flex; align-items:center; justify-content:center; box-shadow:0 0 0 2px var(--k-line) inset; }
+.btn-hint{ display:flex; align-items:center; gap:6px; height:50px; padding:0 18px 0 10px; border-radius:999px; border:0; cursor:pointer; background:#FFF6DA; color:#7A5600;
+  font:600 18px var(--k-font); box-shadow:0 4px 0 #FBE3A2; white-space:nowrap; }
 .btn-hint:active{ transform:translateY(3px); box-shadow:none; }
 .btn-hint:focus-visible{ outline:4px solid var(--k-yellow); outline-offset:2px; }
+/* Next is the only blue button, and it stays blue whatever the answer was: the bubble carries the feedback */
 .btn-next{ flex:none; display:flex; align-items:center; gap:10px; height:66px; padding:0 30px; border-radius:999px; border:0; cursor:pointer;
   font:700 24px/1 var(--k-font); color:#fff; background:var(--k-blue); box-shadow:0 6px 0 var(--k-blue-d); transition:transform .1s, background .2s; }
 .btn-next:active:not(:disabled){ transform:translateY(5px); box-shadow:0 1px 0 var(--k-blue-d); }
 .btn-next:disabled{ background:#DCD9EA; box-shadow:0 6px 0 #C9C5DD; cursor:default; }
-.btn-next.right, .btn-next.revealed{ background:var(--k-green); box-shadow:0 6px 0 var(--k-green-d); animation:nudge 1.2s ease-in-out infinite; }
-.btn-next.wrong{ background:#FF8A5B; box-shadow:0 6px 0 #D9653A; }
 .btn-next:focus-visible{ outline:5px solid var(--k-yellow); outline-offset:3px; }
 
 /* ---------- end of a round ---------- */
@@ -342,43 +362,28 @@ a.dock-item:focus-visible{ outline:4px solid var(--k-yellow); outline-offset:2px
   .ksections a{ padding:6px; }
 }
 @media (max-width: 760px){
-  .pv{ grid-template-columns:1fr; grid-template-rows:minmax(0, 1fr) auto; }
-  .pv-scene{ padding-top:12px; }
-  .pv-blocks{ margin-bottom:-24px; }
-  .pv-blocks svg{ height:min(100%, calc(var(--rows) * 30px)); }
-  .pv-hill{ height:54px; }
-  .pv-panel{ display:grid; grid-template-columns:auto auto; gap:8px 14px; padding:8px 14px 14px; align-items:center; justify-items:center; }
-  .pv-number{ font-size:76px; }
-  .pv-sum{ font-size:22px; }
-  .pv-steppers{ grid-column:1 / -1; flex-direction:row; gap:10px; }
-  .stepper.big .step-btn{ width:54px; height:54px; font-size:32px; }
-  .stepper.big .step-val{ min-width:50px; height:54px; }
-  .stepper.big .step-val svg{ max-height:46px; }
-  .pv-bubble{ grid-column:1 / -1; min-height:50px; font-size:18px; }
-  .pv-bubble:not(.show){ display:none; }
-  .pv-char{ top:10px; right:10px; width:46px; height:46px; }
-  .pv-panel{ overflow:visible; }
-  .ex-card{ padding:18px 14px 20px; border-radius:32px; }
-  .ex-prompt{ font-size:26px; }
-  .q-num{ font-size:34px; }
-  .ex-work.has-visual{ gap:14px; }
-  .num-display{ height:64px; font-size:42px; min-width:120px; }
-  .numpad{ grid-template-columns:repeat(3, 58px); gap:8px; }
-  .key{ height:50px; font-size:24px; }
-  .choice{ min-width:96px; min-height:68px; font-size:26px; }
-  .ex-bar{ min-height:76px; padding:10px 12px; gap:8px; }
-  .fb-word{ font-size:22px; } .fb-word.soft{ font-size:18px; }
-  .fb-avatar{ width:46px; height:46px; }
-  .btn-hint span{ display:none; }
+  .ex-pop{ gap:8px; padding:8px 12px 8px 8px; bottom:calc(100% + 14px); }
+  .fb-word{ font-size:22px; } .fb-word.soft{ font-size:19px; }
+  .fb-avatar{ width:42px; height:42px; }
+  .btn-hint{ height:44px; font-size:16px; }
   .btn-next{ height:56px; padding:0 20px; font-size:20px; }
+  .ex-next{ right:12px; bottom:12px; }
+  .ex-canvas{ --ex-bottom:84px; }
+  /* narrow screens: while the feedback bubble shows, keep the space above the button free for it */
+  .ex:has(.ex-pop) .ex-canvas{ --ex-bottom:156px; }
 }
 @media (max-width: 560px){
   .ktop{ height:64px; gap:8px; padding:0 10px; }
-  .ktop:has(.khome) .klogo{ display:none; } /* inside a concept, the home button takes the logo's place */
-  .stepper.big{ gap:6px; padding:6px; }
-  .stepper.big .step-btn{ width:46px; height:46px; font-size:28px; }
-  .stepper.big .step-val{ min-width:34px; height:46px; }
-  .stepper.big .step-val svg{ max-height:40px; }
+  .ktop:has(.khome) .klogo{ display:none; }
+  /* phones: the build picture on top, filling the height, and the two steppers side by side under it */
+  .ex-answer:has(.build){ flex:1; min-width:0; }
+  .build{ flex-direction:column; width:100%; gap:10px; }
+  .build-pic{ width:100%; flex:1; height:auto; }
+  .build-steppers{ flex-direction:row; gap:8px; }
+  .build .step-btn{ width:44px; height:44px; font-size:26px; }
+  .build .stepper{ gap:4px; padding:5px; }
+  .build .step-val{ min-width:46px; gap:4px; font-size:24px; }
+  .build .step-val svg{ max-height:34px; width:auto; } /* inside a concept, the home button takes the logo's place */
   .khome span{ display:none; }
   .khome{ padding:5px; }
   .kright{ gap:6px; }
@@ -389,8 +394,6 @@ a.dock-item:focus-visible{ outline:4px solid var(--k-yellow); outline-offset:2px
   .dock{ justify-content:flex-start; gap:8px; padding:8px 10px 10px; }
   .dock-go{ display:none; }
   .play-go{ display:flex; width:60px; height:60px; right:12px; bottom:auto; top:12px; }
-  .pv-panel{ position:static; }      /* so the character toggle is placed against the whole screen, under the arrow */
-  .pv-char{ top:82px; right:12px; }
   .dock-thumb{ width:56px; height:50px; }
   .dock-item.play .dock-thumb{ width:60px; height:54px; }
   .khello{ font-size:34px; }
@@ -407,29 +410,11 @@ a.dock-item:focus-visible{ outline:4px solid var(--k-yellow); outline-offset:2px
   .dock-thumb{ width:60px; height:52px; }
   .dock-item.play .dock-thumb{ width:64px; height:56px; }
   .dock-go{ width:58px; height:58px; }
-  .ex-bar{ min-height:74px; padding:8px 18px; }
   .btn-next{ height:56px; font-size:21px; padding:0 24px; }
-  .fb-avatar{ width:48px; height:48px; }
-  .ex-scroll{ padding:10px 14px 14px; gap:8px; }
+  .fb-avatar{ width:46px; height:46px; }
   .dot{ width:26px; height:26px; } .dot .icon{ width:17px; height:17px; }
   .dot.bonus{ width:32px; height:32px; }
-  .ex-card{ padding:14px 20px 18px; gap:12px; border-radius:32px; }
-  .ex-prompt{ font-size:28px; }
-  .q-num{ font-size:36px; }
-  .q-ten{ height:42px; } .qty .q-ten{ height:36px; }
-  .ex-work.has-visual{ gap:24px; }
-  .ex-visual{ padding:12px 16px; }
-  .numpad-wrap{ flex-direction:row; align-items:center; gap:16px; }
-  .num-display{ height:70px; min-width:120px; font-size:46px; }
-  .numpad{ grid-template-columns:repeat(4, 56px); gap:8px; }
-  .key{ height:50px; font-size:25px; }
-  .build-pic{ min-height:140px; }
   .step-btn{ width:50px; height:50px; font-size:30px; }
-  .pv-number{ font-size:clamp(76px, 13vh, 120px); }
-  .pv-panel{ gap:12px; }
-  .stepper.big .step-btn{ width:60px; height:60px; font-size:36px; }
-  .stepper.big .step-val{ height:60px; }
-  .pv-bubble{ min-height:54px; font-size:21px; }
   .summary-in{ gap:6px; padding:14px 16px 20px; }
   .summary-avatar{ width:84px; height:84px; } .summary-avatar svg{ width:60px; height:60px; }
   .summary-word{ font-size:36px; }
@@ -439,25 +424,10 @@ a.dock-item:focus-visible{ outline:4px solid var(--k-yellow); outline-offset:2px
 }
 @media (max-height: 860px) and (max-width: 760px){
   .dot{ width:28px; height:28px; } .dot .icon{ width:18px; height:18px; }
-  .ex-scroll{ padding:10px 12px 14px; gap:8px; }
-  .numpad-wrap{ flex-direction:column; gap:8px; }
-  .num-display{ height:56px; font-size:38px; }
-  .numpad{ grid-template-columns:repeat(4, 54px); }
-  .key{ height:46px; }
 }
 @media (max-height: 760px) and (max-width: 560px){
-  /* small phones: picture and keypad side by side, so both fit above the bar */
-  .ex-work.has-visual{ flex-wrap:nowrap; gap:10px; }
-  .ex-visual{ padding:8px; border-radius:22px; }
-  .ex-visual svg{ max-height:170px; width:auto; height:auto; }
-  .numpad{ grid-template-columns:repeat(3, 48px); gap:6px; }
-  .key{ height:42px; font-size:21px; border-radius:15px; }
-  .num-display{ height:48px; min-width:96px; font-size:32px; border-radius:18px; }
-  .ex-prompt{ font-size:23px; }
-  .ex-card{ padding:12px 12px 14px; }
+  /* small phones: tighter build controls */
   .build{ gap:10px; }
-  .build-pic{ min-height:0; min-width:150px; padding:8px 12px; }
-  .build-pic svg{ max-height:120px; width:auto; height:auto; }
   .build-steppers{ gap:8px; }
   .step-btn{ width:44px; height:44px; font-size:26px; }
 }

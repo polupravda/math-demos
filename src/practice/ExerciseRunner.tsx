@@ -40,9 +40,10 @@ interface Props {
  * Only the first try at each question counts (see progress/mastery.ts).
  *
  * Built for children who can't read well: each question is read aloud when it appears (and again with the
- * speaker button), answers are typed on a big colourful keypad or picked from picture buttons, and feedback is
- * a sound, a colour and a picture, with only a word or two. The main button sits in the bottom-right corner:
- * "Next" checks the answer, then moves on; after a wrong answer it becomes "Try again".
+ * speaker button), answers are typed into a focused answer field, and only quiz questions are picked
+ * from buttons. Feedback is a sound, a colour and a picture, with only a word or two, in a speech bubble over the
+ * main button in the bottom-right corner, so it's where the child is already looking. "Next" checks the answer,
+ * then moves on; after a wrong answer it becomes "Try again".
  */
 export default function ExerciseRunner({ concept, block, nextHref }: Props) {
   const { firstTry, finishRound, progress, user } = useProgress();
@@ -180,7 +181,8 @@ export default function ExerciseRunner({ concept, block, nextHref }: Props) {
   const verdict = status === 'right' ? 'right' : status === 'wrong' ? 'wrong' : null;
   return (
     <section className="ex" aria-label={block.title}>
-      <div className="ex-scroll">
+      {/* The whole screen is the canvas: no card around the task and no bar under it; Next sits in its corner. */}
+      <div className="ex-canvas">
         <div className="ex-top">
           {masteryCheck && <span className="ex-crown" title="Mastery check">👑</span>}
           <ol className="ex-dots" aria-label={`Question ${bonus ? 'bonus' : index + 1} of ${ROUND_SIZE}`}>
@@ -193,7 +195,7 @@ export default function ExerciseRunner({ concept, block, nextHref }: Props) {
           </ol>
         </div>
 
-        <div className={`ex-card${bonus ? ' is-bonus' : ''}`} key={q.key}>
+        <div className="ex-task" key={q.key}>
           {bonus && <span className="ex-bonus-tag"><StarIcon size={20} /> Bonus</span>}
           <div className="ex-q">
             <button className="kround speak" onClick={() => speak(q.say, true)}><SpeakerIcon size={30} label="Listen to the question" /></button>
@@ -216,30 +218,31 @@ export default function ExerciseRunner({ concept, block, nextHref }: Props) {
         </div>
       </div>
 
-      <div className={`ex-bar ${status}`} aria-live="polite">
-        <div className="ex-feedback">
+      <div className="ex-next">
+        {/* Feedback pops up over the Next button, like Khan Academy's, so it's seen straight away. */}
+        <div aria-live="polite">
           {status === 'right' && (
-            <>
-              <span className="fb-avatar" style={{ background: user.colour }}><UserIcon id={user.id} size={40} /></span>
-              <StarIcon size={40} className="fb-star" />
+            <div className="ex-pop right">
+              <span className="fb-avatar" style={{ background: user.colour }}><UserIcon id={user.id} size={36} /></span>
+              <StarIcon size={38} className="fb-star" />
               <b className="fb-word">{praise}</b>
-            </>
+            </div>
           )}
           {status === 'wrong' && (
-            <>
-              <span className="fb-retry"><RetryIcon size={26} /></span>
+            <div className="ex-pop wrong">
+              <span className="fb-retry"><RetryIcon size={24} /></span>
               <b className="fb-word soft">Not yet</b>
-              <button className="btn-hint" onClick={showMe}><BulbIcon size={28} /><span>Show me</span></button>
-            </>
+              <button className="btn-hint" onClick={showMe}><BulbIcon size={26} /><span>Show me</span></button>
+            </div>
           )}
           {status === 'revealed' && (
-            <>
-              <BulbIcon size={36} />
+            <div className="ex-pop revealed">
+              <BulbIcon size={34} />
               <b className="fb-word soft">Now you know!</b>
-            </>
+            </div>
           )}
         </div>
-        <button ref={mainRef} className={`btn-next ${status}`} onClick={onMain} disabled={status === 'answering' && !isReady(q.answer, value)}>
+        <button ref={mainRef} className="btn-next" onClick={onMain} disabled={status === 'answering' && !isReady(q.answer, value)}>
           {status === 'wrong' ? <><RetryIcon size={24} /><span>Try again</span></> : <><span>Next</span><ArrowIcon size={26} /></>}
         </button>
       </div>

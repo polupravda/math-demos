@@ -1,5 +1,4 @@
-import { useEffect } from 'react';
-import { GREY, UNIT, VIOLET } from '../characters/palette';
+import { useEffect, useRef } from 'react';
 import { sfx } from '../kid/sound';
 import type { Answer } from './types';
 
@@ -23,11 +22,6 @@ export function isCorrect(a: Answer, v: AnswerValue) {
 
 export const solutionValue = (a: Answer): AnswerValue => (a.kind === 'number' ? String(a.value) : a.kind === 'choice' ? a.correct : a.solution);
 
-/** Keypad keys wear the colours of their number characters; 0 is white. */
-const KEY_COLOUR: Record<string, [string, string]> = {
-  '1': [UNIT[1], '#fff'], '2': [UNIT[2], '#fff'], '3': [UNIT[3], '#4A4300'], '4': [UNIT[4], '#fff'], '5': [UNIT[5], '#fff'],
-  '6': [UNIT[6], '#fff'], '7': [VIOLET, '#fff'], '8': [UNIT[8], '#fff'], '9': [GREY.mid, '#fff'], '0': ['#fff', '#2B2A4C'],
-};
 const MAX_DIGITS = 3;
 
 interface Props {
@@ -42,24 +36,44 @@ interface Props {
 
 export default function AnswerArea({ answer, value, onChange, onSubmit, disabled, verdict }: Props) {
   const text = String(value ?? '');
-  const press = (k: string) => {
-    if (disabled) return;
+  const inputRef = useRef<HTMLInputElement>(null);
+
+  // The answer field has the focus whenever the child can type: when the question appears (each question mounts
+  // a fresh AnswerArea) and again after "Try again", with the old answer selected so typing replaces it.
+  useEffect(() => {
+    if (answer.kind !== 'number' || disabled || verdict) return;
+    inputRef.current?.focus({ preventScroll: true });
+    inputRef.current?.select();
+  }, [answer.kind, disabled, verdict]);
+
+  const choose = (i: number) => {
+    if (disabled || answer.kind !== 'choice') return;
     sfx('tap');
-    if (k === 'back') onChange(text.slice(0, -1));
-    else if (text.length < MAX_DIGITS) onChange(text === '0' ? k : text + k);
+    onChange(i);
   };
 
-  // A keyboard works too: digits, Backspace, and Enter for Next.
+  // Keyboard outside the field. Numbers: a digit typed anywhere (say, while "Try again" has the focus) goes into the
+  // field. Choices: arrow keys pick, and Enter checks.
   useEffect(() => {
-    if (answer.kind !== 'number') return;
+    if (answer.kind === 'custom') return;
     const onKey = (e: KeyboardEvent) => {
       if (e.metaKey || e.ctrlKey || e.altKey) return;
+      if (answer.kind === 'number') {
+        const input = inputRef.current;
+        if (!input || disabled || e.target === input || !/^[0-9]$/.test(e.key)) return;
+        input.focus({ preventScroll: true });
+        input.select(); // the keystroke then lands in the field and replaces the old answer
+        return;
+      }
       // A focused button handles its own Enter; don't press Next twice.
       if (e.key === 'Enter' && (e.target as HTMLElement).tagName === 'BUTTON') return;
-      if (/^[0-9]$/.test(e.key)) press(e.key);
-      else if (e.key === 'Backspace') press('back');
-      else if (e.key === 'Enter') { e.preventDefault(); onSubmit(); }
-      else return;
+      if (e.key === 'Enter') { e.preventDefault(); onSubmit(); return; }
+      const step = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key];
+      if (!step) return;
+      const n = answer.options.length;
+      const at = typeof value === 'number' ? value : step > 0 ? -1 : n;
+      choose((at + step + n) % n);
+      (document.querySelectorAll<HTMLElement>('.choice')[(at + step + n) % n])?.focus();
       e.preventDefault();
     };
     window.addEventListener('keydown', onKey);
@@ -68,23 +82,21 @@ export default function AnswerArea({ answer, value, onChange, onSubmit, disabled
 
   if (answer.kind === 'number') {
     return (
-      <div className="numpad-wrap">
-        <output className={`num-display${verdict ? ` ${verdict}` : ''}${text ? '' : ' empty'}`} aria-label="Your answer">{text || '?'}</output>
-        <div className="numpad" role="group" aria-label="Number keys">
-          {['1', '2', '3', '4', '5', '6', '7', '8', '9', '0', 'back'].map((k) => (
-            <button
-              key={k}
-              className={`key${k === 'back' ? ' back' : ''}`}
-              style={k === 'back' ? undefined : ({ '--key': KEY_COLOUR[k][0], '--key-ink': KEY_COLOUR[k][1] } as React.CSSProperties)}
-              disabled={disabled}
-              onClick={() => press(k)}
-              aria-label={k === 'back' ? 'Delete' : k}
-            >
-              {k === 'back' ? '⌫' : k}
-            </button>
-          ))}
-        </div>
-      </div>
+      <input
+        ref={inputRef}
+        className={`num-input${verdict ? ` ${verdict}` : ''}`}
+        type="text"
+        inputMode="numeric"
+        pattern="[0-9]*"
+        autoComplete="off"
+        maxLength={MAX_DIGITS}
+        placeholder="?"
+        aria-label="Your answer"
+        value={text}
+        disabled={disabled}
+        onChange={(e) => onChange(e.target.value.replace(/\D/g, '').slice(0, MAX_DIGITS))}
+        onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); onSubmit(); } }}
+      />
     );
   }
 
@@ -96,9 +108,10 @@ export default function AnswerArea({ answer, value, onChange, onSubmit, disabled
             key={i}
             role="radio"
             aria-checked={value === i}
-            className={`choice c${i % 4}${value === i && verdict ? ` ${verdict}` : ''}`}
+            className={`choice${value === i && verdict ? ` ${verdict}` : ''}`}
             disabled={disabled}
-            onClick={() => { sfx('tap'); onChange(i); }}
+            tabIndex={value === i || (value === null && i === 0) ? 0 : -1}
+            onClick={() => choose(i)}
           >
             {opt}
           </button>

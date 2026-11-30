@@ -20,54 +20,94 @@ The target user is **a primary school child who isn't good at reading yet**, pla
 | Principle | How it shows up |
 | --- | --- |
 | As little text as possible | Prompts are picture equations: `4 ▮ + 7 ■ = ?` rather than "4 tens and 7 ones make what number?". Buttons are icons plus at most one word ("Next", "Again"). Feedback is one or two words ("Yes!", "Not yet"). |
-| Never depend on reading for a task | Every question has a `say` line, read aloud when it appears and again from a speaker button. Explanations are read too ("Show me", and the playground's "Ten ones make one ten!"). Everything else (praise, progress, summaries, badges) is made self-explanatory with pictures, colour and sound effects, and isn't read aloud. |
-| Self-explanatory | Big colourful targets. Green "+" and orange "−". A green arrow that nudges towards the next step. The next suggested level bobs in the dock. Locked levels are grey with a padlock. |
-| Bright and friendly | White background, pastel organic blobs drifting behind, saturated accent colours, the rounded font Fredoka, chunky buttons with a solid "press-down" shadow. |
+| Never depend on reading for a task | Every question has a `say` line, read aloud when it appears and again from a speaker button. Explanations are read too ("Show me", and every step of a concept's explainer animation). Everything else (praise, progress, summaries, badges) is made self-explanatory with pictures, colour and sound effects, and isn't read aloud. |
+| Self-explanatory | Big targets. One blue button always means "go on" (Next, and the arrow to the exercises). Locked levels are grey with a padlock. |
+| Bright, friendly and calm | White background, still pastel organic blobs behind, the rounded font Fredoka. Colour is spent on the maths, on feedback and on the one blue Next button; everything a child presses to answer is plain white (§3, "Calm by default"). |
 | Kind about mistakes | Wrong answers are neutral grey, never red: "Not yet", with a retry icon. "Show me" uses a lightbulb. Levels that drop are framed as "Keep going!". |
 | For grown-ups, out of the way | Small links only: "For grown-ups: the number characters", and the progress reset on the awards page. Tooltips and screen-reader labels carry the full wording. |
 
 ## 3. The visual language of Concepts
 
+**Calm by default (2026-11-30).** The owner found the design too distracting and asked for a quieter screen. Six changes, each with its reason:
+
+1. **Next has its own colour.** Next is blue (`#4D7CFE`) in every state: before checking, after a right answer, as "Try again", and after "Show me". It used to turn green after a right answer and orange for "Try again", the same colours as the "+" and "−" buttons, so the main way forward looked like one more input. The forward arrows to the exercises (`play-go`, `dock-go`) are the same blue for the same reason. No other button is blue.
+2. **Nothing moves without a trigger.** All idle and looping motion is gone: drifting blobs, the waving avatar on the home page, nudging arrows and Next, the bobbing suggested level, the pulsing current-question dot, the spinning rays and floating badge in award celebrations. Motion that answers something the child just did stays: pressing a button, a right or wrong answer, a new question card, earned badges, confetti. The one exception is the loading indicator, which moves only while a concept loads. **What should trigger attention cues is still to be decided by the owner.** The nudge and bob cues are kept in `kid.css` behind a `cue` class (`.btn-next.cue`, `.play-go.cue`, `.dock-go.cue`, `.dock-item.suggest.cue`). Each plays three times and stops. Nothing adds `cue` yet; when the trigger is decided, the code adds the class at that moment.
+3. **Answer buttons are quiet and all the same; numbers are typed into a field.** "+" and "−" (in the build input) and choice buttons share one look: white, ink text, a thin grey edge, a small press-down. Choices used to be four pastel colours, which competed with the question for attention. **A typed answer is the default.** Number answers are typed into a real text field, which has the focus as soon as the question appears; there are no on-screen number buttons any more. The owner asked for this explicitly: the colourful 0–9 keypad was the most distracting thing on the screen, and a focused field lets the child just type. Multiple choice is only for quiz questions, where choosing between options *is* the task (today: "Which is more: 4 tens or 39 ones?"). "In 47, what is the 4 worth?" is now typed. Choices work from the keyboard too: arrow keys pick, Enter checks.
+4. **The whole screen is the canvas.** There is no card around the task and no bar under it: the exercise area is one white canvas. The owner asked for the empty space to be used rather than a small box in the middle. The task is centred, and the work area takes all the height left under the prompt.
+5. **Pictures are large.** The picture to answer from (and the build input's picture) fills the height of the work area, so a ten is about as tall as the space allows. Pictures are drawn big (`unit` 60–64 in `exercises.tsx`) and CSS only ever shrinks them (`max-height:100%`), so every picture keeps the same block size within a screen: a few loose ones aren't blown up to the size of a ten. Blocks stand on the ground and grow upwards. The answer field and quiz choices scale with the screen too.
+6. **Next sits on the canvas, with feedback at the button.** Next floats in the canvas's bottom-right corner instead of in its own bar, which saves a strip of screen. "Yes!", "Not yet" (with "Show me") and "Now you know!" pop up in a speech bubble just above it with its tail pointing at it, as in Khan Academy, where the child is already looking after pressing Next. It is not a blocking modal: the bubble needs no closing, and typing a new answer or pressing Next clears it. To keep the task clear of the button and bubble: on screens 900 px and wider the canvas keeps a 190 px margin on both sides (so the task stays centred) that the button lives in; on narrower screens it keeps a bottom margin for the button, which grows while the bubble is showing.
+
 - **Always light.** Concepts are bright white whatever the system theme. `App` sets `html[data-area="learn"]` (or `"explore"`). `src/styles/kid.css` forces light tokens with `html:root[data-area="learn"]`, which beats the dark-mode rules in `app.css`. Explorations still follow the system theme.
-- **Organic shapes.** `src/kid/Blob.tsx` draws smooth random blobs: a Catmull-Rom curve through jittered points on a circle. A seed makes the same blob on every render. Blobs are used for page backdrops (`Backdrop`), card art, dock thumbnails and the playground's hill.
+- **Organic shapes.** `src/kid/Blob.tsx` draws smooth random blobs: a Catmull-Rom curve through jittered points on a circle. A seed makes the same blob on every render. Blobs are used for page backdrops (`Backdrop`), card art and dock thumbnails.
 - **Font.** Fredoka (Google Fonts), used only in the Concepts area. Explorations keep Instrument Sans and STIX Two Text.
 - **Colours.**
-  - Interface accents: blue `#4D7CFE` (Next), green `#2FC266` (go, correct, +), orange `#FF8A5B` (−, try again), yellow `#FFC531` (stars, focus rings), and an ink colour `#2B2A4C` instead of black.
-  - Maths content uses the **number-character palette** (§5). For example, keypad keys are coloured like their digit's character, and digits in the playground are coloured like their place.
+  - Interface accents: blue `#4D7CFE` (Next and the forward arrows only), green `#2FC266` (correct), yellow `#FFC531` (stars, focus rings), and an ink colour `#2B2A4C` instead of black. Answer buttons are white with ink text.
+  - Maths content uses the **number-character palette** (§5). For example, digits in prompts and on the explainer's number cards are coloured like their place. Buttons don't use it.
 - **Icons.** `src/kid/icons.tsx` holds colourful inline SVGs: ten-stick, cube, speaker, star, lock, trophy, bulb, hammer, scale and others.
   - The **ten-stick** (white with Ten's red outline) stands for "tens" and the **red cube** (One) for "ones" everywhere. They are the core vocabulary of the picture equations.
 - **Players** are drawn as colour faces (`src/users/UserIcon.tsx`): a ginger cat on pink and a brown hedgehog on blue. The Explorations top bar keeps the old white line icons (`variant="line"`).
-- **Motion.** Pops, bounces, a star that spins in on a right answer, confetti made of little number blocks, and rays behind big awards. All of it switches off when the system asks for reduced motion.
+- **Motion.** Only in response to something: pops, bounces, a star that spins in on a right answer, confetti made of little number blocks. Nothing loops or moves on its own (see "Calm by default" above). All of it switches off when the system asks for reduced motion.
 
 ## 4. Screens and layout of a concept
 
 - **One view per screen.** A concept is a sequence of full-height screens, never one long page.
-  1. **Play**: the interactive demo fills the screen (`Playground`).
+  1. **Play**: the concept's explainer animation fills the screen (the module's `Playground` component; see "Explainer animations" below).
   2. **One screen per block of exercises** (`ExerciseRunner`), and an end-of-round screen (`RoundSummary`).
 - **The dock** is a sticky panel at the bottom of every concept screen (`ConceptView`). It shows thumbnails:
-  - first the **playground** (so a child can always go back to the demo);
+  - first the **explainer** (so a child can always go back and watch it again);
   - then a divider;
   - then each **level** (1, 2, 3…) and the **stretch** (rainbow).
 
-  Each level thumbnail shows its picture, a number badge, and three stars or a padlock. The current screen is raised and underlined. The suggested next level bobs.
+  Each level thumbnail shows its picture, a number badge, and three stars or a padlock. The current screen is raised and underlined. The suggested next level is marked but doesn't move (a `cue` can make it bob once a trigger is decided).
 - **The exercise screen**, top to bottom:
-  - five progress dots: a star for right first time, grey for missed, a pulsing ring for the current question;
-  - the question card: speaker button, picture prompt, optional picture to answer from, answer area;
-  - the action bar, with feedback on the left and the **Next** button in the bottom-right corner;
+  - five progress dots: a star for right first time, grey for missed, a ring for the current question;
+  - the task, on the open canvas with no card: speaker button and picture prompt, then the work area filling the rest of the height: the picture to answer from (as large as fits) beside the answer area;
+  - the **Next** button floating in the bottom-right corner of the canvas, with feedback in a speech bubble just above it;
   - the dock.
 - **Answer inputs.**
-  - Typed numbers use a big **on-screen keypad**, each key in its number character's colour. A keyboard works too (digits, Backspace, Enter). Children on tablets shouldn't need the system keyboard, and typed answers can't be guessed.
-  - Choices are large picture buttons in four pastel colours.
+  - **Typing is the default.** Number answers go in a big **answer field** (a real `<input>`, `inputMode="numeric"`, up to 3 digits), with no on-screen number buttons. It has the focus when a question appears and again after "Try again" (with the old answer selected, so typing replaces it). A digit typed while something else has the focus also goes into the field. Enter checks. Typed answers can't be guessed.
+    - *Trade-off, accepted by the owner:* on tablets and phones the child uses the device's own number keyboard. This reverses the earlier decision to avoid the system keyboard. iPads and iPhones don't open the keyboard by themselves when a page focuses a field, so there the child taps the field first.
+  - **Choices only for quizzes**, where choosing is the point. They are plain white picture buttons; the picked one gets an ink outline. Arrow keys pick and Enter checks.
   - Concepts can supply their own input, such as Place value's tens-and-ones builder.
-- **Nothing hides behind the footer.** Every concept screen is a column: top bar, the screen's own area, then the action bar and dock. Nothing is placed over the footer, and each screen's area has to fit, at every size, between the top bar and the action bar and dock.
-  - The playground's blocks take only the space that's left and stand on a hill that's part of the layout, not laid over it.
-  - The "let's practise" arrow lives in the dock (at its right end) on tablets and computers. On phones, where the dock is full, it floats at the top right of the playground instead.
+- **Nothing hides behind the footer.** Every concept screen is a column: top bar, the screen's own area, then the dock. Nothing is placed over the footer, and each screen's area has to fit, at every size, between the top bar and the dock. On exercise screens the Next button and its bubble float over the canvas, which keeps a margin free for them (see §3, item 6).
+  - The explainer draws everything inside one SVG stage that takes the space that's left; its caption and controls sit under it.
+  - The "let's practise" arrow lives in the dock (at its right end) on tablets and computers. On phones, where the dock is full, it floats at the top right of the explainer instead.
   - Shorter windows get compact layouts:
-    - laptops below 860 px tall: slimmer bars, and the keypad becomes 4 keys per row beside its answer box;
-    - small phones: the picture and the keypad sit side by side.
+    - sizes on the exercise canvas (prompt, picture, answer field, choices) scale with the window, so few size rules are needed;
+    - laptops below 860 px tall: slimmer top bar and dock;
+    - phones: the build input stacks its picture above the two steppers, which sit side by side.
   - Checked at 360×640, 375×667, 390×844, 768×1024, 1024×700, 1280×650, 1440×720, 1512×760 and 1920×1000.
 - **The app fills the window** on every screen size in Concepts (`100dvh`). On phones, Explorations still scroll the page as before.
-- **Phones** (≤ 560 px): the top bar drops the logo inside a concept (the home button replaces it), the playground stacks the picture above the controls, and the dock scrolls sideways if needed.
+- **Phones** (≤ 560 px): the top bar drops the logo inside a concept (the home button replaces it), and the dock scrolls sideways if needed.
+
+### Explainer animations (2026-11-30)
+
+The owner asked for Place value's first screen to stop being an interactive playground (steppers for tens and ones) and become **an animation with an explanation**: show 23 as a character and take it apart, then do the same with 145, so that a child sees *why* 145 is written that way. Building a number from tens and ones is still practised in level 2.
+
+**The story** (Place value: `src/concepts/place-value/explainerScript.ts`). Two numbers, told the same way, so the second one is a recognisable repeat:
+
+1. **Meet the character and its name.** "Meet Twenty-Three!" The name appears under the character.
+2. **Name its parts.** "Twenty-Three is made of tens and ones." A ten-stick and a cube (the app's picture words) appear above the character.
+3. **Each part steps out and becomes a character of its own.** Twenty-Three's two apricot tens move apart and turn into two **Ten** characters (white with a red outline); its three yellow ones hop out and turn into three **One** characters (red). Each gets its value underneath: 10, 10, 1, 1, 1. The colour change is the point: inside 23 a ten wears Twenty's colour, on its own it is Ten.
+4. **The parts gather.** "Ten and ten make twenty." "And three ones make three." The labels change to 20 and 3.
+5. **The number, and the zero hiding in it.** The blocks move up and shrink, and the number 23 appears, written as two stacked **number cards** (like place-value arrow cards): a 20 card with a 3 card lying on top of its zero. "Watch twenty pop out of twenty-three!" The cards slide apart, and the zero comes into view. "Twenty was hiding its zero behind the three!" (a yellow ring goes round it). "So twenty-three is twenty plus three." A plus sign appears: 20 + 3.
+6. **The same with 145.** The hundred steps out, then the four tens, then the five ones; "four tens make forty", "five ones make five"; then the number appears as three stacked cards. 100 pops out and shows **the two zeros it was hiding behind 45**; then 40 pops out of 45 and shows **the zero it was hiding behind 5**. 145 = 100 + 40 + 5.
+
+**Why stacked cards.** The idea the owner wanted across is that "100 hides its zeros behind 45, and 40 hides its zero behind 5". Stacked cards show that literally: the digits really are lying on top of the zeros, and pulling a card out shows them. It is also the standard classroom tool for place value, so teachers will recognise it.
+
+**How it is told:**
+- **Presenter's voice.** Each step has one short line, read aloud, in the tone of someone showing a trick: "Watch the two tens step out!", "Watch twenty pop out of twenty-three!". Captions under the stage say the same thing in a few words with numerals ("Watch 20 pop out of 23!"), since children recognise numerals before they read number words. The narration is recorded like every other line (`npm run voice`).
+- **Slow.** Every movement takes 1.8 s (`MOVE_MS` in `src/kid/Storyboard.tsx`, `--story-move` in `kid.css`), with a gentle ease in and out.
+- **A break after every big change.** A step lasts as long as its narration or its movement, whichever is longer, and then the animation waits 2.6 s (`REFLECT_MS`) before the next step, so the child has time to take in what just happened. Steps marked `small` wait 1 s instead (none in Place value yet).
+- **No abrupt layout changes.** Everything is drawn in one SVG stage of fixed proportions (1200 × 570 units, scaled to fit). Pieces, labels and cards only ever move, fade, shrink or change colour, with transitions; nothing is added to or removed from the page layout. Things that will appear later are already there, invisible, in their place.
+- **Only after a trigger.** Nothing moves until the child presses Play (in keeping with "Calm by default"). The child can pause, go back a step, skip a step, and watch it all again; a thin bar shows how far the story has got. Going back plays the movement in reverse.
+- **Sound off still works.** With sound off, each step waits about as long as reading its line would take, so the pace stays the same, and the captions carry the story.
+
+**How it is built.** `src/kid/Storyboard.tsx` is a small, reusable engine: a storyboard is a starting scene (plain data) and a list of steps, each with `say`, `caption` and a `change` to the scene; `useStoryboard` works out every scene in advance and plays them with the timing above. A concept draws its scenes (Place value: `Explainer.tsx`) and exports its lines as `narration`, so the recording script finds them. To write another concept's explainer, write a new script and drawing; the engine and the timing rules stay the same.
+
+**Assumptions and limits:**
+- 145 has no character of its own (the library goes to 100), so it's drawn as One Hundred's square, four tens in Forty's green and Five's cyan column, following the tens-and-ones rule.
+- The stage is landscape. On a portrait phone it's drawn small (a ten is about 100 px tall) but still readable; a portrait layout of the scenes would be a follow-up.
 
 ## 5. Number characters
 
@@ -81,7 +121,7 @@ The target user is **a primary school child who isn't good at reading yet**, pla
 
 Researched from Khan Academy's help centre, blog and open-source exercise code (Perseus, khan-exercises). The research couldn't see Khan Academy's current wrong-answer screen, its end-of-set screen, or any animation. Those parts are our own design, informed by text descriptions.
 
-- **Every concept is a playground plus blocks of exercises**, easiest first. The **last block is the stretch**: intentionally harder, with questions designed to trip children up (swapped order, too many ones, empty places, "which is more: 4 tens or 39 ones?").
+- **Every concept is an explainer animation plus blocks of exercises**, easiest first. The **last block is the stretch**: intentionally harder, with questions designed to trip children up (swapped order, too many ones, empty places, "which is more: 4 tens or 39 ones?").
 - **Rounds** are 5 fresh questions, never repeating within a round.
 - **Only the first try counts.** Retrying is allowed and encouraged, but the question stays missed. "Show me" is offered only after a wrong first try, so it can't be used to get a free right answer.
 - **Levels** (`src/progress/mastery.ts`):
@@ -129,14 +169,15 @@ The cost is that every sentence must be known when recording, and the recordings
 **What is read aloud: only tasks and explanations.** At the owner's request, narration is for what a child needs read to them:
 - each question (`say`), when it appears and from its speaker button;
 - each explanation (`explanation`), from "Show me";
-- the playground's two regrouping explanations.
+- each step of a concept's explainer animation.
 
-Self-explanatory things are shown, not read: praise ("Yes!"), "Not yet", the bonus announcement, the end-of-round result, greetings, badges and award celebrations, and the playground's numbers. Sound effects (chimes) still play for those.
+Self-explanatory things are shown, not read: praise ("Yes!"), "Not yet", the bonus announcement, the end-of-round result, greetings, badges and award celebrations. Sound effects (chimes) still play for those.
 
 **How it works:**
 - **One source for every line.** Every spoken line comes from one of two places:
   - each concept's exercise generators (`say` and `explanation`);
-  - the playground's explanation lines in `src/kid/lines.ts`.
+  - each concept's explainer script (the module's `narration`, for Place value `NARRATION` in `explainerScript.ts`);
+  - any interface lines in `src/kid/lines.ts` (none at the moment).
 
   `src/kid/collectLines.ts` gathers them. Random questions are found by running each generator until 20,000 runs in a row bring no new sentence. Place value has 1,276 lines in all, mostly because each number in a question is a different sentence.
 - **Recording.** `npm run voice` (`scripts/voice.ts`) records each missing line, saves it as an MP3 (48 kbps mono) in `public/voice/`, writes `public/voice/manifest.json` (sentence → file), and deletes recordings no longer used. File names are hashes of voice, speed and text, so changed wording gets a new file. Recording everything from scratch takes about an hour on an Apple-silicon Mac. Afterwards, only new or changed lines are recorded.
@@ -155,7 +196,7 @@ Self-explanatory things are shown, not read: praise ("Yes!"), "Not yet", the bon
 
 - **Stack:** Vite + React + TypeScript (single-page app). Addresses live in the URL hash (`#learn/NAME/BLOCK`, `#explore/NAME`, `#awards`, `#reference`), so the site works from any folder and on GitHub Pages without server rules.
 - **Explorations** are the original plain-JavaScript demos, moved unchanged into `src/explorations/NAME/` (`markup.html` + `demo.js`). Each is loaded on first visit and kept mounted, hidden, so it keeps its state.
-- **Concepts** are lazy-loaded modules (`src/concepts/NAME/index.ts`) exporting `{ Playground, playThumb, blocks }`. Each block has `id`, `title`, `goal`, `thumb` and `generate(i)`, and questions carry `prompt`, `say`, `answer` and `explanation`. Block ids and titles are also listed in `src/concepts/registry.ts`, so progress and awards work without loading the concept.
+- **Concepts** are lazy-loaded modules (`src/concepts/NAME/index.ts`) exporting `{ Playground, narration, playThumb, blocks }`. Each block has `id`, `title`, `goal`, `thumb` and `generate(i)`, and questions carry `prompt`, `say`, `answer` and `explanation`. Block ids and titles are also listed in `src/concepts/registry.ts`, so progress and awards work without loading the concept.
 - **Deploy:** GitHub Actions builds and publishes to GitHub Pages on every push to `main`.
 - **Testing:** there's no unit-test framework yet. Changes have been checked by driving headless Chrome over the DevTools protocol: playing whole rounds, screenshots at desktop and phone widths, in light and dark system themes. In development only, `window.__mm` exposes the current question's answer, so automated tests can play through.
 

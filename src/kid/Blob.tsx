@@ -44,7 +44,7 @@ export function Blob({ seed, fill, className, style, children }: { seed: number;
 
 const PASTELS = ['#FFE1E6', '#FFEFD2', '#FFF7C2', '#DDF7E6', '#D9F3FF', '#E8E3FF', '#FFE0F3'];
 
-/** Soft pastel blobs drifting behind a screen. Purely decorative. */
+/** Soft pastel blobs behind a screen. Purely decorative, and still: nothing moves without a trigger. */
 export function Backdrop({ seed = 1 }: { seed?: number }) {
   const spots = [
     { left: '-6%', top: '-10%', size: '34vmin' },
@@ -55,7 +55,7 @@ export function Backdrop({ seed = 1 }: { seed?: number }) {
   return (
     <div className="backdrop" aria-hidden="true">
       {spots.map(({ size, ...pos }, i) => (
-        <Blob key={i} seed={seed * 10 + i} fill={PASTELS[(seed + i * 2) % PASTELS.length]} className="drift" style={{ ...pos, width: size, height: size, animationDelay: `${-i * 3}s` }} />
+        <Blob key={i} seed={seed * 10 + i} fill={PASTELS[(seed + i * 2) % PASTELS.length]} style={{ ...pos, width: size, height: size }} />
       ))}
     </div>
   );

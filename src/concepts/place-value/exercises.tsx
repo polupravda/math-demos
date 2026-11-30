@@ -1,6 +1,6 @@
 import { blobPath } from '../../kid/Blob';
 import { BuildIcon, OneIcon, ScaleIcon, TenIcon } from '../../kid/icons';
-import { choices, int, pick, shuffle } from '../../practice/random';
+import { int, pick, shuffle } from '../../practice/random';
 import type { ExerciseBlock, Question } from '../../practice/types';
 import BlocksPicture, { digitColour } from './blocksPicture';
 
@@ -51,7 +51,7 @@ function BuildInput({ value, onChange, disabled }: { value: Built; onChange: (v:
   return (
     <div className="build">
       <div className="build-pic">
-        <BlocksPicture tens={value.tens} ones={value.ones} unit={13} />
+        <BlocksPicture tens={value.tens} ones={value.ones} unit={60} />
       </div>
       <div className="build-steppers">
         {row('ten')}
@@ -87,7 +87,7 @@ const read: ExerciseBlock = {
   generate: (i) => {
     const n = int(11, 49);
     const { t, o } = split(n);
-    const visual = <BlocksPicture tens={t} ones={o} unit={16} />;
+    const visual = <BlocksPicture tens={t} ones={o} unit={64} />; // drawn big; CSS shrinks it to the space there is
     const explanation = `${plural(t, 'ten')} and ${plural(o, 'one')} make ${n}.`;
     if (i % 3 === 0) return { key: `read-t-${n}`, prompt: <>How many <Ten />?</>, say: 'How many tens?', visual, answer: { kind: 'number', value: t }, explanation };
     if (i % 3 === 1) return { key: `read-o-${n}`, prompt: <>How many <One />?</>, say: 'How many ones?', visual, answer: { kind: 'number', value: o }, explanation };
@@ -126,16 +126,15 @@ const digits: ExerciseBlock = {
     const { t, o } = split(n);
     if (o === 0 || t === o) return digits.generate(i);
     switch (i % 4) {
-      case 0: {
-        const c = choices(t * 10, [t, o, n, o * 10]);
+      case 0:
+        // Typed, not picked: multiple choice is kept for quiz questions where choosing is the point.
         return {
           key: `value-${n}`,
           prompt: <><Num n={n} mark="tens" /> <span className="q-op">→</span> ?</>,
           say: `In ${n}, what is the ${t} worth?`,
-          answer: { kind: 'choice', options: c.options.map(String), correct: c.correct },
+          answer: { kind: 'number', value: t * 10 },
           explanation: `The ${t} is in the tens place. It means ${t} tens: ${t * 10}.`,
         };
-      }
       case 1:
         return {
           key: `compose-${n}`,
@@ -196,12 +195,12 @@ const stretchQuestions: (() => Question)[] = [
       key: `loose-${t}-${o}`,
       prompt: <>What number?</>,
       say: 'What number do these blocks make? Count carefully!',
-      visual: <BlocksPicture tens={t} ones={o} unit={15} />,
+      visual: <BlocksPicture tens={t} ones={o} unit={64} />,
       answer: { kind: 'number', value: n },
       explanation: `${plural(t, 'ten')} and ${o} loose ones. ${o} ones are 1 ten and ${plural(o - 10, 'one')}, so it’s ${n}.`,
     };
   },
-  // Ones can be worth more than tens when there are lots of them.
+  // Ones can be worth more than tens when there are lots of them. A quiz: choosing between the two is the point.
   () => {
     const t = int(3, 7);
     const more = Math.random() < 0.5;

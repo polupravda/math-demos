@@ -5,6 +5,8 @@
  */
 import { audioContext, line, playLines, stopVoice } from './voice';
 
+export { stopVoice };
+
 const KEY = 'moving-maths:sound';
 let on = (() => {
   try {
@@ -40,6 +42,17 @@ export function speak(text: string | string[], force = false) {
   if ((!on && !force) || typeof window === 'undefined') return;
   const lines = (Array.isArray(text) ? text : [text]).filter(Boolean);
   if (lines.length) void playLines(lines);
+}
+
+/**
+ * Reads a line and resolves when it has been read, for animations that wait for the narration. With sound off (or
+ * a recording missing) it waits about as long as reading the line takes instead, so the pace stays the same.
+ */
+export async function narrate(text: string): Promise<void> {
+  const reading = () => new Promise<void>((r) => setTimeout(r, Math.max(1600, text.split(/\s+/).length * 420)));
+  if (!on || typeof window === 'undefined') return reading();
+  const result = await playLines([text]);
+  if (result === 'failed') return reading();
 }
 
 /** Fetches the recordings of lines that will be needed soon, so they play without a wait. */
