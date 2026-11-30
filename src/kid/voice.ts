@@ -46,15 +46,26 @@ export function audioContext() {
 
 const url = (path: string) => new URL(`voice/${path}`, document.baseURI).href;
 
+/** Fetches a file, trying once more after a second if the first try fails (a dropped connection, a reload). */
+async function get(path: string): Promise<Response> {
+  try {
+    const r = await fetch(url(path));
+    if (r.ok) return r;
+  } catch {
+    /* try again below */
+  }
+  await new Promise((r) => setTimeout(r, 1000));
+  const r = await fetch(url(path));
+  if (!r.ok) throw new Error(`HTTP ${r.status}`);
+  return r;
+}
+
 function loadManifest() {
   if (!manifest) {
     state = 'loading';
     notify();
-    manifest = fetch(url('manifest.json'))
-      .then((r) => {
-        if (!r.ok) throw new Error(`HTTP ${r.status}`);
-        return r.json() as Promise<{ lines: Record<string, string> }>;
-      })
+    manifest = get('manifest.json')
+      .then((r) => r.json() as Promise<{ lines: Record<string, string> }>)
       .then((m) => {
         if (state !== 'failed') state = 'ready';
         notify();
@@ -81,8 +92,7 @@ export function line(text: string): Promise<AudioBuffer | null> {
       return null;
     }
     try {
-      const res = await fetch(url(file));
-      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const res = await get(file);
       const a = audioContext();
       if (!a) throw new Error('no audio');
       return await a.decodeAudioData(await res.arrayBuffer());
