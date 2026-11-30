@@ -15,7 +15,7 @@ export function isReady(a: Answer, v: AnswerValue) {
 }
 
 export function isCorrect(a: Answer, v: AnswerValue) {
-  if (a.kind === 'number') return Number.parseInt(String(v), 10) === a.value;
+  if (a.kind === 'number') return Math.abs(Number.parseInt(String(v), 10) - a.value) <= (a.tolerance ?? 0);
   if (a.kind === 'choice') return v === a.correct;
   return a.check(v);
 }
@@ -121,5 +121,5 @@ export default function AnswerArea({ answer, value, onChange, onSubmit, disabled
   }
 
   const Input = answer.Input;
-  return <Input value={value} onChange={(v: AnswerValue) => { sfx('tap'); onChange(v); }} disabled={disabled} />;
+  return <Input value={value} onChange={(v: AnswerValue) => { sfx('tap'); onChange(v); }} disabled={disabled} onSubmit={onSubmit} verdict={verdict} />;
 }

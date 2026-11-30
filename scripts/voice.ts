@@ -46,8 +46,10 @@ if (process.argv.includes('--collect-json')) {
   const vite = await createServer({ root: new URL('.', root).pathname, server: { middlewareMode: true, ws: false }, appType: 'custom', logLevel: 'error' });
   const { collectLines } = await vite.ssrLoadModule('/src/kid/collectLines.ts');
   const result = await collectLines();
-  process.stdout.write(JSON.stringify(result));
-  process.exit(0);
+  // Exit only once the output is flushed: writes to a pipe are asynchronous, so exiting straight away cuts off
+  // anything over the pipe's buffer (64 KB).
+  process.stdout.write(JSON.stringify(result), () => process.exit(0));
+  await new Promise(() => {});
 }
 const child = spawnSync(process.execPath, [new URL(import.meta.url).pathname, '--collect-json'], { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 });
 if (child.status !== 0) {

@@ -29,15 +29,34 @@ export const concepts: Concept[] = [
   {
     name: 'place-value',
     title: 'Place value',
-    blurb: 'Tens and ones. Build a number from blocks, swap ten ones for a ten, then read and write numbers up to 99.',
+    blurb: 'Tens and ones up to 99. Build numbers from blocks, rename a ten as ten ones, predict which digits change, and solve number crosswords.',
     colour: '#F68D39',
     blocks: [
       { id: 'read', title: 'Count the tens and ones' },
       { id: 'build', title: 'Build the number' },
       { id: 'digits', title: 'What is each digit worth?' },
-      { id: 'stretch', title: 'Stretch: tricky ones', stretch: true },
+      { id: 'regroup', title: 'Break a ten, make a ten' },
+      { id: 'rename', title: 'Make it another way' },
+      { id: 'predict', title: 'What will change?' },
+      { id: 'crossword', title: 'Number crossword' },
+      { id: 'stretch', title: 'Stretch: tricky questions', stretch: true },
     ],
     load: () => import('./place-value').then((m) => m.default),
+  },
+  {
+    name: 'number-line',
+    title: 'Number line and hundred square',
+    blurb: 'Compare numbers to 100, find them on a number line, move around the hundred square, count in steps, and solve number paths.',
+    colour: '#00BBD0',
+    blocks: [
+      { id: 'compare', title: 'Greater or less?' },
+      { id: 'line', title: 'Where on the line?' },
+      { id: 'square', title: 'The hundred square' },
+      { id: 'predict', title: 'Which ten is closer?' },
+      { id: 'path', title: 'Number paths' },
+      { id: 'stretch', title: 'Stretch: tricky questions', stretch: true },
+    ],
+    load: () => import('./number-line').then((m) => m.default),
   },
 ];
 

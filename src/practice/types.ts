@@ -4,6 +4,8 @@ import type { ComponentType, ReactNode } from 'react';
 export interface NumberAnswer {
   kind: 'number';
   value: number;
+  /** For estimates: any answer this close to `value` counts as right. */
+  tolerance?: number;
 }
 
 /** Pick one of a few options. Always give at least three, so a guess is right at most a third of the time. */
@@ -17,7 +19,8 @@ export interface ChoiceAnswer {
 export interface CustomAnswer<V = unknown> {
   kind: 'custom';
   initial: V;
-  Input: ComponentType<{ value: V; onChange: (v: V) => void; disabled: boolean }>;
+  /** `onSubmit` checks the answer (Enter in a field); `verdict` is set after checking, to colour the answer. */
+  Input: ComponentType<{ value: V; onChange: (v: V) => void; disabled: boolean; onSubmit?: () => void; verdict?: 'right' | 'wrong' | null }>;
   check: (v: V) => boolean;
   /** Whether the learner has given enough of an answer to check it. Defaults to: changed from the initial value. */
   ready?: (v: V) => boolean;

@@ -10,6 +10,7 @@ Rules that are easy to break:
   - **Concepts** (`#learn`) are for primary school children who can't read well yet: as little text as possible, picture prompts, everything read aloud, always bright and light.
   - **Explorations** (`#explore`) keep their original design and dark mode. Don't apply the Concepts redesign to them.
 - **Scope new Concepts styles** under `html[data-area="learn"]` or Concepts-only classes, in `src/styles/kid.css`.
+- **Show it before you change it.** Before a task changes something the child already knows (64 is 6 tens and 4 ones, and now it's also 5 tens and 14 ones), add an interactive level where the child makes that change with their own hands and watches it happen, before any question asks for it in numbers. Example: Place value's *Break a ten, make a ten* comes before *Make it another way*. See "Show it before you change it" in `docs/design-decisions.md`.
 - **Every question needs a `say` line** (read aloud), and a picture `prompt` rather than a sentence.
 - **Narration is only for tasks and explanations,** and it's pre-recorded. Don't read out praise, progress, badges or other self-explanatory things. After changing a question's `say` or `explanation`, a concept's explainer script, or a line in `src/kid/lines.ts`, run `npm run voice` and commit `public/voice/` with the change. A line without a recording shows an error to the child. There is no fallback voice.
 - **Only the first try counts** towards levels. Don't add anything that rewards guessing or clicking (see `src/progress/mastery.ts`).

@@ -281,6 +281,86 @@ a.dock-item:focus-visible{ outline:4px solid var(--k-yellow); outline-offset:2px
 .build-pic .pv-empty{ margin:0; align-self:center; font-size:18px; }
 .build-steppers{ flex:none; display:flex; flex-direction:column; gap:12px; }
 
+/* ---------- break a ten, make a ten (place value) ---------- */
+.ex-answer:has(.rg){ align-self:stretch; flex:1; min-width:0; }
+.rg{ height:100%; min-height:0; display:flex; flex-direction:column; align-items:center; gap:clamp(6px, 1.4vh, 14px); }
+.rg-pic{ flex:1; min-height:0; width:100%; max-width:720px; overflow:visible; }
+.rg-block{ stroke-width:2.5; transition:transform .8s cubic-bezier(.45, 0, .25, 1), fill .8s ease, stroke .8s ease; }
+.rg-block.tappable{ cursor:pointer; }
+.rg-block.tappable:hover{ filter:brightness(1.06); }
+.rg-sum{ flex:none; margin:0; display:flex; align-items:center; gap:8px; font-size:clamp(22px, 3.6vh, 36px); font-weight:600; }
+.rg-sum .q-num{ font-size:1.2em; }
+.rg.right .rg-sum{ color:var(--k-green-d); }
+.rg-actions{ flex:none; display:flex; gap:12px; }
+.rg-btn{ display:flex; align-items:center; gap:6px; height:clamp(50px, 8vh, 64px); padding:0 18px; border:0; border-radius:999px; cursor:pointer; color:var(--k-ink);
+  background:var(--k-white); box-shadow:0 0 0 2px var(--k-line) inset, 0 3px 0 var(--k-line); font:700 22px/1 var(--k-font); }
+.rg-btn:hover:not(:disabled){ background:var(--k-soft); }
+.rg-btn:active:not(:disabled){ transform:translateY(3px); box-shadow:0 0 0 2px var(--k-line) inset; }
+.rg-btn:disabled{ opacity:.4; cursor:default; }
+.rg-btn:focus-visible{ outline:4px solid var(--k-yellow); outline-offset:3px; }
+@media (prefers-reduced-motion: reduce){ .rg-block{ transition:none; } }
+
+/* ---------- number line and hundred square ---------- */
+.q-circle{ display:inline-block; width:1.15em; height:1.15em; border-radius:50%; box-shadow:0 0 0 4px #C9C5DD inset; vertical-align:middle; }
+.q-sign{ font-size:1.5em; font-weight:700; line-height:1; }
+.q-lineicon{ font-size:1.4em; color:var(--k-muted); }
+.q-seq{ display:inline-flex; gap:.45em; font-weight:700; }
+.q-col{ gap:2px; }
+.shape-row{ display:flex; align-items:flex-end; gap:clamp(14px, 3vw, 36px); }
+/* number lines are wide: the work area stacks the line over the answer instead of side by side */
+.ex-work:has(.nl){ flex-direction:column; align-items:center; }
+.ex-visual:has(.nl){ width:100%; max-width:1000px; flex:none; }
+.ex-answer:has(.nl){ width:100%; max-width:1000px; }
+.nl{ display:block; width:100%; height:auto; max-height:none !important; overflow:visible; }
+.nl text{ font-family:var(--k-font); }
+.nl-tap{ cursor:pointer; touch-action:manipulation; border-radius:20px; }
+.nl-tap:focus-visible{ outline:4px solid var(--k-yellow); outline-offset:4px; }
+.nl-tap.wrong{ animation:shake .4s ease-in-out; }
+/* a piece of the hundred square */
+.hp{ --hp:clamp(58px, 11vh, 104px); display:grid; gap:6px; }
+.hp-cell{ display:flex; align-items:center; justify-content:center; border-radius:14px; background:var(--k-white); box-shadow:0 0 0 3px var(--k-line) inset;
+  font:700 calc(var(--hp) * .42)/1 var(--k-font); color:var(--k-ink); }
+.hp-cell.ask{ background:#FFF6DA; box-shadow:0 0 0 3px var(--k-yellow) inset; color:#B58900; }
+.hp-cell.pick{ border:0; cursor:pointer; box-shadow:0 0 0 3px var(--k-line) inset, 0 3px 0 var(--k-line); }
+.hp-cell.pick:hover:not(:disabled){ background:var(--k-soft); }
+.hp-cell.pick:disabled{ cursor:default; }
+.hp-cell.picked{ box-shadow:0 0 0 4px var(--k-ink) inset; }
+.hp-cell.picked.right{ background:#E3F8EA; box-shadow:0 0 0 4px var(--k-green) inset; }
+.hp-cell.picked.wrong{ box-shadow:0 0 0 4px #C9C5DD inset; animation:shake .4s ease-in-out; }
+.hp-cell.pick:focus-visible{ outline:4px solid var(--k-yellow); outline-offset:3px; }
+/* number path puzzle */
+.np{ --np:clamp(56px, 11vh, 96px); display:grid; gap:6px; }
+.np-cell{ width:var(--np); height:var(--np); padding:0; border:0; border-radius:14px; text-align:center; font:700 calc(var(--np) * .4)/1 var(--k-font); color:var(--k-ink);
+  background:var(--k-white); box-shadow:0 0 0 3px var(--k-line) inset; display:flex; align-items:center; justify-content:center; }
+.np-cell.given{ background:#E6F8FB; box-shadow:0 0 0 3px #9EE3EC inset; }
+input.np-cell:focus{ outline:none; box-shadow:0 0 0 4px var(--k-ink) inset; }
+input.np-cell:disabled{ opacity:1; -webkit-text-fill-color:currentColor; }
+input.np-cell.right{ background:#E3F8EA; box-shadow:0 0 0 4px var(--k-green) inset; color:var(--k-green-d); }
+input.np-cell.wrong{ box-shadow:0 0 0 4px #C9C5DD inset; animation:shake .4s ease-in-out; }
+.thumb-grid{ display:grid; grid-template-columns:repeat(3, 15px); gap:2px; }
+.thumb-grid i{ font-style:normal; font-size:9px; font-weight:700; background:#fff; border-radius:3px; box-shadow:0 0 0 1px #C9C5DD inset; text-align:center; line-height:15px; }
+
+/* a digit card in a prompt: "use the cards 3 and 7" */
+.q-card{ display:inline-flex; align-items:center; justify-content:center; width:1.4em; height:1.8em; border-radius:10px; background:var(--k-white); box-shadow:0 0 0 3px var(--k-line) inset, 0 3px 0 var(--k-line); font-weight:700; }
+
+/*
+ * number crossword (place value): four digit squares, each row's clue to its right, each column's clue under it.
+ * Column clues may wrap onto two lines, so they never run into each other.
+ */
+.xw{ --cell:clamp(72px, 13vh, 124px); display:grid; grid-template-columns:var(--cell) var(--cell) auto; grid-auto-rows:auto; gap:10px 10px; align-items:center; }
+.xw-cell{ width:var(--cell); height:var(--cell); padding:0; border:0; border-radius:18px; text-align:center; font:700 calc(var(--cell) * .6)/1 var(--k-font); color:var(--k-ink);
+  background:var(--k-white); box-shadow:0 0 0 3px var(--k-line) inset; caret-color:var(--k-ink); }
+.xw-cell:focus{ outline:none; box-shadow:0 0 0 4px var(--k-ink) inset; }
+.xw-cell:disabled{ opacity:1; -webkit-text-fill-color:currentColor; }
+.xw-cell.right{ background:#E3F8EA; box-shadow:0 0 0 4px var(--k-green) inset; color:var(--k-green-d); }
+.xw-cell.wrong{ box-shadow:0 0 0 4px #C9C5DD inset; animation:shake .4s ease-in-out; }
+.xw-clue{ display:flex; align-items:center; flex-wrap:wrap; gap:4px 6px; font-size:clamp(20px, 3.4vh, 32px); font-weight:600; }
+.xw-clue.across{ padding-left:8px; white-space:nowrap; flex-wrap:nowrap; }
+.xw-clue.down{ max-width:var(--cell); justify-content:center; justify-self:center; text-align:center; align-self:start; }
+.xw-clue .qty{ padding:2px 10px; }
+.q-then{ display:inline-flex; align-items:center; gap:6px; white-space:nowrap; }
+.xw-missing{ color:#C9C5DD; font-size:1.3em; font-weight:700; }
+
 .ex-explain{ flex:none; max-width:720px; display:flex; align-items:center; gap:12px; padding:14px 16px; border-radius:26px; background:#FFF6DA; font-size:19px; animation:task-in .3s ease-out both; }
 .ex-explain p{ margin:0; flex:1; }
 

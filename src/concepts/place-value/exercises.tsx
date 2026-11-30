@@ -1,13 +1,19 @@
+import type { ReactNode } from 'react';
 import { blobPath } from '../../kid/Blob';
 import { BuildIcon, OneIcon, ScaleIcon, TenIcon } from '../../kid/icons';
 import { int, pick, shuffle } from '../../practice/random';
 import type { ExerciseBlock, Question } from '../../practice/types';
 import BlocksPicture, { digitColour } from './blocksPicture';
+import Crossword, { type Cells, type Clues } from './Crossword';
+import RegroupInput, { breakTen, makeTen, regroupOf, type Regroup } from './Regroup';
 
 /*
  * Questions are written for children who can't read well yet: each prompt is a short picture equation
  * (numbers, a ten-stick icon for "tens", a cube icon for "ones") and `say` is the same question in words,
  * read aloud.
+ *
+ * The levels follow docs/curriculum.md (P1.1): see it (pictures), build it, read the digits, break and make tens by
+ * hand, rename in numbers (a ten as ten ones), predict, then a puzzle (number crosswords), then the stretch.
  */
 
 const plural = (k: number, word: string) => `${k} ${word}${k === 1 ? '' : 's'}`;
@@ -15,15 +21,20 @@ const split = (n: number) => ({ t: Math.floor(n / 10), o: n % 10 });
 
 const Ten = () => <TenIcon className="q-ten" />;
 const One = () => <OneIcon className="q-one" />;
+const Op = ({ children }: { children: ReactNode }) => <span className="q-op">{children}</span>;
 /** A number of tens or ones: "4 ▮" or "7 ■". */
 const Qty = ({ n, of }: { n: number; of: 'ten' | 'one' }) => <span className="qty"><b>{n}</b>{of === 'ten' ? <Ten /> : <One />}</span>;
-/** A two-digit number with each digit in its colour; `mark` circles one digit. */
-const Num = ({ n, mark }: { n: number; mark?: 'tens' | 'ones' }) => {
+/** "+ 7": an operator kept on the same line as what follows it, when a clue wraps. */
+const Then = ({ op, children }: { op: string; children: ReactNode }) => <span className="q-then"><Op>{op}</Op> {children}</span>;
+/** "4 ▮ + 7 ■" */
+const TensOnes = ({ t, o }: { t: number; o: number }) => <><Qty n={t} of="ten" /> <Then op="+"><Qty n={o} of="one" /></Then></>;
+/** A two-digit number with each digit in its colour; `mark` circles one digit, or both. */
+const Num = ({ n, mark }: { n: number; mark?: 'tens' | 'ones' | 'both' }) => {
   const { t, o } = split(n);
   return (
     <span className="q-num">
-      <span className={mark === 'tens' ? 'mark' : ''} style={{ color: digitColour(t, 'tens') }}>{t}</span>
-      <span className={mark === 'ones' ? 'mark' : ''} style={{ color: digitColour(o, 'ones') }}>{o}</span>
+      <span className={mark === 'tens' || mark === 'both' ? 'mark' : ''} style={{ color: digitColour(t, 'tens') }}>{t}</span>
+      <span className={mark === 'ones' || mark === 'both' ? 'mark' : ''} style={{ color: digitColour(o, 'ones') }}>{o}</span>
     </span>
   );
 };
@@ -90,7 +101,9 @@ const read: ExerciseBlock = {
     const visual = <BlocksPicture tens={t} ones={o} unit={64} />; // drawn big; CSS shrinks it to the space there is
     const explanation = `${plural(t, 'ten')} and ${plural(o, 'one')} make ${n}.`;
     if (i % 3 === 0) return { key: `read-t-${n}`, prompt: <>How many <Ten />?</>, say: 'How many tens?', visual, answer: { kind: 'number', value: t }, explanation };
-    if (i % 3 === 1) return { key: `read-o-${n}`, prompt: <>How many <One />?</>, say: 'How many ones?', visual, answer: { kind: 'number', value: o }, explanation };
+    // Not "How many ones?": every ten in the picture is made of ones too, so all the blocks are ones. Asking for
+    // the ones next to the tens is the usual "_ tens and _ ones" split.
+    if (i % 3 === 1) return { key: `read-o-${n}`, prompt: <><Qty n={t} of="ten" /> <Op>+</Op> ? <One /></>, say: `${plural(t, 'ten')} and how many ones?`, visual, answer: { kind: 'number', value: o }, explanation };
     return { key: `read-n-${n}`, prompt: <>What number?</>, say: 'What number is this?', visual, answer: { kind: 'number', value: n }, explanation };
   },
 };
@@ -130,7 +143,7 @@ const digits: ExerciseBlock = {
         // Typed, not picked: multiple choice is kept for quiz questions where choosing is the point.
         return {
           key: `value-${n}`,
-          prompt: <><Num n={n} mark="tens" /> <span className="q-op">→</span> ?</>,
+          prompt: <><Num n={n} mark="tens" /> <Op>→</Op> ?</>,
           say: `In ${n}, what is the ${t} worth?`,
           answer: { kind: 'number', value: t * 10 },
           explanation: `The ${t} is in the tens place. It means ${t} tens: ${t * 10}.`,
@@ -138,7 +151,7 @@ const digits: ExerciseBlock = {
       case 1:
         return {
           key: `compose-${n}`,
-          prompt: <><Qty n={t} of="ten" /> <span className="q-op">+</span> <Qty n={o} of="one" /> <span className="q-op">=</span> ?</>,
+          prompt: <><TensOnes t={t} o={o} /> <Op>=</Op> ?</>,
           say: `${plural(t, 'ten')} and ${plural(o, 'one')} make what number?`,
           answer: { kind: 'number', value: n },
           explanation: `${t} tens are ${t * 10}, and ${o} more make ${n}.`,
@@ -146,7 +159,7 @@ const digits: ExerciseBlock = {
       case 2:
         return {
           key: `sum-${n}`,
-          prompt: <>{t * 10} <span className="q-op">+</span> {o} <span className="q-op">=</span> ?</>,
+          prompt: <>{t * 10} <Op>+</Op> {o} <Op>=</Op> ?</>,
           say: `${t * 10} plus ${o}?`,
           answer: { kind: 'number', value: n },
           explanation: `${t * 10} is ${t} tens. Add ${plural(o, 'one')} to get ${n}.`,
@@ -154,12 +167,292 @@ const digits: ExerciseBlock = {
       default:
         return {
           key: `tens-in-${n}`,
-          prompt: <><Num n={n} /> <span className="q-op">→</span> ? <Ten /></>,
+          prompt: <><Num n={n} /> <Op>→</Op> ? <Ten /></>,
           say: `How many tens are in ${n}?`,
           answer: { kind: 'number', value: t },
           explanation: `${n} is ${t} tens and ${plural(o, 'one')}.`,
         };
     }
+  },
+};
+
+/* ---------- level 4: break a ten, make a ten (interactive) ---------- */
+
+/*
+ * Before renaming is asked in numbers ("45 is 3 tens and how many ones?"), the child does it with their hands:
+ * tap a ten and it breaks into ten ones; tap the loose ones and ten of them make a ten. The number under the
+ * picture never changes while the tens and ones do. See "Show it before you change it" in design-decisions.md.
+ */
+function regroupQuestion(t: number, o: number, change: -2 | -1 | 1): Question {
+  // `change` is how the number of tens must change: -1 or -2 break tens, +1 makes one.
+  const start = change > 0 ? regroupOf(t - 1, o + 10) : regroupOf(t, o);
+  const n = t * 10 + o;
+  const targetTens = start.tens.length + change;
+  let solution = start;
+  for (let k = 0; k < Math.abs(change); k++) solution = change > 0 ? makeTen(solution) : breakTen(solution);
+  const room = { tens: Math.max(start.tens.length, targetTens), ones: Math.max(start.ones.length, solution.ones.length) };
+  const Input = (p: { value: Regroup; onChange: (v: Regroup) => void; disabled: boolean; verdict?: 'right' | 'wrong' | null }) => <RegroupInput room={room} {...p} />;
+  return {
+    key: `regroup-${n}-${change}`,
+    prompt: <><Num n={n} /> <Op>=</Op> <Qty n={targetTens} of="ten" /> <Op>+</Op> ? <One /></>,
+    say: change > 0
+      ? `Make it with ${plural(targetTens, 'ten')}. Tap the loose ones to make a ten.`
+      : `Make it with ${plural(targetTens, 'ten')}. Tap a ten to break it into ones.`,
+    answer: {
+      kind: 'custom',
+      initial: start,
+      Input,
+      ready: (v: Regroup) => v.tens.length !== start.tens.length,
+      check: (v: Regroup) => v.tens.length === targetTens,
+      solution,
+    },
+    explanation: change > 0
+      ? '10 ones make a ten. The number stays the same: there are more tens and fewer ones.'
+      : 'A ten is 10 ones. Breaking it doesn’t change the number: there are fewer tens and more ones.',
+  };
+}
+
+const regroup: ExerciseBlock = {
+  id: 'regroup',
+  title: 'Break a ten, make a ten',
+  goal: 'Tap a ten to break it into 10 ones, or tap the loose ones to make a ten, until the number is made with the tens asked for. The number never changes.',
+  thumb: (
+    <span className="thumb-stack">
+      <TenIcon size={30} />
+      <b className="thumb-q">↔</b>
+      <OneIcon size={14} />
+    </span>
+  ),
+  generate: (i) => {
+    switch (i) {
+      case 0: return regroupQuestion(int(2, 5), int(1, 9), -1);
+      case 1: return regroupQuestion(int(3, 7), int(0, 9), -1);
+      case 2: return regroupQuestion(int(2, 8), int(0, 9), 1);
+      case 3: return regroupQuestion(int(3, 6), int(0, 9), -2);
+      default: return regroupQuestion(int(4, 9), int(0, 9), pick([-1, 1] as const));
+    }
+  },
+};
+
+/* ---------- level 5: make it another way (renaming, in numbers) ---------- */
+
+/*
+ * Renaming is the syllabus's word for regrouping: 64 is 6 tens and 4 ones, and also 5 tens and 14 ones.
+ * It's what column subtraction will need later (P1.5), and what the stretch's "too many ones" questions build on.
+ */
+const rename: ExerciseBlock = {
+  id: 'rename',
+  title: 'Make it another way',
+  goal: 'Rename a number: break one ten into 10 ones (64 is 5 tens and 14 ones), and back.',
+  thumb: (
+    <span className="thumb-stack">
+      <BlocksPicture tens={1} ones={12} unit={4} />
+    </span>
+  ),
+  generate: (i) => {
+    const t = int(2, 9), o = int(0, 9), n = t * 10 + o;
+    const broken = `Break one ten into 10 ones: ${n} is ${plural(t - 1, 'ten')} and ${o + 10} ones.`;
+    switch (i % 4) {
+      case 0:
+        // With the picture: the loose ones can be counted.
+        return {
+          key: `rename-ones-pic-${n}`,
+          prompt: <><Num n={n} /> <Op>=</Op> <Qty n={t - 1} of="ten" /> <Op>+</Op> ? <One /></>,
+          say: `${n} is ${plural(t - 1, 'ten')} and how many ones?`,
+          visual: <BlocksPicture tens={t - 1} ones={o + 10} unit={64} />,
+          answer: { kind: 'number', value: o + 10 },
+          explanation: broken,
+        };
+      case 1:
+        return {
+          key: `rename-ones-${n}`,
+          prompt: <><Num n={n} /> <Op>=</Op> <Qty n={t - 1} of="ten" /> <Op>+</Op> ? <One /></>,
+          say: `${n} is ${plural(t - 1, 'ten')} and how many ones?`,
+          answer: { kind: 'number', value: o + 10 },
+          explanation: broken,
+        };
+      case 2:
+        return {
+          key: `rename-tens-${n}`,
+          prompt: <><Num n={n} /> <Op>=</Op> ? <Ten /> <Op>+</Op> <Qty n={o + 10} of="one" /></>,
+          say: `${n} is how many tens and ${o + 10} ones?`,
+          answer: { kind: 'number', value: t - 1 },
+          explanation: `${o + 10} ones are 1 ten and ${plural(o, 'one')}. So ${n} is ${plural(t - 1, 'ten')} and ${o + 10} ones.`,
+        };
+      default: {
+        // Choosing is the point: the wrong options forget the broken ten, or keep it as well.
+        const options = [<TensOnes t={t - 1} o={o + 10} />, <TensOnes t={t - 1} o={o} />, <TensOnes t={t} o={o + 10} />];
+        const order = shuffle([0, 1, 2]);
+        return {
+          key: `rename-pick-${n}`,
+          prompt: <>? <Op>=</Op> <Num n={n} /></>,
+          say: `Which one makes ${n}?`,
+          answer: { kind: 'choice', options: order.map((k) => options[k]), correct: order.indexOf(0) },
+          explanation: broken,
+        };
+      }
+    }
+  },
+};
+
+/* ---------- level 6: predict ---------- */
+
+type Step = { by: 1 | 10; sign: 1 | -1 };
+
+/** A number and a change (±1 or ±10) that keeps it between 10 and 99. Half the ±1 changes cross a ten. */
+function stepQuestion(): { n: number; step: Step; r: number } {
+  const step: Step = { by: pick([1, 10] as const), sign: pick([1, -1] as const) };
+  let n: number;
+  if (step.by === 10) n = step.sign > 0 ? int(10, 89) : int(20, 99);
+  else if (Math.random() < 0.5) n = step.sign > 0 ? int(1, 8) * 10 + 9 : int(2, 9) * 10; // crosses a ten
+  else n = step.sign > 0 ? int(1, 9) * 10 + int(0, 8) : int(1, 9) * 10 + int(1, 9);
+  return { n, step, r: n + step.sign * step.by };
+}
+
+const StepPrompt = ({ n, step }: { n: number; step: Step }) => <><Num n={n} /> <Op>{step.sign > 0 ? '+' : '−'}</Op> {step.by}</>;
+
+/*
+ * The step questions' spoken lines don't repeat the numbers: they are on screen, and every number in a sentence
+ * would be another recording (see "Recording rule" in docs/curriculum.md). The explanations say the rule instead.
+ */
+function stepExplanation(n: number, step: Step, r: number) {
+  if (step.by === 10) return step.sign > 0 ? 'One more ten: only the tens digit goes up by 1.' : 'One ten fewer: only the tens digit goes down by 1.';
+  if (Math.floor(n / 10) === Math.floor(r / 10)) return step.sign > 0 ? 'One more one: only the ones digit goes up by 1.' : 'One one fewer: only the ones digit goes down by 1.';
+  return step.sign > 0
+    ? '9 ones and 1 more make a new ten. The ones digit goes back to 0 and the tens digit goes up, so both digits change.'
+    : 'There are no ones to take away, so a ten is broken into 10 ones. Take 1 away: 9 ones are left, and one ten fewer. Both digits change.';
+}
+
+/** Clue sentences for "Who am I?". Each comes with its picture. */
+function riddle(): Question {
+  const kind = pick(['tens+more', 'ones+more', 'tens+sum', 'ones+sum', 'tens+same'] as const);
+  let t: number, o: number;
+  if (kind === 'tens+more' || kind === 'ones+more') { t = int(1, 8); o = t + int(1, Math.min(5, 9 - t)); }
+  else if (kind === 'tens+same') { t = int(1, 9); o = t; }
+  else { t = int(1, 9); o = int(0, 9); }
+  const n = t * 10 + o, k = o - t, s = t + o;
+
+  const tensClue = { say: `I have ${plural(t, 'ten')}.`, pic: <Qty n={t} of="ten" /> };
+  const onesClue = { say: `I have ${plural(o, 'one')}.`, pic: <Qty n={o} of="one" /> };
+  const moreClue = { say: `I have ${k} more ones than tens.`, pic: <span className="qty"><One /> <Op>=</Op> <Ten /> <Op>+</Op> <b>{k}</b></span> };
+  const sumClue = { say: `My two digits add up to ${s}.`, pic: <span className="qty"><Ten /> <Op>+</Op> <One /> <Op>=</Op> <b>{s}</b></span> };
+  const sameClue = { say: 'I have as many ones as tens.', pic: <span className="qty"><Ten /> <Op>=</Op> <One /></span> };
+
+  const found = `${plural(t, 'ten')} and ${plural(o, 'one')}: I am ${n}.`;
+  const [a, b, explanation] = {
+    'tens+more': [tensClue, moreClue, found],
+    'ones+more': [onesClue, moreClue, found],
+    'tens+sum': [tensClue, sumClue, found],
+    'ones+sum': [onesClue, sumClue, found],
+    'tens+same': [tensClue, sameClue, found],
+  }[kind] as [typeof tensClue, typeof tensClue, string];
+
+  return {
+    key: `riddle-${kind}-${n}`,
+    prompt: <>{a.pic} {b.pic} <Op>→</Op> ?</>,
+    say: `${a.say} ${b.say} Who am I?`,
+    answer: { kind: 'number', value: n },
+    explanation,
+  };
+}
+
+const predict: ExerciseBlock = {
+  id: 'predict',
+  title: 'What will change?',
+  goal: 'Predict which digits change when you add or take away 1 or 10, and find a number from two clues.',
+  thumb: <span className="thumb-num">+1?</span>,
+  generate: (i) => {
+    if (i % 3 === 2) return riddle();
+    const { n, step, r } = stepQuestion();
+    const explanation = stepExplanation(n, step, r);
+    if (i % 3 === 1) {
+      return {
+        key: `step-${n}-${step.sign * step.by}`,
+        prompt: <><StepPrompt n={n} step={step} /> <Op>=</Op> ?</>,
+        say: step.sign > 0 ? 'What number do you get?' : 'What number is left?',
+        answer: { kind: 'number', value: r },
+        explanation,
+      };
+    }
+    // Choosing is the point: say which digits will change before working anything out.
+    const changes = step.by === 10 ? 0 : Math.floor(n / 10) === Math.floor(r / 10) ? 1 : 2;
+    return {
+      key: `change-${n}-${step.sign * step.by}`,
+      prompt: <><StepPrompt n={n} step={step} /> <Op>→</Op> ?</>,
+      say: 'Which digits will change?',
+      answer: { kind: 'choice', options: [<Num n={n} mark="tens" />, <Num n={n} mark="ones" />, <Num n={n} mark="both" />], correct: changes },
+      explanation,
+    };
+  },
+};
+
+/* ---------- level 7: puzzle — number crosswords ---------- */
+
+type ClueStyle = 'tensOnes' | 'expanded' | 'tenMore' | 'oneMore' | 'renamed';
+
+/** A clue for a two-digit number, as a picture equation. Falls back to tens and ones where a style doesn't fit. */
+function clue(n: number, style: ClueStyle): ReactNode {
+  const { t, o } = split(n);
+  if (style === 'expanded' && o > 0) return <>{t * 10} <Then op="+">{o}</Then></>;
+  if (style === 'tenMore' && t >= 2) return <>{n - 10} <Then op="+">10</Then></>;
+  if (style === 'oneMore') return <>{n - 1} <Then op="+">1</Then></>;
+  if (style === 'renamed' && t >= 2) return <TensOnes t={t - 1} o={o + 10} />;
+  return <TensOnes t={t} o={o} />;
+}
+
+const CrosswordIcon = ({ size = 34 }: { size?: number }) => (
+  <svg className="icon" width={size} height={size} viewBox="0 0 48 48" aria-hidden="true">
+    {[[4, 4], [25, 4], [4, 25], [25, 25]].map(([x, y], k) => <rect key={k} x={x} y={y} width="19" height="19" rx="4" fill="#fff" stroke="#7A7899" strokeWidth="2.6" />)}
+    <text x="13.5" y="19" textAnchor="middle" fontSize="14" fontWeight="700" fill="#F68D39">4</text>
+    <text x="34.5" y="19" textAnchor="middle" fontSize="14" fontWeight="700" fill="#D21F39">7</text>
+  </svg>
+);
+
+/*
+ * Each round gets harder: first every number has a tens-and-ones clue; then the clues mix styles
+ * (40 + 7, 37 + 10, 46 + 1); from the third puzzle one number has no clue and must be read from the numbers
+ * crossing it; the last one uses renamed clues (3 tens and 14 ones).
+ */
+const STYLES: ClueStyle[][] = [
+  ['tensOnes'],
+  ['tensOnes', 'expanded'],
+  ['tensOnes', 'expanded', 'tenMore'],
+  ['expanded', 'tenMore', 'oneMore'],
+  ['tenMore', 'oneMore', 'renamed', 'renamed'],
+];
+
+const crossword: ExerciseBlock = {
+  id: 'crossword',
+  title: 'Number crossword',
+  goal: 'Fill in a small number crossword from tens-and-ones clues. Where a row and a column cross, they share a digit.',
+  thumb: <CrosswordIcon size={30} />,
+  generate: (i) => {
+    // a b / c d: every row and column starts with a non-zero digit; b ≠ c, so no row repeats a column.
+    const a = int(1, 9), b = int(1, 9), c = int(1, 9), d = int(0, 9);
+    if (b === c) return crossword.generate(i);
+    const solution: Cells = [a, b, c, d].map(String) as Cells;
+    const nums = { row1: a * 10 + b, row2: c * 10 + d, col1: a * 10 + c, col2: b * 10 + d };
+    const level = Math.min(i, STYLES.length - 1);
+    const hidden = level >= 2 ? pick(['row1', 'row2', 'col1', 'col2'] as const) : null;
+    const clues: Clues = {};
+    for (const k of ['row1', 'row2', 'col1', 'col2'] as const) if (k !== hidden) clues[k] = clue(nums[k], pick(STYLES[level]));
+    const Input = (p: { value: Cells; onChange: (v: Cells) => void; disabled: boolean; onSubmit?: () => void; verdict?: 'right' | 'wrong' | null }) => <Crossword clues={clues} {...p} />;
+    return {
+      key: `xw-${solution.join('')}`,
+      prompt: <><CrosswordIcon size={44} /> ?</>,
+      say: hidden
+        ? 'Fill in the number crossword. One number has no clue: find it from the numbers that cross it.'
+        : 'Fill in the number crossword. Each row and each column makes a number.',
+      answer: {
+        kind: 'custom',
+        initial: ['', '', '', ''] as Cells,
+        Input,
+        ready: (v: Cells) => v.every((x) => x !== ''),
+        check: (v: Cells) => v.every((x, k) => x === solution[k]),
+        solution,
+      },
+      explanation: 'Write each clue’s number, tens digit first. Where a row and a column cross, they share a square, so the numbers must fit together.',
+    };
   },
 };
 
@@ -171,21 +464,21 @@ const stretchQuestions: (() => Question)[] = [
     const t = int(2, 9), o = int(1, 9), n = t * 10 + o;
     return {
       key: `swap-${n}`,
-      prompt: <><Qty n={o} of="one" /> <span className="q-op">+</span> <Qty n={t} of="ten" /> <span className="q-op">=</span> ?</>,
+      prompt: <><Qty n={o} of="one" /> <Op>+</Op> <Qty n={t} of="ten" /> <Op>=</Op> ?</>,
       say: `${plural(o, 'one')} and ${plural(t, 'ten')} make what number?`,
       answer: { kind: 'number', value: n },
       explanation: `Careful with the order! The tens are ${t * 10} and the ones are ${o}, so it’s ${n}.`,
     };
   },
-  // More than nine ones: they have to be regrouped.
+  // Twenty-something ones: two tens hide in them.
   () => {
-    const t = int(1, 6), o = int(11, 19), n = t * 10 + o;
+    const t = int(1, 7), o = int(20, 29), n = t * 10 + o;
     return {
-      key: `regroup-${t}-${o}`,
-      prompt: <><Qty n={t} of="ten" /> <span className="q-op">+</span> <Qty n={o} of="one" /> <span className="q-op">=</span> ?</>,
-      say: `${plural(t, 'ten')} and ${plural(o, 'one')} make what number?`,
+      key: `rename-big-${t}-${o}`,
+      prompt: <><TensOnes t={t} o={o} /> <Op>=</Op> ?</>,
+      say: `${plural(t, 'ten')} and ${o} ones make what number?`,
       answer: { kind: 'number', value: n },
-      explanation: `${o} ones are 1 ten and ${plural(o - 10, 'one')}. So it’s ${plural(t + 1, 'ten')} and ${plural(o - 10, 'one')}: ${n}.`,
+      explanation: `${o} ones are 2 tens and ${plural(o - 20, 'one')}. So it’s ${plural(t + 2, 'ten')} and ${plural(o - 20, 'one')}: ${n}.`,
     };
   },
   // Loose ones in the picture: count them, don't just read the columns.
@@ -197,7 +490,7 @@ const stretchQuestions: (() => Question)[] = [
       say: 'What number do these blocks make? Count carefully!',
       visual: <BlocksPicture tens={t} ones={o} unit={64} />,
       answer: { kind: 'number', value: n },
-      explanation: `${plural(t, 'ten')} and ${o} loose ones. ${o} ones are 1 ten and ${plural(o - 10, 'one')}, so it’s ${n}.`,
+      explanation: `${plural(t, 'ten')} and ${o} ones. ${o} ones are 1 ten and ${plural(o - 10, 'one')}, so it’s ${n}.`,
     };
   },
   // Ones can be worth more than tens when there are lots of them. A quiz: choosing between the two is the point.
@@ -205,7 +498,7 @@ const stretchQuestions: (() => Question)[] = [
     const t = int(3, 7);
     const more = Math.random() < 0.5;
     const ones = more ? t * 10 + int(1, 9) : t * 10 - int(1, 9);
-    const tensOpt = <Qty n={t} of="ten" />, onesOpt = <Qty n={ones} of="one" />, same = <span className="q-op">=</span>;
+    const tensOpt = <Qty n={t} of="ten" />, onesOpt = <Qty n={ones} of="one" />, same = <Op>=</Op>;
     const options = [tensOpt, onesOpt, same];
     const order = shuffle([0, 1, 2]);
     return {
@@ -222,17 +515,19 @@ const stretchQuestions: (() => Question)[] = [
     return Math.random() < 0.5
       ? {
         key: `zero-tens-${d}`,
-        prompt: <><Qty n={0} of="ten" /> <span className="q-op">+</span> <Qty n={d} of="one" /> <span className="q-op">=</span> ?</>,
+        prompt: <><TensOnes t={0} o={d} /> <Op>=</Op> ?</>,
         say: `0 tens and ${plural(d, 'one')} make what number?`,
         answer: { kind: 'number', value: d },
         explanation: `No tens, just ${d} ones: ${d}.`,
       }
       : {
+        // Not "How many ones are in 60?": in maths that asks for all the ones, and 60 is the right answer to it.
+        // The usual way to ask for the ones digit is to split the number: "60 is 6 tens and how many ones?"
         key: `zero-ones-${d}`,
-        prompt: <><Num n={d * 10} /> <span className="q-op">→</span> ? <One /></>,
-        say: `How many ones are in ${d * 10}?`,
+        prompt: <><Num n={d * 10} /> <Op>=</Op> <Qty n={d} of="ten" /> <Op>+</Op> ? <One /></>,
+        say: `${d * 10} is ${plural(d, 'ten')} and how many ones?`,
         answer: { kind: 'number', value: 0 },
-        explanation: `${d * 10} is ${d} tens and 0 ones. The 0 says there are no loose ones.`,
+        explanation: `${d * 10} is ${plural(d, 'ten')} and 0 ones. The 0 is in the ones place.`,
       };
   },
   // How many tens can you make from a pile of ones?
@@ -240,29 +535,44 @@ const stretchQuestions: (() => Question)[] = [
     const n = int(23, 89);
     return {
       key: `make-tens-${n}`,
-      prompt: <><Qty n={n} of="one" /> <span className="q-op">→</span> ? <Ten /></>,
+      prompt: <><Qty n={n} of="one" /> <Op>→</Op> ? <Ten /></>,
       say: `You have ${n} ones. How many tens can you make?`,
       answer: { kind: 'number', value: Math.floor(n / 10) },
       explanation: `Every 10 ones make a ten. ${n} ones make ${plural(Math.floor(n / 10), 'ten')}, with ${n % 10} left over.`,
     };
   },
+  // Two digit cards: which order makes the biggest (or smallest) number?
+  () => {
+    const [x, y] = shuffle([1, 2, 3, 4, 5, 6, 7, 8, 9]).slice(0, 2);
+    const hi = Math.max(x, y), lo = Math.min(x, y);
+    const biggest = Math.random() < 0.5;
+    return {
+      key: `cards-${biggest ? 'max' : 'min'}-${lo}${hi}`,
+      prompt: <><span className="q-card">{x}</span> <span className="q-card">{y}</span> <Op>→</Op> {biggest ? '▲' : '▼'} ?</>,
+      say: `Use the cards ${x} and ${y} to make the ${biggest ? 'biggest' : 'smallest'} number you can.`,
+      answer: { kind: 'number', value: biggest ? hi * 10 + lo : lo * 10 + hi },
+      explanation: biggest
+        ? `The tens digit counts most, so put the bigger card, ${hi}, in the tens place: ${hi * 10 + lo}.`
+        : `The tens digit counts most, so put the smaller card, ${lo}, in the tens place: ${lo * 10 + hi}.`,
+    };
+  },
   // Build a number from a description in an unusual order.
   () => {
     const t = int(2, 8), o = int(10, 14), n = t * 10 + o;
-    return buildQuestion(n, `build-regroup-${t}-${o}`, <><BuildIcon size={44} /> <Qty n={o} of="one" /> <span className="q-op">+</span> <Qty n={t} of="ten" /></>, `Build ${plural(o, 'one')} and ${plural(t, 'ten')}.`);
+    return buildQuestion(n, `build-regroup-${t}-${o}`, <><BuildIcon size={44} /> <Qty n={o} of="one" /> <Op>+</Op> <Qty n={t} of="ten" /></>, `Build ${plural(o, 'one')} and ${plural(t, 'ten')}.`);
   },
 ];
 
 const stretch: ExerciseBlock = {
   id: 'stretch',
-  title: 'Stretch: tricky ones',
-  goal: 'Harder and sneakier: the order is swapped, there are too many ones, or a place is empty.',
+  title: 'Stretch: tricky questions',
+  goal: 'Harder and sneakier: the order is swapped, there are far too many ones, a place is empty, or you choose where the digits go.',
   stretch: true,
   thumb: <span className="thumb-stretch">?!</span>,
   generate: () => pick(stretchQuestions)(),
 };
 
-export const blocks: ExerciseBlock[] = [read, build, digits, stretch];
+export const blocks: ExerciseBlock[] = [read, build, digits, regroup, rename, predict, crossword, stretch];
 
 /** The playground's picture in the dock. */
 export const playThumb = (
