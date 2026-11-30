@@ -53,11 +53,14 @@ a.card:focus-visible{ outline:2px solid var(--nav-hi); outline-offset:2px; }
 .card.soon{ border-style:dashed; background:transparent; }
 .badge{ align-self:flex-start; margin-top:auto; padding:2px 9px; border:1px solid var(--nav-line); border-radius:999px; font-size:12px; font-weight:500; color:var(--nav-muted); }
 .card p + .badge{ margin-top:auto; }
+.home-foot{ margin:28px 0 0; font-size:14px; color:var(--nav-muted); }
+.home-foot a{ color:var(--nav-ink); text-underline-offset:3px; }
 .card .badge{ position:relative; top:6px; }
 
 
 @media (max-width: 880px){
-  html, body, #root{ height:auto; display:block; }
+  /* Explorations scroll the whole page on narrow screens. (The Concepts area stays an app that fills the window: kid.css.) */
+  html:not([data-area="learn"]), html:not([data-area="learn"]) body, html:not([data-area="learn"]) #root{ height:auto; display:block; }
   .topbar{ position:sticky; top:0; z-index:5; gap:14px; }
 }
 @media (max-width: 640px){

@@ -1,0 +1,141 @@
+/**
+ * The narration voice: recordings made in advance with Kokoro-82M (kokoro-js, Apache-2.0), voice af_heart at
+ * speed 0.8, by `npm run voice` (scripts/voice.ts). Each line the app can say is a small MP3 in public/voice/,
+ * listed in public/voice/manifest.json. Nothing is generated in the browser, so speech starts at once on any device.
+ *
+ * There is deliberately no fallback to the browser's own voice: if the recordings can't load, or a line has no
+ * recording, the app shows a message (VoiceStatus) instead.
+ */
+import { normalise } from './lines';
+
+export type VoiceState = 'off' | 'loading' | 'ready' | 'failed';
+
+let state: VoiceState = 'off';
+let error = '';
+let manifest: Promise<Record<string, string> | null> | null = null;
+const buffers = new Map<string, Promise<AudioBuffer | null>>();
+const listeners = new Set<() => void>();
+
+const notify = () => listeners.forEach((l) => l());
+export const onVoiceChange = (l: () => void) => {
+  listeners.add(l);
+  return () => listeners.delete(l);
+};
+export const voiceState = () => state;
+/** What went wrong, when the state is 'failed'. */
+export const voiceError = () => error;
+
+function fail(why: string) {
+  if (state === 'failed' && error === why) return;
+  console.warn('Narration:', why);
+  state = 'failed';
+  error = why;
+  notify();
+}
+
+let ctx: AudioContext | null = null;
+export function audioContext() {
+  if (!ctx) {
+    const AC = window.AudioContext ?? (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
+    if (!AC) return null;
+    ctx = new AC();
+  }
+  if (ctx.state === 'suspended') void ctx.resume();
+  return ctx;
+}
+
+const url = (path: string) => new URL(`voice/${path}`, document.baseURI).href;
+
+function loadManifest() {
+  if (!manifest) {
+    state = 'loading';
+    notify();
+    manifest = fetch(url('manifest.json'))
+      .then((r) => {
+        if (!r.ok) throw new Error(`HTTP ${r.status}`);
+        return r.json() as Promise<{ lines: Record<string, string> }>;
+      })
+      .then((m) => {
+        if (state !== 'failed') state = 'ready';
+        notify();
+        return m.lines;
+      })
+      .catch(() => {
+        fail('The voice recordings couldn’t load. Check the internet connection and try again.');
+        return null;
+      });
+  }
+  return manifest;
+}
+
+/** The recording of a line, fetched and decoded once. Resolves to null (and shows the error) if there isn't one. */
+export function line(text: string): Promise<AudioBuffer | null> {
+  const key = normalise(text);
+  let p = buffers.get(key);
+  if (p) return p;
+  p = loadManifest().then(async (lines) => {
+    if (!lines) return null;
+    const file = lines[key];
+    if (!file) {
+      fail(`There’s no recording for “${key}”. Run npm run voice to record it.`);
+      return null;
+    }
+    try {
+      const res = await fetch(url(file));
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const a = audioContext();
+      if (!a) throw new Error('no audio');
+      return await a.decodeAudioData(await res.arrayBuffer());
+    } catch {
+      fail('A voice recording couldn’t load. Check the internet connection and try again.');
+      return null;
+    }
+  });
+  buffers.set(key, p);
+  p.then((b) => { if (!b) buffers.delete(key); });
+  return p;
+}
+
+let playing: AudioBufferSourceNode[] = [];
+let ticket = 0;
+
+export function stopVoice() {
+  ticket++;
+  for (const src of playing) {
+    try {
+      src.stop();
+    } catch {
+      /* already stopped */
+    }
+  }
+  playing = [];
+}
+
+/** Plays lines one after another, replacing whatever was playing. */
+export async function playLines(texts: string[]): Promise<void> {
+  stopVoice();
+  const mine = ticket;
+  const bufs = await Promise.all(texts.map((t) => line(t)));
+  if (mine !== ticket || bufs.some((b) => !b)) return; // something newer was asked for, or a line is missing
+  const a = audioContext();
+  if (!a) return fail('This browser can’t play sound.');
+  let at = a.currentTime + 0.03;
+  for (const buf of bufs as AudioBuffer[]) {
+    const src = a.createBufferSource();
+    src.buffer = buf;
+    src.connect(a.destination);
+    src.start(at);
+    playing.push(src);
+    at += buf.duration + 0.12; // a short breath between lines
+  }
+}
+
+/** "Try again" in the error message: forget everything and load the recordings again. */
+export function restartVoice() {
+  manifest = null;
+  buffers.clear();
+  state = 'off';
+  error = '';
+  notify();
+  void loadManifest();
+}

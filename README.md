@@ -21,6 +21,8 @@ Other scripts:
 | `npm run build` | Type-checks, then builds the site into `dist/` |
 | `npm run preview` | Serves the `dist/` build locally, to check it before publishing |
 | `npm run typecheck` | Type-checks only |
+| `npm run voice` | Records the narration (Kokoro, voice af_heart, speed 0.8) for every line the app can say, into `public/voice/`. Run it after changing any spoken wording, and commit the recordings |
+| `npm run docs:characters` | Regenerates `docs/number-characters.md` and its images from `src/characters/` |
 
 To open the dev server on a phone on the same Wi-Fi, run `npm run dev -- --host` and use the Network address it prints.
 
@@ -34,7 +36,12 @@ src/
   App.tsx                     top bar + the page for the current address
   router.ts                   reads and writes the address (#learn, #explore/NAME, …)
   components/                 TopBar, ConceptsHome
+  practice/                   concept page, exercise screen, round summary, question types
+  progress/                   players' progress: mastery rules, local storage
+  awards/                     award rules, badges, celebrations, the awards page
+  users/                      the two players
   styles/app.css              colours, page frame, top bar, Concepts page
+  characters/                 the number characters 1–100: data, palette, SVG/canvas drawing, reference page
   concepts/
     registry.ts               the list of concepts
     NAME/                     one folder per concept (React)
@@ -46,16 +53,63 @@ src/
     NAME/demo.js              its code: export default function mount() { … }
 ```
 
-## Adding a concept
+## Concepts: playground, exercises, progress and awards
 
-1. Create `src/concepts/NAME/` with a component, for example `PlaceValue.tsx` with `export default function PlaceValue() { … }`.
-2. In `src/concepts/registry.ts`, add the page to its entry (or add a new entry):
-   ```ts
-   { name: 'place-value', title: 'Place value', blurb: '…', page: lazy(() => import('./place-value/PlaceValue')) }
-   ```
-   (`import { lazy } from 'react'` at the top.) An entry without `page` shows as “Coming soon”.
+Concepts are designed for primary school children who can't read well yet. They are bright, colourful and nearly wordless, and everything is read aloud. Why each design choice was made is recorded in [docs/design-decisions.md](docs/design-decisions.md). Read it before changing the look or the rules.
 
-The concept then gets a card on the Concepts page and its own address, `#learn/NAME`.
+A concept is a set of full-height screens, with a dock of thumbnails at the bottom to move between them:
+
+1. **Play**: an interactive playground for the one idea, filling the screen.
+2. **Levels**: one screen per block of exercises, easiest first. The last block is always the **stretch**: intentionally harder, with questions that try to trip you up. Each block is a round of 5 fresh questions.
+
+**The exercise screen**
+- The question sits in the middle.
+- **Next** is in the bottom-right corner. It checks the answer, then moves on.
+- On a right answer, the bar turns green with a star and a short burst of confetti.
+- On a wrong answer, the feedback is neutral: "Not quite yet. Keep trying!", with **Try again** and **Show me how**.
+
+**Progress** follows Khan Academy's mastery rules, so guessing or clicking through can't earn a level (`src/progress/mastery.ts`):
+- Only the first try at a question counts. Retrying is allowed, and help is only offered after a first try.
+- **5 of 5** right gives *Proficient*. With exactly one miss, a **bonus question** can make up for it.
+- **4 of 5** gives *Familiar*. Anything less gives *Attempted*.
+- Levels can drop after a weaker round.
+- *Mastered* needs a perfect round at least 12 hours after becoming proficient.
+- Points are only given the first time a block reaches a level.
+- Blocks open one after another. The stretch opens when every other block is Proficient.
+
+**Players**: the cat (pink) and the hedgehog (blue) in the top bar are two players on the same device. Each has their own progress in the browser's local storage. Nothing is sent anywhere.
+
+**Awards** (`src/awards/awards.ts`) are earned for:
+- a badge per block (proficient and mastered);
+- chapter milestones: explorer, first steps, halfway, complete, stretch champion and master;
+- streaks of first-try answers, perfect rounds, coming back after struggling, and accuracy.
+
+Chapter milestones get a full-screen celebration, and other awards pop up as toasts. The trophy in the top bar opens the current player's awards.
+
+### Adding a concept
+
+1. Create `src/concepts/NAME/` with:
+   - a `Playground` component, which calls `onPlay()` the first time it's used;
+   - an `exercises.tsx` that exports the blocks. Each block has an `id`, a `title`, a `goal` and `generate(i)` returning a question, and the stretch block has `stretch: true`;
+   - an `index.ts` that exports `{ Playground, blocks }` (see `place-value/`).
+2. Add the concept to `src/concepts/registry.ts`, with the same block ids and titles and `load: () => import('./NAME').then((m) => m.default)`.
+
+Prefer typed number answers. They can't be guessed. Multiple choice should have at least three options. The concept then gets its card, its address (`#learn/NAME`, and `#learn/NAME/BLOCK` per block) and its own set of awards.
+
+## Number characters
+
+Concepts show numbers as number characters: shapes of coloured unit blocks, one block per unit. They are modelled on the bodies of the *Numberblocks* characters, using colours and block arrangement only, with no faces or other attributes.
+
+```tsx
+import { character, tensAndOnes } from './characters/characters';
+import NumberCharacterView from './characters/NumberCharacterView';
+
+<NumberCharacterView character={character(23)} unit={16} />   // the character's own shape
+<NumberCharacterView character={tensAndOnes(23)} unit={16} /> // the same blocks as tens and ones
+```
+
+- **Reference page:** `#reference` draws all 100, and is linked from the bottom of the Concepts page.
+- **Document:** [docs/number-characters.md](docs/number-characters.md) describes each number's colours and shape, and the rules for deriving the rest. It is generated from the code, so after changing `src/characters/`, run `npm run docs:characters`.
 
 ## The explorations
 

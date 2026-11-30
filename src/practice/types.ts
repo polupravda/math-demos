@@ -1,0 +1,67 @@
+import type { ComponentType, ReactNode } from 'react';
+
+/** A typed whole-number answer. Hard to guess, so it's the default for most questions. */
+export interface NumberAnswer {
+  kind: 'number';
+  value: number;
+}
+
+/** Pick one of a few options. Always give at least three, so a guess is right at most a third of the time. */
+export interface ChoiceAnswer {
+  kind: 'choice';
+  options: ReactNode[];
+  correct: number;
+}
+
+/** An answer given with a concept's own control, such as building a number from blocks. */
+export interface CustomAnswer<V = unknown> {
+  kind: 'custom';
+  initial: V;
+  Input: ComponentType<{ value: V; onChange: (v: V) => void; disabled: boolean }>;
+  check: (v: V) => boolean;
+  /** Whether the learner has given enough of an answer to check it. Defaults to: changed from the initial value. */
+  ready?: (v: V) => boolean;
+  /** The correct value, shown by "Show me". */
+  solution: V;
+}
+
+// Each concept's custom answer has its own value type.
+export type Answer = NumberAnswer | ChoiceAnswer | CustomAnswer<any>;
+
+export interface Question {
+  /** Identifies the question, so a round never repeats one. */
+  key: string;
+  /** Short, and mostly pictures: icons and numbers rather than sentences. */
+  prompt: ReactNode;
+  /** The question in words, read aloud, so children who can't read yet can still answer. */
+  say: string;
+  /** A picture to answer from, shown above the answer area. */
+  visual?: ReactNode;
+  answer: Answer;
+  /** How to work the answer out, in one or two short sentences. Shown and read aloud by "Show me". */
+  explanation: string;
+}
+
+/** A block of exercises: one level of difficulty. */
+export interface ExerciseBlock {
+  id: string;
+  title: string;
+  /** One line about what this block practises (for grown-ups: tooltips and screen readers). */
+  goal: string;
+  /** A small picture that stands for the block in the dock at the bottom of the screen. */
+  thumb: ReactNode;
+  /** The last block of a concept: intentionally harder, with questions that try to trip you up. */
+  stretch?: boolean;
+  /** Makes question number `i` of a round. Called until it returns a question whose key isn't used yet in the round. */
+  generate: (i: number) => Question;
+}
+
+/** What a concept's lazily loaded module provides. */
+export interface ConceptModule {
+  /** The interactive demo: the concept's first screen, filling it. */
+  Playground: ComponentType<{ onPlay: () => void }>;
+  /** A small picture of the playground, for the dock. */
+  playThumb: ReactNode;
+  /** In order of difficulty; the last one is the stretch. */
+  blocks: ExerciseBlock[];
+}

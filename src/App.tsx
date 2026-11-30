@@ -1,9 +1,15 @@
-import { Suspense, useEffect, useRef } from 'react';
+import { useEffect, useLayoutEffect, useRef } from 'react';
+import AwardsPage from './awards/AwardsPage';
+import Celebration from './awards/Celebration';
+import CharacterReference from './characters/CharacterReference';
 import ConceptsHome from './components/ConceptsHome';
 import TopBar from './components/TopBar';
+import KidTopBar from './kid/KidTopBar';
+import VoiceStatus from './kid/VoiceStatus';
 import { concepts } from './concepts/registry';
 import ExplorationHost from './explorations/ExplorationHost';
 import { explorations } from './explorations/registry';
+import ConceptView from './practice/ConceptView';
 import { toHash, useRoute } from './router';
 
 const SITE = 'Moving Maths';
@@ -12,10 +18,22 @@ export default function App() {
   const route = useRoute();
   const mainRef = useRef<HTMLElement>(null);
   const concept = route.section === 'learn' && route.page ? concepts.find((c) => c.name === route.page) : undefined;
-  const ConceptPage = concept?.page;
+  const block = route.section === 'learn' ? (route.block ?? null) : null;
   const address = toHash(route);
   const title =
-    route.section === 'explore' ? explorations.find((e) => e.name === route.page)?.title : (concept?.title ?? 'Concepts');
+    route.section === 'explore'
+      ? explorations.find((e) => e.name === route.page)?.title
+      : route.section === 'reference'
+        ? 'Number characters'
+        : route.section === 'awards'
+          ? 'Awards'
+          : concept
+            ? [concept.blocks.find((b) => b.id === block)?.title, concept.title].filter(Boolean).join(' · ')
+            : 'Concepts';
+
+  // The Concepts area (and its awards and reference pages) has its own bright look; Explorations keep theirs.
+  const area = route.section === 'explore' ? 'explore' : 'learn';
+  useLayoutEffect(() => { document.documentElement.dataset.area = area; }, [area]);
 
   useEffect(() => {
     document.title = `${title} | ${SITE}`;
@@ -26,18 +44,20 @@ export default function App() {
 
   return (
     <>
-      <TopBar route={route} />
+      {area === 'explore' ? <TopBar route={route} /> : <KidTopBar route={route} />}
       <main className="demos" ref={mainRef}>
-        {route.section === 'learn' && !ConceptPage && <ConceptsHome />}
-        {concept && ConceptPage && (
+        {route.section === 'learn' && !concept && <ConceptsHome />}
+        {concept && (
           <section className="concept" aria-label={concept.title}>
-            <Suspense fallback={<p className="loading">Loading…</p>}>
-              <ConceptPage />
-            </Suspense>
+            <ConceptView concept={concept} block={block} />
           </section>
         )}
+        {route.section === 'reference' && <CharacterReference />}
+        {route.section === 'awards' && <AwardsPage />}
         <ExplorationHost active={route.section === 'explore' ? route.page : null} />
       </main>
+      {area === 'learn' && <VoiceStatus />}
+      <Celebration />
     </>
   );
 }

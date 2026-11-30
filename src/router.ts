@@ -5,30 +5,39 @@ import { explorations } from './explorations/registry';
 /**
  * Addresses live in the hash, so the site works from any folder and on GitHub Pages:
  *   #learn          the Concepts page
- *   #learn/NAME     one concept
+ *   #learn/NAME     one concept: its playground and its blocks of exercises
+ *   #learn/NAME/ID  one block's exercises
  *   #explore/NAME   one exploration (#explore alone opens the last one visited)
+ *   #reference      the reference sheet of number characters
+ *   #awards         the current player's awards
  * Addresses from the single-file version, such as #falling-ball, open their exploration.
  * Anything else opens the Concepts page.
  */
-export type Route = { section: 'learn'; page: string | null } | { section: 'explore'; page: string };
+export type Route =
+  | { section: 'learn'; page: string | null; block?: string }
+  | { section: 'explore'; page: string }
+  | { section: 'reference' | 'awards'; page: null };
 
 let lastExploration = explorations[0].name;
 
 function resolve(hash: string): Route {
-  const [section, name] = hash.split('/');
+  const [section, name, block] = hash.split('/');
   if (section === 'learn') {
-    const live = concepts.some((c) => c.name === name && c.page);
-    return { section: 'learn', page: live ? name : null };
+    const concept = concepts.find((c) => c.name === name && c.load);
+    if (!concept) return { section: 'learn', page: null };
+    return concept.blocks.some((b) => b.id === block) ? { section: 'learn', page: name, block } : { section: 'learn', page: name };
   }
   if (section === 'explore') {
     const known = explorations.some((e) => e.name === name);
     return { section: 'explore', page: known ? name : lastExploration };
   }
+  if (section === 'reference' || section === 'awards') return { section, page: null };
   if (explorations.some((e) => e.name === section)) return { section: 'explore', page: section };
   return { section: 'learn', page: null };
 }
 
-export const toHash = (r: Route) => '#' + (r.page ? `${r.section}/${r.page}` : r.section);
+export const toHash = (r: Route) =>
+  '#' + (r.page ? `${r.section}/${r.page}${r.section === 'learn' && r.block ? `/${r.block}` : ''}` : r.section);
 
 /** Where the Explorations switch goes: back to the exploration last visited. */
 export const explorationsHref = () => `#explore/${lastExploration}`;
