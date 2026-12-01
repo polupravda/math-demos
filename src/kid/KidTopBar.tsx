@@ -1,6 +1,7 @@
 import { useSyncExternalStore } from 'react';
 import { RAINBOW } from '../characters/palette';
 import { concepts } from '../concepts/registry';
+import { AWARDS } from '../awards/awards';
 import { useProgress } from '../progress/ProgressContext';
 import { explorationsHref, type Route } from '../router';
 import UserIcon from '../users/UserIcon';
@@ -51,8 +52,8 @@ export default function KidTopBar({ route }: { route: Route }) {
         </button>
         <a className="kpoints" href="#awards" aria-current={route.section === 'awards' ? 'page' : undefined} title={`${user.name}’s awards`}>
           <TrophyIcon size={28} />
-          <b>{progress.points}</b>
-          <span className="sr-only">points: open awards</span>
+          <b>{AWARDS.filter((a) => progress.awards[a.id]).length}</b>
+          <span className="sr-only">badges: open awards</span>
         </a>
         <div className="kusers" role="group" aria-label="Who is playing?">
           {USERS.map((u) => (

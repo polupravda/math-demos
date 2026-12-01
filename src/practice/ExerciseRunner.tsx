@@ -1,32 +1,36 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import type { Award } from '../awards/awards';
 import { confetti } from '../awards/confetti';
 import type { Concept } from '../concepts/registry';
-import { ArrowIcon, BulbIcon, RetryIcon, SpeakerIcon, StarIcon } from '../kid/icons';
+import { ArrowIcon, BulbIcon, CheckIcon, RetryIcon, SpeakerIcon, StarIcon } from '../kid/icons';
 import { prepare, sfx, speak } from '../kid/sound';
-
-const PRAISE = ['Yes!', 'Great!', 'Super!', 'Brilliant!', 'Well done!', 'Wow!'];
-import { ROUND_SIZE, blockProgress, masteryOpensAt, type RoundOutcome } from '../progress/mastery';
+import { ROUND_SIZE, blockProgress, canReview, isComplete, unsolved, type RoundOutcome } from '../progress/mastery';
 import { useProgress } from '../progress/ProgressContext';
+import type { Award } from '../awards/awards';
 import UserIcon from '../users/UserIcon';
 import AnswerArea, { initialValue, isCorrect, isReady, solutionValue, type AnswerValue } from './AnswerArea';
-import RoundSummary from './RoundSummary';
+import RoundSummary, { type SlotResult } from './RoundSummary';
 import type { ExerciseBlock, Question } from './types';
 
+const PRAISE = ['Yes!', 'Great!', 'Super!', 'Brilliant!', 'Well done!', 'Wow!'];
+const ALL_SLOTS = Array.from({ length: ROUND_SIZE }, (_, i) => i);
 
-function uniqueQuestion(block: ExerciseBlock, i: number, used: Set<string>): Question {
-  for (let tries = 0; tries < 40; tries++) {
-    const q = block.generate(i);
-    if (!used.has(q.key)) {
-      used.add(q.key);
-      return q;
+/**
+ * Fresh tasks for the given slots. The whole round is made in order (slot 0 to 4) and only the slots asked for are
+ * kept, so paired tasks (src/practice/pairs.ts) still get matching numbers; tasks already seen in this sitting are
+ * skipped, so a retake never repeats one.
+ */
+function makeTasks(block: ExerciseBlock, slots: number[], seen: Set<string>): { slot: number; q: Question }[] {
+  const all = ALL_SLOTS.map((i) => {
+    for (let tries = 0; tries < 40; tries++) {
+      const q = block.generate(i);
+      if (!seen.has(q.key)) return q;
     }
-  }
-  return block.generate(i);
+    return block.generate(i);
+  });
+  return slots.map((slot) => { seen.add(all[slot].key); return { slot, q: all[slot] }; });
 }
 
 type Status = 'answering' | 'right' | 'wrong' | 'revealed';
-type Result = 'right' | 'missed';
 
 interface Props {
   concept: Concept;
@@ -35,9 +39,12 @@ interface Props {
   nextHref: (progressAfter: RoundOutcome['progress']) => string | null;
 }
 
+export type Outcome = RoundOutcome & { awards: Award[]; results: SlotResult[]; review: boolean };
+
 /**
- * One round of a block: ROUND_SIZE fresh questions, then a bonus question if exactly one was missed.
- * Only the first try at each question counts (see progress/mastery.ts).
+ * One round of a level (see progress/mastery.ts). A level has ROUND_SIZE tasks; the first round asks them all, and
+ * after that only the ones not yet solved right first time ("retake"), each with fresh numbers. A complete level
+ * can be practised again; after a break, that practice is the check that makes it mastered.
  *
  * Built for children who can't read well: each question is read aloud when it appears (and again with the
  * speaker button), answers are typed into a focused answer field, and only quiz questions are picked
@@ -46,62 +53,63 @@ interface Props {
  * then moves on; after a wrong answer it becomes "Try again".
  */
 export default function ExerciseRunner({ concept, block, nextHref }: Props) {
-  const { firstTry, finishRound, progress, user } = useProgress();
+  const { recordTask, finishRound, progress, user } = useProgress();
+  const start = blockProgress(progress, concept.name, block.id);
+  /** A complete level is practised (or checked) as a whole; slots solved in this sitting are kept here. */
+  const [review, setReview] = useState(() => isComplete(start));
+  const checked = useRef(new Set<number>());
+  const seen = useRef(new Set<string>());
+  const [slots, setSlots] = useState<number[]>(() => (isComplete(start) ? ALL_SLOTS : unsolved(start)));
   const [roundId, setRoundId] = useState(0);
-  const used = useRef(new Set<string>());
-  const round = useMemo(() => {
-    used.current = new Set();
-    return Array.from({ length: ROUND_SIZE }, (_, i) => uniqueQuestion(block, i, used.current));
-  }, [block, roundId]);
+  const round = useMemo(() => makeTasks(block, slots, seen.current), [block, slots, roundId]);
 
   const [index, setIndex] = useState(0);
-  const [bonus, setBonus] = useState<Question | null>(null);
-  const [results, setResults] = useState<Result[]>([]);
-  const [bonusResult, setBonusResult] = useState<Result | null>(null);
-  const [value, setValue] = useState<AnswerValue>(() => initialValue(round[0].answer));
+  const [results, setResults] = useState<Record<number, 'right' | 'missed'>>({});
+  const [value, setValue] = useState<AnswerValue>(() => (round[0] ? initialValue(round[0].q.answer) : null));
   const [status, setStatus] = useState<Status>('answering');
   const [tried, setTried] = useState(false);
-  const [outcome, setOutcome] = useState<(RoundOutcome & { score: number; bonusRedeemed: boolean }) | null>(null);
+  const [outcome, setOutcome] = useState<Outcome | null>(null);
   const [praise, setPraise] = useState(PRAISE[0]);
   const mainRef = useRef<HTMLButtonElement>(null);
-  const roundAwards = useRef<Award[]>([]);
 
-  const q = bonus ?? round[index];
-  const before = blockProgress(progress, concept.name, block.id);
-  const masteryCheck = before.level === 3 && !masteryOpensAt(before);
+  const task = round[index];
+  const q = task?.q;
+  const now = blockProgress(progress, concept.name, block.id);
+  const checking = review && canReview(now);
 
   // Read each new question aloud, then get its explanation ready in case it's needed.
   useEffect(() => {
+    if (!q) return;
     if (!outcome) speak(q.say);
     prepare([q.explanation]);
-  }, [q, bonus, outcome]);
+  }, [q, outcome]);
   // Make the whole round's narration while the child works, so each question is read without a wait.
-  useEffect(() => { prepare(round.map((x) => x.say)); }, [round]);
+  useEffect(() => { prepare(round.map((x) => x.q.say)); }, [round]);
+  // Every task was already solved (the child left before the end of the last round): finish straight away, once.
+  const autoFinished = useRef<unknown>(null);
+  useEffect(() => {
+    if (round.length || outcome || autoFinished.current === round) return;
+    autoFinished.current = round;
+    finish({});
+  }, [round]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // In development, expose the current answer so automated tests can play through a round.
   useEffect(() => {
-    if (import.meta.env.DEV) (window as unknown as { __mm?: unknown }).__mm = { kind: q.answer.kind, solution: solutionValue(q.answer) };
+    if (import.meta.env.DEV && q) (window as unknown as { __mm?: unknown }).__mm = { kind: q.answer.kind, solution: solutionValue(q.answer) };
   }, [q]);
 
-  const startQuestion = (next: Question) => {
-    setValue(initialValue(next.answer));
-    setStatus('answering');
-    setTried(false);
-  };
-
   function check() {
-    if (!isReady(q.answer, value)) return;
+    if (!q || !isReady(q.answer, value)) return;
     const right = isCorrect(q.answer, value);
     const firstTime = !tried;
     if (firstTime) {
       setTried(true);
-      roundAwards.current.push(...firstTry(right));
-      if (bonus) setBonusResult(right ? 'right' : 'missed');
-      else setResults((r) => [...r, right ? 'right' : 'missed']);
+      recordTask(concept.name, block.id, task.slot, right); // saves a solved task; never awards anything
+      if (right) checked.current.add(task.slot);
+      setResults((r) => ({ ...r, [task.slot]: right ? 'right' : 'missed' }));
     }
     if (right) {
-      const word = PRAISE[Math.floor(Math.random() * PRAISE.length)];
-      setPraise(word);
+      setPraise(PRAISE[Math.floor(Math.random() * PRAISE.length)]);
       setStatus('right');
       sfx('right');
       const r = mainRef.current?.getBoundingClientRect();
@@ -113,43 +121,49 @@ export default function ExerciseRunner({ concept, block, nextHref }: Props) {
   }
 
   function advance() {
-    if (bonus) return finish(ROUND_SIZE - 1, bonusResult === 'right');
-    if (index < ROUND_SIZE - 1) {
+    if (index < round.length - 1) {
+      const next = round[index + 1];
       setIndex(index + 1);
-      return startQuestion(round[index + 1]);
+      setValue(initialValue(next.q.answer));
+      setStatus('answering');
+      setTried(false);
+      return;
     }
-    const score = results.filter((r) => r === 'right').length;
-    if (score === ROUND_SIZE - 1) {
-      const b = uniqueQuestion(block, ROUND_SIZE - 1, used.current);
-      setBonus(b);
-      return startQuestion(b);
-    }
-    finish(score, false);
+    finish(results);
   }
 
-  function finish(score: number, bonusRedeemed: boolean) {
-    const o = finishRound(concept.name, block.id, score, bonusRedeemed);
-    roundAwards.current.push(...o.awards);
-    setOutcome({ ...o, score, bonusRedeemed });
-    if (o.to > o.from) {
+  /** The end of a round: the only moment a level can become complete, and so the only moment awards are earned. */
+  function finish(res: Record<number, 'right' | 'missed'>) {
+    const before = blockProgress(progress, concept.name, block.id);
+    const o = finishRound(concept.name, block.id, [...checked.current]);
+    const after = blockProgress(o.progress, concept.name, block.id);
+    const solvedNow = review ? checked.current : new Set(after.solved);
+    const resultsAll: SlotResult[] = ALL_SLOTS.map((i) =>
+      res[i] === 'missed' ? 'missed' : res[i] === 'right' ? 'right' : solvedNow.has(i) || (!review && before.solved.includes(i)) ? 'earlier' : 'missed');
+    setOutcome({ ...o, results: resultsAll, review });
+    if (o.completed || o.mastered) {
       sfx('levelup');
-      confetti({ cannons: true, pieces: 70 + 30 * o.to, power: 1.2 + o.to * 0.35 });
+      confetti({ cannons: true, pieces: 140, power: 1.8 });
     }
   }
 
-  function again() {
+  /** Plays the given slots as a new round. */
+  function playSlots(next: number[]) {
+    setSlots(next);
     setRoundId((n) => n + 1);
     setIndex(0);
-    setBonus(null);
-    setResults([]);
-    setBonusResult(null);
+    setResults({});
     setOutcome(null);
-    roundAwards.current = [];
     setStatus('answering');
     setTried(false);
   }
+  /** Retake the tasks that weren't solved, with fresh numbers. */
+  const retake = () => playSlots(outcome ? ALL_SLOTS.filter((i) => outcome.results[i] === 'missed') : []);
+  /** Practise (or check) a complete level as a whole. */
+  const practise = () => { checked.current = new Set(); setReview(true); playSlots([...ALL_SLOTS]); };
+
   // A fresh round: start on its first question.
-  useEffect(() => { setValue(initialValue(round[0].answer)); }, [round]);
+  useEffect(() => { if (round[0]) setValue(initialValue(round[0].q.answer)); }, [round]);
 
   function onMain() {
     if (status === 'answering') check();
@@ -158,6 +172,7 @@ export default function ExerciseRunner({ concept, block, nextHref }: Props) {
   }
 
   function showMe() {
+    if (!q) return;
     setValue(solutionValue(q.answer));
     setStatus('revealed');
     speak(q.explanation);
@@ -174,8 +189,9 @@ export default function ExerciseRunner({ concept, block, nextHref }: Props) {
   }, [status]);
 
   if (outcome) {
-    return <RoundSummary concept={concept} block={block} outcome={outcome} earned={roundAwards.current} onAgain={again} nextHref={nextHref(outcome.progress)} />;
+    return <RoundSummary concept={concept} block={block} outcome={outcome} onRetake={retake} onPractise={practise} nextHref={nextHref(outcome.progress)} />;
   }
+  if (!q) return null;
 
   const verdict = status === 'right' ? 'right' : status === 'wrong' ? 'wrong' : null;
   return (
@@ -183,19 +199,21 @@ export default function ExerciseRunner({ concept, block, nextHref }: Props) {
       {/* The whole screen is the canvas: no card around the task and no bar under it; Next sits in its corner. */}
       <div className="ex-canvas">
         <div className="ex-top">
-          {masteryCheck && <span className="ex-crown" title="Mastery check">👑</span>}
-          <ol className="ex-dots" aria-label={`Question ${bonus ? 'bonus' : index + 1} of ${ROUND_SIZE}`}>
-            {Array.from({ length: ROUND_SIZE }, (_, i) => (
-              <li key={i} className={`dot ${results[i] ?? (i === index && !bonus ? 'current' : '')}`}>
-                {results[i] === 'right' && <StarIcon size={22} />}
-              </li>
-            ))}
-            {bonus && <li className={`dot bonus ${bonusResult ?? 'current'}`}><StarIcon size={26} on={bonusResult !== 'missed'} /></li>}
+          {/* One dot per task of the level: solved earlier (tick), solved or missed in this round, and the current one. */}
+          <ol className="ex-dots" aria-label={`Task ${task.slot + 1} of ${ROUND_SIZE}${checking ? ', checking the level again' : ''}`}>
+            {ALL_SLOTS.map((i) => {
+              const earlier = !slots.includes(i);
+              const cls = earlier ? 'earlier' : results[i] ?? (i === task.slot ? 'current' : '');
+              return (
+                <li key={i} className={`dot ${cls}`}>
+                  {earlier ? <CheckIcon size={16} /> : results[i] === 'right' ? <StarIcon size={22} /> : <span className="dot-n">{i + 1}</span>}
+                </li>
+              );
+            })}
           </ol>
         </div>
 
         <div className="ex-task" key={q.key}>
-          {bonus && <span className="ex-bonus-tag"><StarIcon size={20} /> Bonus</span>}
           <div className="ex-q">
             <button className="kround speak" onClick={() => speak(q.say, true)}><SpeakerIcon size={30} label="Listen to the question" /></button>
             {q.prompt && <p className="ex-prompt">{q.prompt}</p>}

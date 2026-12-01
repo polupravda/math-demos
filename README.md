@@ -38,7 +38,7 @@ src/
   components/                 TopBar, ConceptsHome
   practice/                   concept page, exercise screen, round summary, question types
   progress/                   players' progress: mastery rules, local storage
-  awards/                     award rules, badges, celebrations, the awards page
+  awards/                     award rules, level badges, topic medals, the awards page
   users/                      the two players
   styles/app.css              colours, page frame, top bar, Concepts page
   characters/                 the number characters 1–100: data, palette, SVG/canvas drawing, reference page
@@ -65,26 +65,18 @@ A concept is a set of full-height screens, with a dock of thumbnails at the bott
 **The exercise screen**
 - The question sits in the middle.
 - **Next** is in the bottom-right corner. It checks the answer, then moves on.
-- On a right answer, the bar turns green with a star and a short burst of confetti.
+- On a right answer, a speech bubble over Next shows a star and a short burst of confetti.
 - On a wrong answer, the feedback is neutral: "Not quite yet. Keep trying!", with **Try again** and **Show me how**.
 
-**Progress** follows Khan Academy's mastery rules, so guessing or clicking through can't earn a level (`src/progress/mastery.ts`):
-- Only the first try at a question counts. Retrying is allowed, and help is only offered after a first try.
-- **5 of 5** right gives *Proficient*. With exactly one miss, a **bonus question** can make up for it.
-- **4 of 5** gives *Familiar*. Anything less gives *Attempted*.
-- Levels can drop after a weaker round.
-- *Mastered* needs a perfect round at least 12 hours after becoming proficient.
-- Points are only given the first time a block reaches a level.
-- Blocks open one after another. The stretch opens when every other block is Proficient.
+**Progress** is study material, not a game (`src/progress/mastery.ts`):
+- A level has 5 tasks. A task is solved when it's answered right on the first try; retrying is allowed, and help is only offered after a first try.
+- The end of a round shows which tasks were solved and which weren't. **Retake** asks only the missed ones again, with fresh numbers.
+- When all 5 are solved the level is complete: its badge is earned and the next level opens. Nothing is awarded in the middle of a round.
+- After 12 hours a complete level can be checked again; solving all 5 again makes it mastered (the badge turns gold). Practice never takes anything away.
 
 **Players**: the cat (pink) and the hedgehog (blue) in the top bar are two players on the same device. Each has their own progress in the browser's local storage. Nothing is sent anywhere.
 
-**Awards** (`src/awards/awards.ts`) are earned for:
-- a badge per block (proficient and mastered);
-- chapter milestones: explorer, first steps, halfway, complete, stretch champion and master;
-- streaks of first-try answers, perfect rounds, coming back after struggling, and accuracy.
-
-Chapter milestones get a full-screen celebration, and other awards pop up as toasts. The trophy in the top bar opens the current player's awards.
+**Awards** (`src/awards/awards.ts`) come in two kinds: a badge for every complete level (drawn exactly like the level's button in the dock) and a medal for every topic whose levels are all complete (the topic's cover picture). A topic medal gets the one full-screen celebration. The trophy in the top bar opens the current player's awards.
 
 ### Adding a concept
 
@@ -94,7 +86,7 @@ Chapter milestones get a full-screen celebration, and other awards pop up as toa
    - an `index.ts` that exports `{ Playground, narration, playThumb, blocks }` (see `place-value/`).
 2. Add the concept to `src/concepts/registry.ts`, with the same block ids and titles and `load: () => import('./NAME').then((m) => m.default)`.
 
-Prefer typed number answers. They can't be guessed. Multiple choice should have at least three options. The concept then gets its card, its address (`#learn/NAME`, and `#learn/NAME/BLOCK` per block) and its own set of awards.
+Prefer typed number answers. They can't be guessed. Multiple choice should have at least three options. The concept then gets its card, its address (`#learn/NAME`, and `#learn/NAME/BLOCK` per block), a badge per level and a topic medal.
 
 ## Number characters
 

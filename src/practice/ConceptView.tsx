@@ -1,30 +1,31 @@
 import { useEffect, useState } from 'react';
 import type { Concept } from '../concepts/registry';
-import { Blob } from '../kid/Blob';
-import { ArrowIcon, LockIcon, StarIcon } from '../kid/icons';
-import { blockProgress } from '../progress/mastery';
+import LevelBadge from '../awards/LevelBadge';
+import { ArrowIcon } from '../kid/icons';
+import { ROUND_SIZE, blockProgress, isComplete, levelState } from '../progress/mastery';
 import { useProgress } from '../progress/ProgressContext';
-import { LEVEL_NAMES, type UserProgress } from '../progress/types';
+import type { LevelState, UserProgress } from '../progress/types';
 import ExerciseRunner from './ExerciseRunner';
 import type { ConceptModule } from './types';
 
 /**
- * Whether a block can be started. Blocks open one after another: the next one opens when the one before is Familiar.
- * The stretch opens when every other block is Proficient.
+ * Whether a level can be started. Levels open one after another: the next one opens when the one before is complete
+ * (every task solved), so the stretch opens when every other level is complete.
  */
 export function isOpen(concept: Concept, p: UserProgress, index: number) {
-  const b = concept.blocks[index];
-  if (b.stretch) return concept.blocks.filter((x) => !x.stretch).every((x) => blockProgress(p, concept.name, x.id).level >= 3);
-  return index === 0 || blockProgress(p, concept.name, concept.blocks[index - 1].id).level >= 2;
+  return index === 0 || isComplete(blockProgress(p, concept.name, concept.blocks[index - 1].id));
 }
 
-/** The block to suggest next: the first open one that isn't proficient yet. */
+/** The level to suggest next: the first open one that isn't complete yet. */
 function suggested(concept: Concept, p: UserProgress) {
-  return concept.blocks.find((b, i) => isOpen(concept, p, i) && blockProgress(p, concept.name, b.id).level < 3);
+  return concept.blocks.find((b, i) => isOpen(concept, p, i) && !isComplete(blockProgress(p, concept.name, b.id)));
 }
+
+const STATE_WORDS: Record<LevelState, string> = {
+  locked: 'Locked', open: 'Not started', started: 'Started', complete: 'Complete', mastered: 'Mastered',
+};
 
 const loaded = new Map<string, ConceptModule>();
-const THUMB_COLOURS = ['#FFE1E6', '#FFEFD2', '#DDF7E6', '#D9F3FF', '#E8E3FF'];
 
 /**
  * A concept is a set of screens, one at a time: the playground first, filling the screen, then one screen per
@@ -85,16 +86,12 @@ export default function ConceptView({ concept, block }: { concept: Concept; bloc
           const open = isOpen(concept, progress, i);
           const info = mod.blocks.find((x) => x.id === b.id);
           const current = exercise?.id === b.id;
-          const label = `${b.stretch ? b.title : `Level ${i + 1}: ${b.title}`}. ${open ? LEVEL_NAMES[bp.level] : 'Locked'}`;
+          const state = levelState(bp, open);
+          const label = `${b.stretch ? b.title : `Level ${i + 1}: ${b.title}`}. ${STATE_WORDS[state]}${state === 'started' ? `: ${bp.solved.length} of ${ROUND_SIZE} tasks solved` : ''}`;
+          // The level's button is its badge: the same picture as on the awards page and at the end of a round.
           const inner = (
             <>
-              <Blob seed={(i + 2) * 13} fill={b.stretch ? 'url(#rainbow)' : THUMB_COLOURS[i % THUMB_COLOURS.length]} className="dock-thumb">
-                {info?.thumb}
-              </Blob>
-              <span className={`dock-num${b.stretch ? ' stretch' : ''}`} aria-hidden="true">{b.stretch ? '★' : i + 1}</span>
-              <span className="dock-stars" aria-hidden="true">
-                {open ? [1, 2, 3].map((s) => <StarIcon key={s} size={15} on={s <= bp.level - 1} />) : <LockIcon size={18} />}
-              </span>
+              <LevelBadge colour={concept.colour} thumb={info?.thumb} mark={b.stretch ? '★' : String(i + 1)} state={state} solved={bp.solved} stretch={b.stretch} />
               <span className="sr-only">{label}</span>
             </>
           );
@@ -110,13 +107,6 @@ export default function ConceptView({ concept, block }: { concept: Concept; bloc
             <ArrowIcon size={34} label="Let’s practise!" />
           </a>
         )}
-        <svg width="0" height="0" aria-hidden="true" style={{ position: 'absolute' }}>
-          <defs>
-            <linearGradient id="rainbow" x1="0" x2="1" y1="0" y2="1">
-              {['#FFD6DC', '#FFE6C7', '#FFF6B8', '#D5F5DF', '#CFEFFF', '#E0DAFF', '#FBD9F1'].map((c, i) => <stop key={c} offset={i / 6} stopColor={c} />)}
-            </linearGradient>
-          </defs>
-        </svg>
       </nav>
     </div>
   );

@@ -47,7 +47,7 @@ The target user is **a primary school child who isn't good at reading yet**, pla
 - **Organic shapes.** `src/kid/Blob.tsx` draws smooth random blobs: a Catmull-Rom curve through jittered points on a circle. A seed makes the same blob on every render. Blobs are used for page backdrops (`Backdrop`), card art and dock thumbnails.
 - **Font.** Fredoka (Google Fonts), used only in the Concepts area. Explorations keep Instrument Sans and STIX Two Text.
 - **Colours.**
-  - Interface accents: blue `#4D7CFE` (Next and the forward arrows only), green `#2FC266` (correct), yellow `#FFC531` (stars, focus rings), and an ink colour `#2B2A4C` instead of black. Answer buttons are white with ink text.
+  - Interface accents: blue `#4D7CFE` (Next and the forward arrows only), green `#2FC266` (correct), yellow `#FFC531` (focus rings, the mastered frame), and an ink colour `#2B2A4C` instead of black. Answer buttons are white with ink text.
   - Maths content uses the **number-character palette** (§5). For example, digits in prompts and on the explainer's number cards are coloured like their place. Buttons don't use it.
 - **Scissors pointer (2026-11-30).** In cutting tasks (cut the long row after every ten, split the tower, cut the taller tower to size) the mouse pointer is a pair of scissors, so the action reads without words. It's an inline SVG cursor in `kid.css` (`--cursor-cut`, ink blades and red handles with a white edge, the hot spot at the blades' tip), shown only on the blocks that can be cut and only before the cut. Touch screens have no pointer, so there it changes nothing.
 - **Icons.** `src/kid/icons.tsx` holds colourful inline SVGs: ten-stick, cube, speaker, star, lock, trophy, bulb, hammer, scale and others.
@@ -65,9 +65,9 @@ The target user is **a primary school child who isn't good at reading yet**, pla
   - then a divider;
   - then each **level** (1, 2, 3…) and the **stretch** (rainbow).
 
-  Each level thumbnail shows its picture, a number badge, and three stars or a padlock. The current screen is raised and underlined. The suggested next level is marked but doesn't move (a `cue` can make it bob once a trigger is decided).
+  Each level is shown as its **level badge** (§8): its picture, its number, and its state (five pips for tasks solved, a tick when complete, a gold frame and crown when mastered, a padlock when locked). The current screen is raised and underlined. The suggested next level is marked but doesn't move (a `cue` can make it bob once a trigger is decided).
 - **The exercise screen**, top to bottom:
-  - five progress dots: a star for right first time, grey for missed, a ring for the current question;
+  - five dots, one per task of the level: a tick for tasks solved earlier, a star for right first time in this round, grey for missed, a ring for the current task;
   - the task, on the open canvas with no card: speaker button and picture prompt (no prompt where the picture is the whole task), then the work area filling the rest of the height: the picture to answer from (as large as fits) beside the answer area;
   - the **Next** button floating in the bottom-right corner of the canvas, with feedback in a speech bubble just above it;
   - the dock.
@@ -148,17 +148,13 @@ Researched from Khan Academy's help centre, blog and open-source exercise code (
 - **Estimates have a tolerance.** A typed number answer can carry a `tolerance`: any answer that close counts ("about what number is the arrow pointing to?", within 5). Placing a number on a line counts within 3. Both are still hard to guess, unlike a slider.
 - **Puzzles use custom inputs.** A puzzle is a `custom` answer whose `Input` gets `onSubmit` (Enter checks) and `verdict` (to colour the answer after checking) as well as the value. Rounds stay at 5 for puzzles: the crosswords are small enough. Bigger puzzle styles may need a shorter round, which would need a per-block round size in `mastery.ts`.
 - **Use the textbook wording for place value (2026-11-30).** "How many ones are in 60?" means *all* the ones, so 60 is a correct answer to it (as "How many tens are in 125?" is 12, not 2). A child answered 60. To ask for the ones digit, split the number the way curricula do: "60 is 6 tens and how many ones?", with the picture prompt `60 = 6 ▮ + ? ■`. The same goes for blocks pictures, where every ten is also made of ones: "3 tens and how many ones?". "How many tens are in 47?" (4) stays, because 47 really holds 4 whole tens. Use real terms (ones place, tens place); don't invent words such as "loose" or "spare" ones.
-- **Rounds** are 5 fresh questions, never repeating within a round.
-- **Only the first try counts.** Retrying is allowed and encouraged, but the question stays missed. "Show me" is offered only after a wrong first try, so it can't be used to get a free right answer.
-- **Levels** (`src/progress/mastery.ts`):
-  - 5 of 5 gives *Proficient*. With exactly one miss, a fresh **bonus question** can redeem it.
-  - 4 of 5 gives *Familiar*; less gives *Attempted*.
-  - Levels **can drop**: Proficient falls to Familiar after a non-perfect round.
-  - *Mastered* needs a perfect round **at least 12 hours** after becoming proficient. This is spaced re-checking, as in Khan Academy's mastery challenges.
-- **Stars.** The three stars per block shown to children map to the levels: Familiar ★, Proficient ★★, Mastered ★★★. "Come back tomorrow for the third star!" explains the mastery wait without words like "proficient".
-- **Points** are given only the first time a block reaches a level, and double for the stretch. Doing the same thing again earns nothing, so points measure progress, not activity.
-- **Unlocking.** Blocks open one after another (the previous one must be Familiar). The stretch opens when every other block is Proficient.
-- **Why guessing fails.** Most answers are typed numbers. Multiple choice always has at least three options, so a perfect round of five by guessing has odds of roughly 1 in 250 to 1 in 1000, and it must be repeated later to count as mastered.
+- **Study material, not a game (2026-12-01).** The owner asked for rewards to unlock only when a level is finished (not in the middle of a task), for missed tasks to be clearly marked and retakeable until the level is fully solved, and for fewer, clearer awards that match what was learned: "it's not a game, it's a study material". The Khan Academy levels (Attempted, Familiar, Proficient), stars, points, the bonus question and level drops were replaced by the rules below (`src/progress/mastery.ts`). Progress saved before this is converted on loading: a Proficient level counts as complete, a Mastered one as mastered, anything less starts again (the old data doesn't say which tasks were right).
+- **A level is five tasks.** Each task (slot) is its own kind of question: `generate(i)` makes the task for slot `i`. A slot is **solved** when its task is answered right on the **first try**. Retrying is allowed and encouraged, but then the slot stays unsolved for now. "Show me" is offered only after a wrong first try, so it can't be used to get a free right answer. A solved slot is saved straight away, so leaving in the middle of a round keeps what was done.
+- **Retake what was missed.** The end of a round shows the level's five tasks as numbered tiles: solved ones with a green tick, missed ones dashed with a retake arrow. The main button is **Retake** (with how many). A retake asks only the missed tasks, each with **fresh numbers** of the same kind, so the answer can't just be remembered. (The whole round is generated in order and only the missed slots are kept, so paired tasks still match; tasks already seen in the sitting aren't repeated.) Opening a level later also asks only its unsolved tasks. The dots above a task show the same five slots: a tick for solved earlier, the number for the ones still to do.
+- **Complete.** When all five slots are solved the level is **complete**: its badge is earned at that moment (on the end-of-round screen), and the next level opens. This is the only moment anything is awarded.
+- **Mastered: checked again later.** A complete level can be practised any time; practice never takes anything away. A round played at least **12 hours** after completing it is a check (spaced practice, as in Khan Academy's mastery challenges): when all five tasks are solved again, retakes included, the level is **mastered** and its badge turns gold. "Come back tomorrow to check it again" explains the wait.
+- **Unlocking.** Levels open one after another: the next opens when the one before is complete. The stretch, which comes last, therefore opens when every other level is complete.
+- **Why guessing fails.** Most answers are typed numbers. Multiple choice always has at least three options, and is kept for quiz questions. A retake is always a fresh question.
 
 ## 7. Players and storage
 
@@ -169,12 +165,19 @@ Researched from Khan Academy's help centre, blog and open-source exercise code (
 
 ## 8. Awards
 
-Awards follow standard gamification (`src/awards/awards.ts`), mostly for correctness:
+**Two kinds of award, each tied to what was learned (2026-12-01)** (`src/awards/awards.ts`). The owner asked for fewer kinds of award and a visible link between each award and the topic it stands for. Streaks, perfect rounds, accuracy, "never give up", explorer, first steps and halfway were removed, along with points: they rewarded activity, not learning.
 
-- **Per block:** a badge for becoming Proficient and one for Mastered.
-- **Per chapter (concept):** Explorer, First steps, Halfway there, Complete, Stretch champion, Master. Halfway and later get the **big full-screen celebration**.
-- **General:** streaks of 5, 10 and 20 first-try answers, perfect rounds, *Never give up* (proficient after struggling), *Sharpshooter* (accuracy).
-- **How they appear:** small awards pop up as stacked toasts with confetti and a chime. Big ones take over the screen with rays, cannons of confetti and a spoken "Wow!". The trophy in the top bar opens the awards shelf, where earned badges are in colour and locked ones grey. Tapping a badge reads its name, and how to earn it, aloud.
+- **A level badge** for every level, earned when the level is complete. It is drawn by one component (`LevelBadge.tsx`), and the same picture is used everywhere a level appears:
+  - the level's button in the dock;
+  - its badge on the awards page;
+  - the badge at the top of the end-of-round screen.
+
+  The badge is the level's own picture in a disc, with the level's number (★ for the stretch). Not complete: pale, with five pips under it, one green per task solved. Complete: framed in the topic's colour, with a tick. Mastered: a gold frame and a crown. Locked: grey with a padlock. Mastering turns the same badge gold; it isn't a separate award.
+- **A topic medal** for every topic, earned when all its levels before the stretch are complete (`TopicMedal.tsx`). It is the topic's cover picture (the one on its card on the Concepts page) in a ring of the topic's colour; the ring fills as levels are completed. Once earned, the topic's card on the Concepts page shows the medal instead of the plain picture, and each card shows "levels complete / levels".
+
+**When they appear.** Never in the middle of a round. A level badge appears on the end-of-round screen, with a short burst of confetti. A topic medal gets the one full-screen moment ("Cat completed a topic"), over the end-of-round screen that completed it. There are no toasts.
+
+**The awards page** (the trophy in the top bar, which shows how many badges and medals are earned) has one panel per topic: its medal and "done / total", then its level badges in order, with their titles. Tapping a topic or an open level goes to it.
 
 ## 9. Sound and the reading voice
 
@@ -197,7 +200,7 @@ The cost is that every sentence must be known when recording, and the recordings
 - each explanation (`explanation`), from "Show me";
 - each step of a concept's explainer animation.
 
-Self-explanatory things are shown, not read: praise ("Yes!"), "Not yet", the bonus announcement, the end-of-round result, greetings, badges and award celebrations. Sound effects (chimes) still play for those.
+Self-explanatory things are shown, not read: praise ("Yes!"), "Not yet", the end-of-round result, greetings, badges and award celebrations. Sound effects (chimes) still play for those.
 
 **How it works:**
 - **One source for every line.** Every spoken line comes from one of two places:
@@ -230,6 +233,6 @@ Self-explanatory things are shown, not read: praise ("Yes!"), "Not yet", the bon
 ## 11. Open questions
 
 - **Content:** the Place value questions and the stretch tricks are our own, and should be reviewed with a teacher.
-- **Strictness:** the 12-hour mastery delay and level drops are faithful to Khan Academy, but strict for young children. They are easy to tune in `mastery.ts`.
+- **Review delay:** a complete level can be checked again (for mastered) after 12 hours (`REVIEW_DELAY_HOURS` in `mastery.ts`). Whether that suits young children, and whether a level should open the next one only when complete, should be checked with a teacher.
 - **Speech:** the speech voice depends on the device. A recorded voice would be friendlier, but needs audio assets.
 - **Assumed placements:** 25 featured number characters have partly assumed block placements, listed in `docs/number-characters.md`.

@@ -36,7 +36,13 @@ function Piece({ def, x, y, single, o }: { def: PieceDef; x: number; y: number; 
 
 /** The app's picture words: a ten-stick, a cube, a hundred square. Centred on (0, 0). */
 function Icon({ kind }: { kind: 'hundred' | 'ten' | 'one' }) {
-  if (kind === 'ten') return <rect x={-9} y={-30} width={18} height={60} rx={3} fill="#fff" stroke={UNIT[1]} strokeWidth={4} />;
+  if (kind === 'ten') return (
+    <g>
+      <rect x={-9} y={-30} width={18} height={60} rx={3} fill="#fff" stroke={UNIT[1]} strokeWidth={4} />
+      {/* ten blocks: nine lines between them */}
+      {Array.from({ length: 9 }, (_, k) => <path key={k} d={`M-7 ${-30 + (k + 1) * 6}H7`} stroke={UNIT[1]} strokeOpacity={0.35} strokeWidth={1.2} />)}
+    </g>
+  );
   if (kind === 'one') return <rect x={-14} y={-14} width={28} height={28} rx={4} fill={UNIT[1]} stroke={darken(UNIT[1])} strokeWidth={3} />;
   return (
     <g>

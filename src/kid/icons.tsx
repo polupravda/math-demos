@@ -18,7 +18,8 @@ function Svg({ size = 28, label, className, children, viewBox = '0 0 48 48' }: P
 export const TenIcon = ({ size = 28, label, className }: P) => (
   <Svg size={size} label={label} className={className} viewBox="0 0 14 48">
     <rect x="2" y="2" width="10" height="44" rx="2.5" fill="#fff" stroke="#D21F39" strokeWidth="2.4" />
-    {[1, 2, 3, 4].map((i) => <line key={i} x1="3" x2="11" y1={2 + i * 8.8} y2={2 + i * 8.8} stroke="#D21F39" strokeOpacity=".35" strokeWidth="1.2" />)}
+    {/* ten blocks: nine lines between them */}
+    {Array.from({ length: 9 }, (_, k) => k + 1).map((i) => <line key={i} x1="3" x2="11" y1={2 + i * 4.4} y2={2 + i * 4.4} stroke="#D21F39" strokeOpacity=".35" strokeWidth=".9" />)}
   </Svg>
 );
 
@@ -70,6 +71,20 @@ export const StarIcon = ({ size = 28, label, className, on = true }: P & { on?: 
   <Svg size={size} label={label} className={className}>
     <path d="M24 4.5l5.8 12 13.2 1.6-9.7 9.1 2.5 13L24 33.8 12.2 40.2l2.5-13L5 18.1l13.2-1.6z" fill={on ? '#FFC531' : '#ECEAF4'} stroke={on ? '#F29D0A' : '#D9D6E8'} strokeWidth="2.6" strokeLinejoin="round" />
     {on && <path d="M16 20.5l5-.6" stroke="#fff" strokeWidth="2.6" strokeLinecap="round" opacity=".7" />}
+  </Svg>
+);
+
+/** Done: a white tick, drawn on whatever round colour it sits on. */
+export const CheckIcon = ({ size = 22, label, className }: P) => (
+  <Svg size={size} label={label} className={className}>
+    <path d="M12 25l8 8 16-17" fill="none" stroke="currentColor" strokeWidth="6" strokeLinecap="round" strokeLinejoin="round" />
+  </Svg>
+);
+
+/** Mastered: a small gold crown. */
+export const CrownIcon = ({ size = 22, label, className }: P) => (
+  <Svg size={size} label={label} className={className}>
+    <path d="M7 17l9 7 8-13 8 13 9-7-4 21H11z" fill="#FFC531" stroke="#C48A06" strokeWidth="2.5" strokeLinejoin="round" />
   </Svg>
 );
 

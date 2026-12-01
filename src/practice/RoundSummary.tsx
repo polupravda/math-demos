@@ -1,82 +1,75 @@
-import type { Award } from '../awards/awards';
-import Badge from '../awards/Badge';
+import LevelBadge from '../awards/LevelBadge';
 import type { Concept } from '../concepts/registry';
-import { Backdrop } from '../kid/Blob';
-import { ArrowIcon, HomeIcon, RetryIcon, StarIcon } from '../kid/icons';
-import { ROUND_SIZE, blockProgress, masteryOpensAt, type RoundOutcome } from '../progress/mastery';
-import { useProgress } from '../progress/ProgressContext';
-import { LEVEL_NAMES } from '../progress/types';
-import UserIcon from '../users/UserIcon';
+import { ArrowIcon, CheckIcon, HomeIcon, RetryIcon } from '../kid/icons';
+import { ROUND_SIZE, blockProgress, levelState, reviewOpensAt } from '../progress/mastery';
+import type { Outcome } from './ExerciseRunner';
 import type { ExerciseBlock } from './types';
+
+/** What happened to each task of the level: solved in this round, solved before it, or not solved yet. */
+export type SlotResult = 'right' | 'earlier' | 'missed';
 
 interface Props {
   concept: Concept;
   block: ExerciseBlock;
-  outcome: RoundOutcome & { score: number; bonusRedeemed: boolean };
-  /** Awards earned during this round. */
-  earned: Award[];
-  onAgain: () => void;
+  outcome: Outcome;
+  /** Retake the tasks that weren't solved, with fresh numbers. */
+  onRetake: () => void;
+  /** Practise a complete level again (after a break, this is the check that makes it mastered). */
+  onPractise: () => void;
   nextHref: string | null;
 }
 
 /**
- * The end of a round, as pictures: the player, the block's stars (one per level: Familiar, Proficient, Mastered),
- * the first-try score as five dots, points, and new badges, with one cheering word. Shown, not read aloud.
+ * The end of a round. Study material, not a game: it shows the level's badge, each of the level's five tasks as
+ * solved or not, and one clear next step. While a task isn't solved, that step is to retake it (fresh numbers);
+ * when all five are, the level is complete, its badge is earned, and the next level opens.
  */
-export default function RoundSummary({ concept, block, outcome, earned, onAgain, nextHref }: Props) {
-  const { user } = useProgress();
-  const { score, from, to, points, progress } = outcome;
-  const up = to > from, down = to < from;
-  const opens = masteryOpensAt(blockProgress(progress, concept.name, block.id));
-  const stars = Math.max(0, to - 1);
+export default function RoundSummary({ concept, block, outcome, onRetake, onPractise, nextHref }: Props) {
+  const { results, completed, mastered, progress, review } = outcome;
+  const index = concept.blocks.findIndex((b) => b.id === block.id);
+  const bp = blockProgress(progress, concept.name, block.id);
+  const state = levelState(bp, true);
+  const missed = results.filter((r) => r === 'missed').length;
+  const opens = reviewOpensAt(bp);
 
-  const word = to === 4 && up ? 'Mastered!' : up && to >= 3 ? 'Level up!' : up && to === 2 ? 'Good job!' : up ? 'Nice try!' : score === ROUND_SIZE ? 'Perfect!' : down ? 'Keep going!' : 'Nice try!';
-  const sentence =
-    down ? 'Practise a bit more to get your stars back.'
-      : to < 3 ? 'Get them all right to win two stars!'
-        : to === 3 && opens ? 'Come back tomorrow for the third star!'
-          : to === 3 ? 'Get them all right again for the third star!'
-            : 'You have all three stars!';
-
+  const word = mastered ? 'Mastered!' : completed ? 'Level complete!' : missed === 0 ? 'All right!' : missed === 1 ? 'Nearly there!' : 'Keep going!';
+  const note = missed > 0
+    ? (review ? 'Retake the tasks you missed to finish the check.' : 'Retake the tasks you missed to complete the level.')
+    : state === 'mastered' ? 'This level is mastered.'
+      : opens ? 'Come back tomorrow to check it again. Then the badge turns gold.'
+        : 'Practise it once more to check it again. Then the badge turns gold.';
 
   return (
-    <section className={`summary${up ? ' up' : ''}`} aria-label="Round finished">
-      <Backdrop seed={7} />
+    <section className={`summary${completed || mastered ? ' up' : ''}`} aria-label="Round finished">
       <div className="summary-in">
-        <span className="summary-avatar" style={{ background: user.colour }}><UserIcon id={user.id} size={84} /></span>
-        <h2 className="summary-word">{word}</h2>
-
-        <div className="summary-stars" role="img" aria-label={LEVEL_NAMES[to]}>
-          {[1, 2, 3].map((i) => (
-            <span key={i} className={`sstar${i <= stars ? ' on' : ''}${up && i > Math.max(0, from - 1) && i <= stars ? ' new' : ''}`} style={{ animationDelay: `${0.3 + i * 0.25}s` }}>
-              <StarIcon size={i === 2 ? 84 : 66} on={i <= stars} />
-            </span>
-          ))}
+        <div className={`summary-badge${completed || mastered ? ' pop' : ''}`}>
+          <LevelBadge colour={concept.colour} thumb={block.thumb} mark={block.stretch ? '★' : String(index + 1)} state={state} solved={bp.solved} size="big" stretch={block.stretch} />
         </div>
+        <h2 className="summary-word">{word}</h2>
+        <p className="summary-level">{block.title}</p>
 
-        <ol className="summary-dots" aria-label={`${score} of ${ROUND_SIZE} right the first time`}>
-          {Array.from({ length: ROUND_SIZE }, (_, i) => <li key={i} className={i < score ? 'right' : ''} />)}
+        {/* The five tasks: which were solved and which still need a retake. */}
+        <ol className="summary-tasks" aria-label={`${ROUND_SIZE - missed} of ${ROUND_SIZE} tasks solved`}>
+          {results.map((r, i) => (
+            <li key={i} className={r} title={r === 'missed' ? `Task ${i + 1}: not solved yet` : `Task ${i + 1}: solved`}>
+              <span className="st-n">{i + 1}</span>
+              <span className="st-icon">{r === 'missed' ? <RetryIcon size={22} /> : <CheckIcon size={20} />}</span>
+            </li>
+          ))}
         </ol>
-        {points > 0 && <p className="summary-points"><StarIcon size={26} /> +{points}</p>}
-        <p className="summary-note">{sentence}</p>
+        <p className="summary-note">{note}</p>
 
         <div className="summary-actions">
-          <a className="kbtn ghost" href={`#learn/${concept.name}`} title="Back to the playground"><HomeIcon size={30} /><span>Back</span></a>
-          <button className="kbtn ghost" onClick={onAgain} title="Play again"><RetryIcon size={28} /><span>Again</span></button>
-          {nextHref && <a className="kbtn go" href={nextHref} title="Next level"><span>Next</span><ArrowIcon size={28} /></a>}
+          <a className="kbtn ghost" href={`#learn/${concept.name}`} title="Back to the explainer"><HomeIcon size={30} /><span>Back</span></a>
+          {missed > 0 ? (
+            <button className="kbtn next" onClick={onRetake} autoFocus><RetryIcon size={26} /><span>Retake {missed}</span></button>
+          ) : (
+            <>
+              {state !== 'mastered' && <button className="kbtn ghost" onClick={onPractise}><RetryIcon size={26} /><span>Practise</span></button>}
+              {nextHref && <a className="kbtn next" href={nextHref} title="Next level"><span>Next</span><ArrowIcon size={28} /></a>}
+            </>
+          )}
         </div>
-
-        {earned.length > 0 && (
-          <div className="summary-awards">
-            {earned.map((a) => (
-              <figure key={a.id} className="pop">
-                <Badge award={a} size={70} />
-                <figcaption>{a.title}</figcaption>
-              </figure>
-            ))}
-          </div>
-        )}
-
       </div>
     </section>
   );

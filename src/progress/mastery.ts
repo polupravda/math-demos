@@ -1,42 +1,24 @@
 /**
- * How answers and rounds change a player's progress. Modelled on Khan Academy's mastery system,
- * which is designed so that guessing or clicking through can't earn a level:
+ * How tasks and rounds change a player's progress (docs/design-decisions.md §6). This is study material, not a game:
  *
- * - Only the FIRST try at a question counts. Trying again is allowed and encouraged, but the question stays missed.
- *   Help ("Show me how") is only offered after a first try, so it can't be used to get a free right answer.
- * - A round is ROUND_SIZE questions, fresh ones each time. The level comes from the first-try score:
- *     all right                      → Proficient (and, if already proficient for a while, Mastered)
- *     one miss                       → a bonus question: right redeems the miss (counts as all right), wrong or skipped → Familiar
- *     70–99% (4 of 5)                → Familiar
- *     less                           → Attempted
- * - Levels can go down: a proficient block that gets a non-perfect round drops to Familiar, a mastered one
- *   drops to Proficient (4 of 5) or Familiar (less). So passing once by luck doesn't stick.
- * - Mastered means proving it again later: a perfect round at least MASTERY_DELAY_HOURS after becoming proficient.
- * - Points are only given the first time a block reaches a level; repeating things earns nothing.
+ * - A level has ROUND_SIZE tasks, one per slot. A slot is solved when its task is answered right on the FIRST try.
+ *   Trying again is allowed and encouraged ("Try again", "Show me"), but then the slot stays unsolved for now.
+ * - At the end of a round the child sees which tasks were solved and which weren't, and can retake the ones that
+ *   weren't. A retake is a fresh task of the same kind (new numbers), so the answer can't just be remembered.
+ * - The level is complete when every slot is solved. That is the only moment a badge is earned: never in the
+ *   middle of a round, and never for anything but finishing a level (or a whole topic).
+ * - A complete level can be checked again after REVIEW_DELAY_HOURS (spaced practice, like Khan Academy's mastery
+ *   challenges). When every task is solved again, retakes included, the level is mastered and its badge turns gold.
+ *   Practising a complete level never takes anything away.
  *
- * With typed answers a guess almost never works; with three or four options, a perfect round of five by
- * guessing has odds of about 1 in 250 to 1 in 1000, and it still has to be repeated later to stay up.
+ * With typed answers a guess almost never works; multiple choice always has at least three options.
  */
-import { emptyBlock, type BlockProgress, type Level, type UserProgress } from './types';
+import { emptyBlock, type BlockProgress, type LevelState, type UserProgress } from './types';
 
 export const ROUND_SIZE = 5;
-export const MASTERY_DELAY_HOURS = 12;
-/** Points for reaching a level for the first time, per block. Stretch blocks pay double. */
-export const LEVEL_POINTS: Record<Level, number> = { 0: 0, 1: 0, 2: 5, 3: 10, 4: 15 };
+export const REVIEW_DELAY_HOURS = 12;
 
-export const isStretchId = (id: string) => id === 'stretch';
-
-/** Updates streak and accuracy after a first try. Later tries don't call this. */
-export function recordFirstTry(p: UserProgress, correct: boolean): UserProgress {
-  const streak = correct ? p.streak + 1 : 0;
-  return {
-    ...p,
-    firstTries: p.firstTries + 1,
-    firstTryCorrect: p.firstTryCorrect + (correct ? 1 : 0),
-    streak,
-    bestStreak: Math.max(p.bestStreak, streak),
-  };
-}
+const SLOTS = Array.from({ length: ROUND_SIZE }, (_, i) => i);
 
 export const markPlayed = (p: UserProgress, concept: string): UserProgress =>
   p.concepts[concept]?.played
@@ -46,69 +28,64 @@ export const markPlayed = (p: UserProgress, concept: string): UserProgress =>
 export const blockProgress = (p: UserProgress, concept: string, block: string): BlockProgress =>
   p.concepts[concept]?.blocks[block] ?? emptyBlock();
 
-/** Whether a perfect round now would make the block mastered. */
-export function canMaster(b: BlockProgress, now = new Date()) {
-  return b.level === 3 && !!b.proficientAt && now.getTime() - new Date(b.proficientAt).getTime() >= MASTERY_DELAY_HOURS * 3600_000;
+export const isComplete = (b: BlockProgress) => !!b.completedAt;
+
+/** The slots still to solve before the level is complete. */
+export const unsolved = (b: BlockProgress) => SLOTS.filter((i) => !b.solved.includes(i));
+
+/** When a complete level can be checked again, or null if it can now (or isn't complete, or is mastered). */
+export function reviewOpensAt(b: BlockProgress, now = new Date()): Date | null {
+  if (!b.completedAt || b.masteredAt) return null;
+  const at = new Date(new Date(b.completedAt).getTime() + REVIEW_DELAY_HOURS * 3600_000);
+  return at > now ? at : null;
+}
+/** Whether a round now is the check that can make the level mastered. */
+export const canReview = (b: BlockProgress, now = new Date()) => !!b.completedAt && !b.masteredAt && !reviewOpensAt(b, now);
+
+export function levelState(b: BlockProgress, open: boolean): LevelState {
+  if (b.masteredAt) return 'mastered';
+  if (b.completedAt) return 'complete';
+  if (!open) return 'locked';
+  return b.solved.length ? 'started' : 'open';
 }
 
-/** When a proficient block's mastery check opens, or null if it's open (or not proficient). */
-export function masteryOpensAt(b: BlockProgress, now = new Date()): Date | null {
-  if (b.level !== 3 || !b.proficientAt) return null;
-  const at = new Date(new Date(b.proficientAt).getTime() + MASTERY_DELAY_HOURS * 3600_000);
-  return at > now ? at : null;
+function withBlock(p: UserProgress, concept: string, block: string, next: BlockProgress): UserProgress {
+  const c = p.concepts[concept] ?? { blocks: {} };
+  return { ...p, concepts: { ...p.concepts, [concept]: { ...c, blocks: { ...c.blocks, [block]: next } } } };
+}
+
+/**
+ * Records a first try at a task. On a level that isn't complete, a right answer solves its slot straight away, so
+ * leaving in the middle of a round keeps what was done. (Nothing is awarded here: see finishRound.)
+ */
+export function recordTask(p: UserProgress, concept: string, block: string, slot: number, right: boolean): UserProgress {
+  const b = blockProgress(p, concept, block);
+  if (!right || b.completedAt || b.solved.includes(slot)) return p;
+  return withBlock(p, concept, block, { ...b, solved: [...b.solved, slot].sort() });
 }
 
 export interface RoundOutcome {
   progress: UserProgress;
-  from: Level;
-  to: Level;
-  points: number;
-  perfect: boolean;
+  /** The level became complete in this round. */
+  completed: boolean;
+  /** The level became mastered in this round. */
+  mastered: boolean;
 }
 
 /**
- * Applies a finished round. `score` is first-try correct answers out of ROUND_SIZE;
- * `bonusRedeemed` is true when a round with one miss had its bonus question answered right first time.
+ * Applies a finished round. `checked` is the slots solved so far in this sitting, retakes included; it only matters
+ * for a check of a complete level, which needs every slot solved again.
  */
-export function finishRound(p: UserProgress, concept: string, block: string, score: number, bonusRedeemed: boolean, now = new Date()): RoundOutcome {
+export function finishRound(p: UserProgress, concept: string, block: string, checked: number[], now = new Date()): RoundOutcome {
   const b = blockProgress(p, concept, block);
-  const perfect = score === ROUND_SIZE || (score === ROUND_SIZE - 1 && bonusRedeemed);
-  const ratio = score / ROUND_SIZE;
-  const from = b.level;
-  let to: Level;
-  if (perfect) to = canMaster(b, now) ? 4 : from === 4 ? 4 : 3;
-  else if (ratio >= 0.7) to = from === 4 ? 3 : 2;
-  else to = from >= 3 ? 2 : 1; // a proficient or mastered block drops to familiar; anything else is attempted
-
   const stamp = now.toISOString();
-  const firstReached = { ...b.firstReached };
-  let points = 0;
-  for (let l = 2; l <= to; l++) {
-    if (!firstReached[l as Level]) {
-      firstReached[l as Level] = stamp;
-      points += LEVEL_POINTS[l as Level] * (isStretchId(block) ? 2 : 1);
-    }
-  }
+  const completed = !b.completedAt && b.solved.length === ROUND_SIZE;
+  const mastered = canReview(b, now) && SLOTS.every((i) => checked.includes(i));
   const next: BlockProgress = {
     ...b,
-    level: to,
     rounds: b.rounds + 1,
-    best: Math.max(b.best, score),
-    proficientAt: to === 3 && from !== 3 ? stamp : to < 3 ? undefined : b.proficientAt,
-    firstReached,
-    struggles: b.struggles + (to <= 1 && !b.firstReached[3] ? 1 : 0),
+    completedAt: completed ? stamp : b.completedAt,
+    masteredAt: mastered ? stamp : b.masteredAt,
   };
-  const c = p.concepts[concept] ?? { blocks: {} };
-  return {
-    progress: {
-      ...p,
-      points: p.points + points,
-      perfectRounds: p.perfectRounds + (score === ROUND_SIZE ? 1 : 0),
-      concepts: { ...p.concepts, [concept]: { ...c, blocks: { ...c.blocks, [block]: next } } },
-    },
-    from,
-    to,
-    points,
-    perfect,
-  };
+  return { progress: withBlock(p, concept, block, next), completed, mastered };
 }

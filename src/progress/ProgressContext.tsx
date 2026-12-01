@@ -1,7 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
-import { newAwards, type Award } from '../awards/awards';
+import { newAwards, settleAwards, type Award } from '../awards/awards';
 import { userById, type User, type UserId } from '../users/users';
-import { finishRound as applyRound, markPlayed, recordFirstTry, type RoundOutcome } from './mastery';
+import { finishRound as applyRound, markPlayed, recordTask, type RoundOutcome } from './mastery';
 import { clearProgress, loadActiveUser, loadProgress, saveActiveUser, saveProgress } from './storage';
 import { emptyProgress, type UserProgress } from './types';
 
@@ -9,15 +9,18 @@ interface ProgressApi {
   user: User;
   setUser: (id: UserId) => void;
   progress: UserProgress;
-  /** Records a first try at a question. Returns any awards it earned. */
-  firstTry: (correct: boolean) => Award[];
-  /** Records a finished round of a block. */
-  finishRound: (concept: string, block: string, score: number, bonusRedeemed: boolean) => RoundOutcome & { awards: Award[] };
-  /** Records that the player used a concept's playground. */
+  /** Records the first try at the task in `slot` of a level. Never earns an award. */
+  recordTask: (concept: string, block: string, slot: number, right: boolean) => void;
+  /**
+   * Records a finished round of a level; `checked` is the slots solved in this sitting (for a check of a complete
+   * level). This is the only place awards are earned.
+   */
+  finishRound: (concept: string, block: string, checked: number[]) => RoundOutcome & { awards: Award[] };
+  /** Records that the player watched a concept's explainer. */
   played: (concept: string) => void;
   /** Wipes the current player's progress and awards. */
   reset: () => void;
-  /** Awards waiting to be celebrated on screen, oldest first. */
+  /** Topic medals waiting to be celebrated on screen, oldest first. (Level badges are shown at the end of the round.) */
   celebrations: Award[];
   /** Removes an award from the celebration queue once it has been shown. */
   dismissCelebration: (id: string) => void;
@@ -27,18 +30,20 @@ const Ctx = createContext<ProgressApi | null>(null);
 
 export function ProgressProvider({ children }: { children: ReactNode }) {
   const [userId, setUserId] = useState<UserId>(loadActiveUser);
-  const [progress, setProgress] = useState<UserProgress>(() => loadProgress(userId));
+  const [progress, setProgress] = useState<UserProgress>(() => settleAwards(loadProgress(userId)));
   const [celebrations, setCelebrations] = useState<Award[]>([]);
   // The latest progress, so actions called in a row (an answer, then the end of a round) build on each other.
   const latest = useRef(progress);
   const userRef = useRef(userId);
 
-  const commit = useCallback((next: UserProgress) => {
-    const earned = newAwards(next);
+  /** Saves progress. Only `award: true` (the end of a round) looks for newly earned awards. */
+  const commit = useCallback((next: UserProgress, award = false) => {
+    const earned = award ? newAwards(next) : [];
     if (earned.length) {
       const at = new Date().toISOString();
       next = { ...next, awards: { ...next.awards, ...Object.fromEntries(earned.map((a) => [a.id, at])) } };
-      setCelebrations((q) => [...q, ...earned]);
+      const medals = earned.filter((a) => a.kind === 'topic');
+      if (medals.length) setCelebrations((q) => [...q, ...medals]);
     }
     latest.current = next;
     setProgress(next);
@@ -53,7 +58,7 @@ export function ProgressProvider({ children }: { children: ReactNode }) {
     userRef.current = id;
     saveActiveUser(id);
     setUserId(id);
-    const p = loadProgress(id);
+    const p = settleAwards(loadProgress(id));
     latest.current = p;
     setProgress(p);
     setCelebrations([]);
@@ -76,10 +81,10 @@ export function ProgressProvider({ children }: { children: ReactNode }) {
     user: userById(userId),
     setUser,
     progress,
-    firstTry: (correct) => commit(recordFirstTry(latest.current, correct)),
-    finishRound: (concept, block, score, bonus) => {
-      const outcome = applyRound(latest.current, concept, block, score, bonus);
-      const awards = commit(outcome.progress);
+    recordTask: (concept, block, slot, right) => { commit(recordTask(latest.current, concept, block, slot, right)); },
+    finishRound: (concept, block, checked) => {
+      const outcome = applyRound(latest.current, concept, block, checked);
+      const awards = commit(outcome.progress, true);
       return { ...outcome, progress: latest.current, awards };
     },
     played: (concept) => { if (!latest.current.concepts[concept]?.played) commit(markPlayed(latest.current, concept)); },
