@@ -28,6 +28,11 @@ export interface Step<S> {
   change: (scene: S) => void;
   /** A small change gets the shorter break. Steps are big unless they say otherwise. */
   small?: boolean;
+  /**
+   * How long the step's own movement lasts, in ms, when it's longer than MOVE_MS (say, a card that slides over a
+   * digit and back a couple of times). The break only starts after it.
+   */
+  motion?: number;
 }
 
 /** Every scene of a storyboard: the starting one, then the scene after each step. */
@@ -61,7 +66,7 @@ export function useStoryboard<S>(start: S, steps: Step<S>[], onStart?: () => voi
       const t0 = performance.now();
       await narrate(step.say);
       if (cancelled) return;
-      await wait(Math.max(0, MOVE_MS - (performance.now() - t0)) + (step.small ? SHORT_MS : REFLECT_MS));
+      await wait(Math.max(0, Math.max(MOVE_MS, step.motion ?? 0) - (performance.now() - t0)) + (step.small ? SHORT_MS : REFLECT_MS));
       if (cancelled) return;
       if (index < last) setIndex(index + 1);
       else setPlaying(false);

@@ -58,9 +58,6 @@ export default function ConceptsHome() {
           })}
         </ul>
 
-        <p className="kgrown-ups">
-          For grown-ups: <a href="#reference">the number characters</a>
-        </p>
       </div>
     </section>
   );

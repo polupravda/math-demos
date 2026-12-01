@@ -10,12 +10,15 @@ import { concepts } from './concepts/registry';
 import ExplorationHost from './explorations/ExplorationHost';
 import { explorations } from './explorations/registry';
 import ConceptView from './practice/ConceptView';
+import ParentPage from './parent/ParentPage';
+import { useProgress } from './progress/ProgressContext';
 import { toHash, useRoute } from './router';
 
 const SITE = 'Moving Maths';
 
 export default function App() {
   const route = useRoute();
+  const { isParent } = useProgress();
   const mainRef = useRef<HTMLElement>(null);
   const concept = route.section === 'learn' && route.page ? concepts.find((c) => c.name === route.page) : undefined;
   const block = route.section === 'learn' ? (route.block ?? null) : null;
@@ -27,6 +30,8 @@ export default function App() {
         ? 'Number characters'
         : route.section === 'awards'
           ? 'Awards'
+          : route.section === 'parent'
+            ? 'Parent overview'
           : concept
             ? [concept.blocks.find((b) => b.id === block)?.title, concept.title].filter(Boolean).join(' · ')
             : 'Concepts';
@@ -54,6 +59,8 @@ export default function App() {
         )}
         {route.section === 'reference' && <CharacterReference />}
         {route.section === 'awards' && <AwardsPage />}
+        {/* The overview is the bird's: anyone else sees the Concepts page. */}
+        {route.section === 'parent' && (isParent ? <ParentPage /> : <ConceptsHome />)}
         <ExplorationHost active={route.section === 'explore' ? route.page : null} />
       </main>
       {area === 'learn' && <VoiceStatus />}

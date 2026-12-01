@@ -10,15 +10,16 @@ import type { ConceptModule } from './types';
 
 /**
  * Whether a level can be started. Levels open one after another: the next one opens when the one before is complete
- * (every task solved), so the stretch opens when every other level is complete.
+ * (every task solved), so the stretch opens when every other level is complete. In the parent's mode (`all`) every
+ * level is open, for review.
  */
-export function isOpen(concept: Concept, p: UserProgress, index: number) {
-  return index === 0 || isComplete(blockProgress(p, concept.name, concept.blocks[index - 1].id));
+export function isOpen(concept: Concept, p: UserProgress, index: number, all = false) {
+  return all || index === 0 || isComplete(blockProgress(p, concept.name, concept.blocks[index - 1].id));
 }
 
 /** The level to suggest next: the first open one that isn't complete yet. */
-function suggested(concept: Concept, p: UserProgress) {
-  return concept.blocks.find((b, i) => isOpen(concept, p, i) && !isComplete(blockProgress(p, concept.name, b.id)));
+function suggested(concept: Concept, p: UserProgress, all: boolean) {
+  return concept.blocks.find((b, i) => isOpen(concept, p, i, all) && !isComplete(blockProgress(p, concept.name, b.id)));
 }
 
 const STATE_WORDS: Record<LevelState, string> = {
@@ -33,7 +34,7 @@ const loaded = new Map<string, ConceptModule>();
  * playground or on to the next block without reading anything.
  */
 export default function ConceptView({ concept, block }: { concept: Concept; block: string | null }) {
-  const { progress, played } = useProgress();
+  const { progress, played, isParent } = useProgress();
   const [mod, setMod] = useState<ConceptModule | null>(() => loaded.get(concept.name) ?? null);
   const [failed, setFailed] = useState(false);
 
@@ -46,8 +47,8 @@ export default function ConceptView({ concept, block }: { concept: Concept; bloc
   if (!mod) return <div className="kloading" aria-label="Loading"><span /><span /><span /></div>;
 
   const index = block ? concept.blocks.findIndex((b) => b.id === block) : -1;
-  const exercise = index >= 0 && isOpen(concept, progress, index) ? mod.blocks.find((b) => b.id === block) : undefined;
-  const next = suggested(concept, progress);
+  const exercise = index >= 0 && isOpen(concept, progress, index, isParent) ? mod.blocks.find((b) => b.id === block) : undefined;
+  const next = suggested(concept, progress, isParent);
   const { Playground } = mod;
 
   return (
@@ -60,7 +61,7 @@ export default function ConceptView({ concept, block }: { concept: Concept; bloc
             block={exercise}
             nextHref={(after) => {
               const n = concept.blocks[index + 1];
-              return n && isOpen(concept, after, index + 1) ? `#learn/${concept.name}/${n.id}` : null;
+              return n && isOpen(concept, after, index + 1, isParent) ? `#learn/${concept.name}/${n.id}` : null;
             }}
           />
         ) : (
@@ -83,7 +84,7 @@ export default function ConceptView({ concept, block }: { concept: Concept; bloc
         <span className="dock-sep" aria-hidden="true" />
         {concept.blocks.map((b, i) => {
           const bp = blockProgress(progress, concept.name, b.id);
-          const open = isOpen(concept, progress, i);
+          const open = isOpen(concept, progress, i, isParent);
           const info = mod.blocks.find((x) => x.id === b.id);
           const current = exercise?.id === b.id;
           const state = levelState(bp, open);

@@ -1,14 +1,14 @@
 import type { UserId } from './users';
 
 /**
- * The two players' faces, in full colour: a ginger cat and a brown hedgehog. They sit on the player's colour
- * (pink or blue). Drawn on a 48 × 48 grid.
+ * The players' faces, in full colour: a ginger cat and a brown hedgehog (the children) and a yellow bird (the parent).
+ * They sit on the player's colour (pink, blue or teal). Drawn on a 48 × 48 grid.
  */
 export default function UserIcon({ id, size = 32, variant = 'colour' }: { id: UserId; size?: number; variant?: 'colour' | 'line' }) {
   if (variant === 'line') return <LineIcon id={id} size={size} />;
   return (
     <svg width={size} height={size} viewBox="0 0 48 48" aria-hidden="true">
-      {id === 'cat' ? <Cat /> : <Hedgehog />}
+      {id === 'cat' ? <Cat /> : id === 'hedgehog' ? <Hedgehog /> : <Bird />}
     </svg>
   );
 }
@@ -79,11 +79,46 @@ function Hedgehog() {
   );
 }
 
+function Bird() {
+  return (
+    <>
+      {/* a tuft on top */}
+      <path d="M22 11c-1-4 1-6.5 3.5-7-1 2.2-.6 4 .8 5.6M25 10.5c1.2-3.4 4-4.5 6.2-3.8-1.8 1.2-2.8 2.8-3 5" fill="#F7B500" stroke="#D18F00" strokeWidth="1.3" strokeLinejoin="round" />
+      {/* body and head: one round bird */}
+      <ellipse cx="24" cy="27" rx="16" ry="15.5" fill="#FFD23F" stroke="#D9A400" strokeWidth="1.6" />
+      {/* belly */}
+      <ellipse cx="24" cy="33.5" rx="9.5" ry="7.5" fill="#FFF3C4" />
+      {/* wings */}
+      <path d="M9 27c-3 3-3.4 7.4-1.6 9.6 2.6-.6 4.8-3 5.2-6.4z" fill="#F7B500" stroke="#D18F00" strokeWidth="1.3" strokeLinejoin="round" />
+      <path d="M39 27c3 3 3.4 7.4 1.6 9.6-2.6-.6-4.8-3-5.2-6.4z" fill="#F7B500" stroke="#D18F00" strokeWidth="1.3" strokeLinejoin="round" />
+      {/* eyes */}
+      <ellipse cx="18.5" cy="23.5" rx="2.5" ry="3.1" fill="#2B2A4C" />
+      <ellipse cx="29.5" cy="23.5" rx="2.5" ry="3.1" fill="#2B2A4C" />
+      <circle cx="19.3" cy="22.4" r=".95" fill="#fff" />
+      <circle cx="30.3" cy="22.4" r=".95" fill="#fff" />
+      {/* beak */}
+      <path d="M20.6 27.4h6.8L24 31.6z" fill="#FF8A3D" stroke="#D9632A" strokeWidth="1.1" strokeLinejoin="round" />
+      {/* cheeks */}
+      <ellipse cx="13.5" cy="28" rx="2.6" ry="1.8" fill="#FF8FA8" opacity=".7" />
+      <ellipse cx="34.5" cy="28" rx="2.6" ry="1.8" fill="#FF8FA8" opacity=".7" />
+    </>
+  );
+}
+
 /** The original white line drawings, still used by the Explorations top bar. */
 function LineIcon({ id, size }: { id: UserId; size: number }) {
   return (
     <svg width={size} height={size} viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">
-      {id === 'cat' ? (
+      {id === 'parent' ? (
+        <>
+          <circle cx="12" cy="13" r="7.5" />
+          <path d="M11 5.6c-.4-1.8.4-3 1.6-3.3" />
+          <path d="M10.4 14h3.2L12 16.2Z" fill="currentColor" />
+          <circle cx="9.4" cy="11.5" r=".95" fill="currentColor" stroke="none" />
+          <circle cx="14.6" cy="11.5" r=".95" fill="currentColor" stroke="none" />
+          <path d="M4.6 13.5c-1.6 1.4-1.8 3.6-.9 4.8M19.4 13.5c1.6 1.4 1.8 3.6.9 4.8M10 20.5v1.6M14 20.5v1.6" />
+        </>
+      ) : id === 'cat' ? (
         <>
           <path d="M4.5 9.5 4 3.5l4.6 3.2a8.6 8.6 0 0 1 6.8 0L20 3.5l-.5 6c.6 1 .9 2.1.9 3.3 0 4.4-3.8 7.7-8.4 7.7s-8.4-3.3-8.4-7.7c0-1.2.3-2.3.9-3.3Z" />
           <circle cx="9" cy="12" r="1" fill="currentColor" stroke="none" />

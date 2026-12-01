@@ -79,6 +79,8 @@ export default function Explainer({ onPlay }: { onPlay: () => void }) {
           const w = c.digits.length * DIGIT;
           return (
             <g key={c.id} className="story-move" style={{ transform: `translate(${s.x}px, ${CARD_Y}px)`, opacity: s.o }}>
+              {/* An inner group, so a peek (sliding over a zero and back) adds to wherever the card stands. */}
+              <g className={s.peek ? 'story-peek' : undefined} style={s.peek ? ({ '--peek': `${s.peek}px` } as React.CSSProperties) : undefined}>
               <rect className="story-card" x={-6} y={0} width={w + 12} height={CARD_H} rx={24} style={{ strokeOpacity: s.apart ? 1 : 0 }} />
               {[...c.digits].map((d, i) => (
                 <text key={i} className="story-text story-digit" x={i * DIGIT + DIGIT / 2} y={CARD_H / 2 + 48} textAnchor="middle" fill={c.colours[i]}>{d}</text>
@@ -86,6 +88,7 @@ export default function Explainer({ onPlay }: { onPlay: () => void }) {
               {[...c.digits].map((d, i) => d === '0' && i > 0 && (
                 <ellipse key={`r${i}`} className="story-ring" cx={i * DIGIT + DIGIT / 2} cy={CARD_H / 2 + 6} rx={40} ry={66} style={{ opacity: s.ring ? 1 : 0 }} />
               ))}
+              </g>
             </g>
           );
         })}

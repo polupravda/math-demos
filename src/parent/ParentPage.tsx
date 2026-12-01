@@ -1,0 +1,175 @@
+import { Component, useEffect, useMemo, useState, type ReactNode } from 'react';
+import { AWARDS, topicProgress } from '../awards/awards';
+import { concepts, type Concept } from '../concepts/registry';
+import { SpeakerIcon } from '../kid/icons';
+import { speak } from '../kid/sound';
+import type { ConceptModule, ExerciseBlock, Question } from '../practice/types';
+import { ROUND_SIZE } from '../progress/mastery';
+import { useProgress } from '../progress/ProgressContext';
+import { loadProgress } from '../progress/storage';
+import UserIcon from '../users/UserIcon';
+import { CHILDREN, type User } from '../users/users';
+
+/**
+ * The parent overview (#parent), shown in the bird's mode. For grown-ups, so it uses plain words:
+ * - the grown-up links that used to sit at the bottom of the children's pages (the number characters);
+ * - each child's progress, with "start over" (moved here from the awards page);
+ * - every exercise of every topic: each level's goal and one fresh example of each of its five tasks, with what is
+ *   read aloud, the answer and the explanation. Every level is open in this mode, so any of them can be tried.
+ */
+export default function ParentPage() {
+  const topics = concepts.filter((c) => c.load);
+  const [mods, setMods] = useState<Record<string, ConceptModule>>({});
+  useEffect(() => {
+    for (const c of topics) c.load!().then((m) => setMods((all) => ({ ...all, [c.name]: m }))).catch(() => {});
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+
+  return (
+    <section className="parent" aria-labelledby="parent-title">
+      <div className="parent-in">
+        <header className="parent-head">
+          <span className="parent-avatar"><UserIcon id="parent" size={64} /></span>
+          <div>
+            <h1 id="parent-title">Parent overview</h1>
+            <p>Every exercise in the app, for review, and the settings for grown-ups. In this mode every level is open.</p>
+          </div>
+        </header>
+
+        <section className="parent-card" aria-labelledby="links-title">
+          <h2 id="links-title">For grown-ups</h2>
+          <ul className="parent-links">
+            <li><a href="#reference">The number characters</a>: how every number from 1 to 100 is drawn, and where the designs come from.</li>
+          </ul>
+        </section>
+
+        <section className="parent-card" aria-labelledby="kids-title">
+          <h2 id="kids-title">Children’s progress</h2>
+          <div className="parent-kids">
+            {CHILDREN.map((u) => <ChildProgress key={u.id} user={u} topics={topics} />)}
+          </div>
+        </section>
+
+        <section aria-labelledby="ex-title">
+          <h2 id="ex-title" className="parent-section-title">All exercises</h2>
+          <nav className="parent-toc" aria-label="Topics">
+            {topics.map((c) => <a key={c.name} href={`#parent`} onClick={(e) => { e.preventDefault(); document.getElementById(`topic-${c.name}`)?.scrollIntoView({ behavior: 'smooth' }); }} style={{ '--topic': c.colour } as React.CSSProperties}>{c.title}</a>)}
+          </nav>
+          {topics.map((c) => (
+            <section key={c.name} id={`topic-${c.name}`} className="parent-topic" style={{ '--topic': c.colour } as React.CSSProperties}>
+              <h3>{c.title}</h3>
+              <p className="parent-blurb">{c.blurb} <a href={`#learn/${c.name}`}>Watch the explainer</a></p>
+              {mods[c.name]
+                ? mods[c.name].blocks.map((b, i) => <LevelReview key={b.id} concept={c} block={b} index={i} />)
+                : <p className="parent-muted">Loading…</p>}
+            </section>
+          ))}
+        </section>
+      </div>
+    </section>
+  );
+}
+
+/** A child's levels complete per topic and badges earned, and "start over" with a confirmation. */
+function ChildProgress({ user, topics }: { user: User; topics: Concept[] }) {
+  const { resetUser } = useProgress();
+  const [version, setVersion] = useState(0);
+  const [confirming, setConfirming] = useState(false);
+  const p = useMemo(() => loadProgress(user.id), [user.id, version]);
+  const badges = AWARDS.filter((a) => p.awards[a.id]).length;
+  return (
+    <div className="parent-kid">
+      <span className="parent-kid-icon" style={{ background: user.colour }}><UserIcon id={user.id} size={40} /></span>
+      <div>
+        <b>{user.name}</b>
+        <ul>
+          {topics.map((c) => { const t = topicProgress(c, p); return <li key={c.name}>{c.title}: {t.done} of {t.total} levels complete</li>; })}
+          <li>{badges} {badges === 1 ? 'badge' : 'badges'} and medals</li>
+        </ul>
+        {confirming ? (
+          <p className="parent-confirm">
+            Delete all of {user.name}’s progress and badges on this device?{' '}
+            <button className="kbtn danger small" onClick={() => { resetUser(user.id); setConfirming(false); setVersion((v) => v + 1); }}>Yes, start over</button>{' '}
+            <button className="kbtn ghost small" onClick={() => setConfirming(false)}>Cancel</button>
+          </p>
+        ) : (
+          <button className="klink" onClick={() => setConfirming(true)}>Start {user.name}’s progress over…</button>
+        )}
+      </div>
+    </div>
+  );
+}
+
+/** One level: its goal, and one fresh example of each of its tasks (made in order, so paired tasks match). */
+function LevelReview({ concept, block, index }: { concept: Concept; block: ExerciseBlock; index: number }) {
+  const [seed, setSeed] = useState(0);
+  const tasks = useMemo(() => Array.from({ length: ROUND_SIZE }, (_, i) => block.generate(i)), [block, seed]);
+  return (
+    <article className="parent-level">
+      <header>
+        <span className={`parent-level-num${block.stretch ? ' stretch' : ''}`}>{block.stretch ? '★' : index + 1}</span>
+        <div>
+          <h4>{block.title}</h4>
+          <p>{block.goal}</p>
+        </div>
+        <div className="parent-level-actions">
+          <button className="kbtn ghost small" onClick={() => setSeed((n) => n + 1)}>New examples</button>
+          <a className="kbtn ghost small" href={`#learn/${concept.name}/${block.id}`}>Try it</a>
+        </div>
+      </header>
+      <ol className="parent-tasks">
+        {tasks.map((q, i) => (
+          <li key={`${seed}-${i}`}>
+            <Safe><TaskCard q={q} slot={i} /></Safe>
+          </li>
+        ))}
+      </ol>
+    </article>
+  );
+}
+
+function TaskCard({ q, slot }: { q: Question; slot: number }) {
+  return (
+    <div className="parent-task">
+      <div className="parent-task-top">
+        <span className="parent-task-n">Task {slot + 1}</span>
+        {q.prompt && <span className="parent-task-prompt">{q.prompt}</span>}
+      </div>
+      {q.visual && <div className="parent-pic">{q.visual}</div>}
+      <p className="parent-say">
+        <button className="kround small" onClick={() => speak(q.say, true)} title="Listen"><SpeakerIcon size={20} label="Listen" /></button>
+        <span>“{q.say}”</span>
+      </p>
+      <div className="parent-answer"><b>Answer:</b> <AnswerView q={q} /></div>
+      <p className="parent-explain">
+        <button className="kround small" onClick={() => speak(q.explanation, true)} title="Listen"><SpeakerIcon size={20} label="Listen" /></button>
+        <span><b>Show me:</b> {q.explanation}</span>
+      </p>
+    </div>
+  );
+}
+
+/** The right answer: the number, the right option, or a concept's own control showing its solution. */
+function AnswerView({ q }: { q: Question }) {
+  const a = q.answer;
+  if (a.kind === 'number') return <span className="parent-num">{a.value}{a.tolerance ? ` (anything from ${a.value - a.tolerance} to ${a.value + a.tolerance} counts)` : ''}</span>;
+  if (a.kind === 'choice') {
+    return (
+      <span className="parent-choices">
+        {a.options.map((o, i) => <span key={i} className={i === a.correct ? 'right' : ''}>{o}{i === a.correct ? ' ✓' : ''}</span>)}
+      </span>
+    );
+  }
+  const Input = a.Input;
+  return (
+    <div className="parent-pic parent-solution">
+      <Input value={a.solution} onChange={() => {}} disabled onSubmit={() => {}} verdict="right" />
+    </div>
+  );
+}
+
+/** Keeps one task that fails to draw from taking the whole overview with it. */
+class Safe extends Component<{ children: ReactNode }, { failed: boolean }> {
+  state = { failed: false };
+  static getDerivedStateFromError() { return { failed: true }; }
+  render() { return this.state.failed ? <p className="parent-muted">This task couldn’t be shown here.</p> : this.props.children; }
+}

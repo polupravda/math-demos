@@ -73,6 +73,6 @@ export const clearProgress = (id: UserId) => write(progressKey(id), null);
 
 export function loadActiveUser(): UserId {
   const id = read(USER_KEY);
-  return id === 'hedgehog' ? 'hedgehog' : 'cat';
+  return id === 'hedgehog' || id === 'parent' ? id : 'cat';
 }
 export const saveActiveUser = (id: UserId) => write(USER_KEY, id);

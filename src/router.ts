@@ -10,13 +10,14 @@ import { explorations } from './explorations/registry';
  *   #explore/NAME   one exploration (#explore alone opens the last one visited)
  *   #reference      the reference sheet of number characters
  *   #awards         the current player's awards
+ *   #parent         the parent overview: every exercise for review, and the grown-up links (the bird's mode)
  * Addresses from the single-file version, such as #falling-ball, open their exploration.
  * Anything else opens the Concepts page.
  */
 export type Route =
   | { section: 'learn'; page: string | null; block?: string }
   | { section: 'explore'; page: string }
-  | { section: 'reference' | 'awards'; page: null };
+  | { section: 'reference' | 'awards' | 'parent'; page: null };
 
 let lastExploration = explorations[0].name;
 
@@ -31,7 +32,7 @@ function resolve(hash: string): Route {
     const known = explorations.some((e) => e.name === name);
     return { section: 'explore', page: known ? name : lastExploration };
   }
-  if (section === 'reference' || section === 'awards') return { section, page: null };
+  if (section === 'reference' || section === 'awards' || section === 'parent') return { section, page: null };
   if (explorations.some((e) => e.name === section)) return { section: 'explore', page: section };
   return { section: 'learn', page: null };
 }

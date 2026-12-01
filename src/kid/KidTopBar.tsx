@@ -6,12 +6,12 @@ import { useProgress } from '../progress/ProgressContext';
 import { explorationsHref, type Route } from '../router';
 import UserIcon from '../users/UserIcon';
 import { USERS } from '../users/users';
-import { ExploreIcon, HomeIcon, LearnIcon, SoundOffIcon, SpeakerIcon, TrophyIcon } from './icons';
+import { ExploreIcon, HomeIcon, LearnIcon, ListIcon, SoundOffIcon, SpeakerIcon, TrophyIcon } from './icons';
 import { onSoundChange, setSoundOn, sfx, soundOn } from './sound';
 
 /** The top bar of the Concepts area: big, colourful, and nearly wordless. Explorations keep their own top bar. */
 export default function KidTopBar({ route }: { route: Route }) {
-  const { progress, user, setUser } = useProgress();
+  const { progress, user, setUser, isParent } = useProgress();
   const sound = useSyncExternalStore(onSoundChange, soundOn);
   const concept = route.section === 'learn' && route.page ? concepts.find((c) => c.name === route.page) : null;
 
@@ -50,11 +50,19 @@ export default function KidTopBar({ route }: { route: Route }) {
         >
           {sound ? <SpeakerIcon size={26} label="Sound on" /> : <SoundOffIcon size={26} label="Sound off" />}
         </button>
-        <a className="kpoints" href="#awards" aria-current={route.section === 'awards' ? 'page' : undefined} title={`${user.name}’s awards`}>
-          <TrophyIcon size={28} />
-          <b>{AWARDS.filter((a) => progress.awards[a.id]).length}</b>
-          <span className="sr-only">badges: open awards</span>
-        </a>
+        {isParent ? (
+          // The parent's mode has the overview (every exercise, and the grown-up links) where children have their awards.
+          <a className="kpoints parent" href="#parent" aria-current={route.section === 'parent' ? 'page' : undefined} title="Parent overview">
+            <ListIcon size={28} />
+            <b>Overview</b>
+          </a>
+        ) : (
+          <a className="kpoints" href="#awards" aria-current={route.section === 'awards' ? 'page' : undefined} title={`${user.name}’s awards`}>
+            <TrophyIcon size={28} />
+            <b>{AWARDS.filter((a) => progress.awards[a.id]).length}</b>
+            <span className="sr-only">badges: open awards</span>
+          </a>
+        )}
         <div className="kusers" role="group" aria-label="Who is playing?">
           {USERS.map((u) => (
             <button
@@ -63,7 +71,13 @@ export default function KidTopBar({ route }: { route: Route }) {
               style={{ '--user': u.colour } as React.CSSProperties}
               aria-pressed={u.id === user.id}
               title={u.name}
-              onClick={() => { sfx('tap'); setUser(u.id); }}
+              onClick={() => {
+                sfx('tap');
+                setUser(u.id);
+                // The bird goes straight to the overview; a child leaving it goes to the Concepts page.
+                if (u.parent) location.hash = '#parent';
+                else if (route.section === 'parent' || route.section === 'reference') location.hash = '#learn';
+              }}
             >
               <UserIcon id={u.id} size={34} />
               <span className="sr-only">{u.name}</span>

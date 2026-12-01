@@ -39,6 +39,7 @@ src/
   practice/                   concept page, exercise screen, round summary, question types
   progress/                   players' progress: mastery rules, local storage
   awards/                     award rules, level badges, topic medals, the awards page
+  parent/                     the parent overview (the bird's mode): every exercise for review, grown-up links
   users/                      the two players
   styles/app.css              colours, page frame, top bar, Concepts page
   characters/                 the number characters 1–100: data, palette, SVG/canvas drawing, reference page
@@ -75,6 +76,8 @@ A concept is a set of full-height screens, with a dock of thumbnails at the bott
 - After 12 hours a complete level can be checked again; solving all 5 again makes it mastered (the badge turns gold). Practice never takes anything away.
 
 **Players**: the cat (pink) and the hedgehog (blue) in the top bar are two players on the same device. Each has their own progress in the browser's local storage. Nothing is sent anywhere.
+
+**Parent's mode**: the bird beside them is for grown-ups. In its mode every level is open, and **Overview** (`#parent`) lists every exercise of every level with an example of each task, its spoken wording, answer and explanation. It also holds the grown-up links: the number characters, and each child's progress with "start over".
 
 **Awards** (`src/awards/awards.ts`) come in two kinds: a badge for every complete level (drawn exactly like the level's button in the dock) and a medal for every topic whose levels are all complete (the topic's cover picture). A topic medal gets the one full-screen celebration. The trophy in the top bar opens the current player's awards.
 

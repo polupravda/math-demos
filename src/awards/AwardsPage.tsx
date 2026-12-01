@@ -14,8 +14,7 @@ import TopicMedal from './TopicMedal';
  * one shows how many of its tasks are solved, and a grey one is still locked. Tapping a level opens it.
  */
 export default function AwardsPage() {
-  const { progress: p, user, reset } = useProgress();
-  const [confirming, setConfirming] = useState(false);
+  const { progress: p, user } = useProgress();
   const [mods, setMods] = useState<Record<string, ConceptModule>>({});
   const topics = concepts.filter((c) => c.load);
 
@@ -64,17 +63,6 @@ export default function AwardsPage() {
           );
         })}
 
-        <div className="kreset">
-          {confirming ? (
-            <>
-              <span>Delete all of {user.name}’s progress and badges on this device?</span>
-              <button className="kbtn danger small" onClick={() => { reset(); setConfirming(false); }}>Yes, start over</button>
-              <button className="kbtn ghost small" onClick={() => setConfirming(false)}>Cancel</button>
-            </>
-          ) : (
-            <button className="klink" onClick={() => setConfirming(true)}>For grown-ups: start {user.name}’s progress over…</button>
-          )}
-        </div>
       </div>
     </section>
   );

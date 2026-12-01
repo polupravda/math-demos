@@ -59,7 +59,7 @@ export interface CardDef {
 export interface Scene {
   pieces: Record<string, { x: number; y: number; single: boolean; o: number }>;
   labels: Record<string, { x: number; y: number; o: number }>;
-  cards: Record<string, { x: number; o: number; apart: boolean; ring: boolean }>;
+  cards: Record<string, { x: number; o: number; apart: boolean; ring: boolean; peek?: number }>;
   /** The blocks move up and get smaller to make room for the number cards. */
   zoom: boolean;
 }
@@ -123,6 +123,15 @@ const tenAt = (x: number) => ({ x, y: G - 10 * U });
 const mid = (x: number, w = 1) => x + (w * U) / 2;
 /** Left edge of a card that's centred, `digits` wide, with the whole stack centred on the stage. */
 const stackLeft = (total: number, slot: number) => STAGE.w / 2 - (total * DIGIT) / 2 + slot * DIGIT;
+
+/**
+ * "Hiding" shown, not just said: while the narration says that a number was hiding its zero, the card that was on
+ * top slides back over that zero and away again, twice (`peek`: how far to slide, in stage units). PEEK_MS is how
+ * long that takes; keep it in step with the story-peek animation in kid.css.
+ */
+export const PEEK_MS = 6000;
+/** Left edge of slot `slot` of a card whose left edge is at x. */
+const slotAt = (x: number, slot: number) => x + slot * DIGIT;
 
 function start(): Scene {
   const s: Scene = { pieces: {}, labels: {}, cards: {}, zoom: false };
@@ -203,10 +212,14 @@ export const STEPS: Step<Scene>[] = [
     say: 'Watch twenty pop out of twenty-three!', caption: 'Watch 20 pop out of 23!',
     change: (s) => { Object.assign(s.cards['a-20'], { x: 396, apart: true }); Object.assign(s.cards['a-3'], { x: 708, apart: true }); },
   },
-  { say: 'Twenty was hiding its zero behind the three!', caption: '20 was hiding its 0 behind the 3!', change: (s) => { s.cards['a-20'].ring = true; } },
+  {
+    say: 'Twenty was hiding its zero behind the three!', caption: '20 was hiding its 0 behind the 3!', motion: PEEK_MS,
+    // The 3 slides back over the 20's zero and away again, twice.
+    change: (s) => { s.cards['a-20'].ring = true; s.cards['a-3'].peek = slotAt(s.cards['a-20'].x, 1) - s.cards['a-3'].x; },
+  },
   {
     say: 'So twenty-three is twenty plus three.', caption: '23 is 20 + 3',
-    change: (s) => { s.cards['a-20'].ring = false; label(s, 'a-plus', 648, CARD_Y + 128); },
+    change: (s) => { s.cards['a-20'].ring = false; delete s.cards['a-3'].peek; label(s, 'a-plus', 648, CARD_Y + 128); },
   },
 
   // ----- 145: the same story with a hundred -----
@@ -243,15 +256,28 @@ export const STEPS: Step<Scene>[] = [
     say: 'Watch one hundred pop out of one hundred and forty-five!', caption: 'Watch 100 pop out of 145!',
     change: (s) => { Object.assign(s.cards['b-100'], { x: 192, apart: true }); },
   },
-  { say: 'One hundred was hiding its two zeros behind forty-five!', caption: '100 was hiding its two 0s behind 45!', change: (s) => { s.cards['b-100'].ring = true; } },
+  {
+    say: 'One hundred was hiding its two zeros behind forty-five!', caption: '100 was hiding its two 0s behind 45!', motion: PEEK_MS,
+    // 45 (the 40 and 5 cards together) slides back over the 100's zeros and away again, twice.
+    change: (s) => {
+      s.cards['b-100'].ring = true;
+      const by = slotAt(s.cards['b-100'].x, 1) - s.cards['b-40'].x;
+      s.cards['b-40'].peek = by;
+      s.cards['b-5'].peek = by;
+    },
+  },
   {
     say: 'Now watch forty pop out of forty-five!', caption: 'Now watch 40 pop out of 45!',
-    change: (s) => { s.cards['b-100'].ring = false; Object.assign(s.cards['b-40'], { x: 600, apart: true }); Object.assign(s.cards['b-5'], { x: 912, apart: true }); },
+    change: (s) => { s.cards['b-100'].ring = false; delete s.cards['b-40'].peek; delete s.cards['b-5'].peek; Object.assign(s.cards['b-40'], { x: 600, apart: true }); Object.assign(s.cards['b-5'], { x: 912, apart: true }); },
   },
-  { say: 'Forty was hiding its zero behind the five!', caption: '40 was hiding its 0 behind the 5!', change: (s) => { s.cards['b-40'].ring = true; } },
+  {
+    say: 'Forty was hiding its zero behind the five!', caption: '40 was hiding its 0 behind the 5!', motion: PEEK_MS,
+    // The 5 slides back over the 40's zero and away again, twice.
+    change: (s) => { s.cards['b-40'].ring = true; s.cards['b-5'].peek = slotAt(s.cards['b-40'].x, 1) - s.cards['b-5'].x; },
+  },
   {
     say: 'So one hundred and forty-five is one hundred, plus forty, plus five.', caption: '145 is 100 + 40 + 5',
-    change: (s) => { s.cards['b-40'].ring = false; label(s, 'b-plus1', 540, CARD_Y + 128); label(s, 'b-plus2', 852, CARD_Y + 128); },
+    change: (s) => { s.cards['b-40'].ring = false; delete s.cards['b-5'].peek; label(s, 'b-plus1', 540, CARD_Y + 128); label(s, 'b-plus2', 852, CARD_Y + 128); },
   },
 ];
 

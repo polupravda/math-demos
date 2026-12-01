@@ -20,6 +20,10 @@ interface ProgressApi {
   played: (concept: string) => void;
   /** Wipes the current player's progress and awards. */
   reset: () => void;
+  /** Wipes a player's progress and awards (the parent overview does this for a child). */
+  resetUser: (id: UserId) => void;
+  /** The parent's mode: every level is open, and nothing is celebrated. */
+  isParent: boolean;
   /** Topic medals waiting to be celebrated on screen, oldest first. (Level badges are shown at the end of the round.) */
   celebrations: Award[];
   /** Removes an award from the celebration queue once it has been shown. */
@@ -43,7 +47,8 @@ export function ProgressProvider({ children }: { children: ReactNode }) {
       const at = new Date().toISOString();
       next = { ...next, awards: { ...next.awards, ...Object.fromEntries(earned.map((a) => [a.id, at])) } };
       const medals = earned.filter((a) => a.kind === 'topic');
-      if (medals.length) setCelebrations((q) => [...q, ...medals]);
+      // The parent reviewing levels doesn't need a celebration.
+      if (medals.length && !userById(userRef.current).parent) setCelebrations((q) => [...q, ...medals]);
     }
     latest.current = next;
     setProgress(next);
@@ -95,6 +100,16 @@ export function ProgressProvider({ children }: { children: ReactNode }) {
       setProgress(p);
       setCelebrations([]);
     },
+    resetUser: (id) => {
+      clearProgress(id);
+      if (id === userRef.current) {
+        const p = emptyProgress();
+        latest.current = p;
+        setProgress(p);
+        setCelebrations([]);
+      }
+    },
+    isParent: !!userById(userId).parent,
     celebrations,
     dismissCelebration,
   }), [userId, setUser, progress, commit, celebrations, dismissCelebration]);

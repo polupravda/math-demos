@@ -74,6 +74,15 @@ export const StarIcon = ({ size = 28, label, className, on = true }: P & { on?: 
   </Svg>
 );
 
+/** The parent overview: a clipboard with a list. */
+export const ListIcon = ({ size = 28, label, className }: P) => (
+  <Svg size={size} label={label} className={className}>
+    <rect x="9" y="7" width="30" height="36" rx="5" fill="#fff" stroke="#2BA88F" strokeWidth="3.5" />
+    <rect x="17" y="3.5" width="14" height="8" rx="3" fill="#2BA88F" />
+    <path d="M16 21h16M16 28h16M16 35h10" stroke="#2B2A4C" strokeWidth="3.2" strokeLinecap="round" />
+  </Svg>
+);
+
 /** Done: a white tick, drawn on whatever round colour it sits on. */
 export const CheckIcon = ({ size = 22, label, className }: P) => (
   <Svg size={size} label={label} className={className}>
