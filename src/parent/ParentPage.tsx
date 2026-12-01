@@ -1,4 +1,4 @@
-import { Component, useEffect, useMemo, useState, type ReactNode } from 'react';
+import { Component, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { AWARDS, topicProgress } from '../awards/awards';
 import { concepts, type Concept } from '../concepts/registry';
 import { SpeakerIcon } from '../kid/icons';
@@ -17,12 +17,54 @@ import { CHILDREN, type User } from '../users/users';
  * - every exercise of every topic: each level's goal and one fresh example of each of its five tasks, with what is
  *   read aloud, the answer and the explanation. Every level is open in this mode, so any of them can be tried.
  */
+/*
+ * Where the grown-up was on the overview, so that coming back (from "Try it", an explainer or the number characters)
+ * lands in the same place instead of at the top. Kept for the browser tab's session. On wide screens the main area
+ * scrolls; on narrow ones the window does, so both are kept.
+ */
+const SCROLL_KEY = 'moving-maths:parent-scroll';
+type Scroll = { main: number; win: number };
+function readScroll(): Scroll {
+  try { return JSON.parse(sessionStorage.getItem(SCROLL_KEY) ?? '') as Scroll; } catch { return { main: 0, win: 0 }; }
+}
+function writeScroll(s: Scroll) {
+  try { sessionStorage.setItem(SCROLL_KEY, JSON.stringify(s)); } catch { /* storage blocked: only this visit forgets */ }
+}
+
+/** Remembers the scroll position while the overview is open, and goes back to it once every topic has loaded. */
+function useRememberedScroll(ready: boolean) {
+  const restored = useRef(false);
+  useEffect(() => {
+    if (!ready || restored.current) return;
+    const saved = readScroll();
+    // Two frames: the page starts at the top when it opens (App), and the levels need to be laid out first.
+    requestAnimationFrame(() => requestAnimationFrame(() => {
+      const main = document.querySelector<HTMLElement>('main.demos');
+      if (main) main.scrollTop = saved.main;
+      window.scrollTo(0, saved.win);
+      restored.current = true;
+    }));
+  }, [ready]);
+  useEffect(() => {
+    const main = document.querySelector<HTMLElement>('main.demos');
+    const onScroll = () => {
+      // Only once the old position is back, and only on the overview itself (not while the page is being left).
+      if (!restored.current || location.hash !== '#parent') return;
+      writeScroll({ main: main?.scrollTop ?? 0, win: window.scrollY });
+    };
+    main?.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => { main?.removeEventListener('scroll', onScroll); window.removeEventListener('scroll', onScroll); };
+  }, []);
+}
+
 export default function ParentPage() {
   const topics = concepts.filter((c) => c.load);
   const [mods, setMods] = useState<Record<string, ConceptModule>>({});
   useEffect(() => {
     for (const c of topics) c.load!().then((m) => setMods((all) => ({ ...all, [c.name]: m }))).catch(() => {});
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  useRememberedScroll(topics.every((c) => mods[c.name]));
 
   return (
     <section className="parent" aria-labelledby="parent-title">

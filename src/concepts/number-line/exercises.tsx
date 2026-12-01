@@ -9,7 +9,7 @@ import { int, pick, shuffle } from '../../practice/random';
 import type { ExerciseBlock, Question } from '../../practice/types';
 import { signOf, signQuestion } from '../../practice/SignChoice';
 import { digitColour, tensOnes } from '../place-value/blocksPicture';
-import { HundredPiece, PieceChoice, type PieceCell } from './HundredPiece';
+import { HundredPiece, PieceChoice, type Origin, type PieceCell } from './HundredPiece';
 import { NumberLine, NumberLineTap, type LineSpec } from './NumberLine';
 import { PathInput, makePath, type PathPuzzle } from './NumberPath';
 import MiniSquare from './MiniSquare';
@@ -78,7 +78,7 @@ const compare: ExerciseBlock = {
       const best = greatest ? Math.max(...nums) : Math.min(...nums);
       return {
         key: `order-${greatest}-${nums.join('-')}`,
-        prompt: <>{greatest ? '▲' : '▼'} ?</>,
+        prompt: null,
         say: greatest ? 'Which number is the greatest?' : 'Which number is the least?',
         answer: { kind: 'choice', options: nums.map((n) => <Num n={n} />), correct: nums.indexOf(best) },
         explanation: greatest
@@ -155,7 +155,7 @@ const line: ExerciseBlock = {
     }
     return {
       key: `read-${spec.from}-${spec.to}-${n}`,
-      prompt: <>? <Op>↓</Op></>,
+      prompt: null,
       say: 'What number is the arrow pointing to?',
       visual: <NumberLine spec={{ ...spec, arrow: n }} />,
       answer: { kind: 'number', value: n },
@@ -273,12 +273,12 @@ const make: ExerciseBlock = {
 const SQUARE_RULE = 'In the hundred square, one step right is 1 more and one step left is 1 less. One step down is 10 more and one step up is 10 less.';
 
 /** A piece of the hundred square around number n: a few boxes that really exist there. */
-function pieceAround(n: number, shape: [number, number][]): { cells: { r: number; c: number; n: number }[] } | null {
+function pieceAround(n: number, shape: [number, number][]): { cells: { r: number; c: number; n: number }[]; origin: Origin } | null {
   const r0 = Math.floor((n - 1) / 10), c0 = (n - 1) % 10;
   const real = shape.map(([dr, dc]) => ({ R: r0 + dr, C: c0 + dc }));
   if (real.some(({ R, C }) => R < 0 || R > 9 || C < 0 || C > 9)) return null;
   const minR = Math.min(...real.map((x) => x.R)), minC = Math.min(...real.map((x) => x.C));
-  return { cells: real.map(({ R, C }) => ({ r: R - minR, c: C - minC, n: R * 10 + C + 1 })) };
+  return { cells: real.map(({ R, C }) => ({ r: R - minR, c: C - minC, n: R * 10 + C + 1 })), origin: { R: minR, C: minC } };
 }
 
 const SHAPES: [number, number][][] = [
@@ -302,9 +302,9 @@ function pieceQuestion(key: string, far: number): Question {
     const cells: PieceCell[] = p.cells.map((x, i) => ({ r: x.r, c: x.c, show: i === shown ? x.n : i === ask ? '?' : '' }));
     return {
       key: `${key}-${n}-${p.cells[ask].n}`,
-      prompt: <>? <Op>=</Op> ?</>,
+      prompt: null,
       say: 'What number goes in the box with the question mark?',
-      visual: <HundredPiece cells={cells} />,
+      visual: <HundredPiece cells={cells} origin={p.origin} />,
       answer: { kind: 'number', value: p.cells[ask].n },
       explanation: SQUARE_RULE,
     };
@@ -345,11 +345,11 @@ function mistake(): Question {
     const cells: PieceCell[] = p.cells.map((x, i) => ({ r: x.r, c: x.c, show: i === wrongAt ? slip : x.n }));
     return {
       key: `mistake-${n}-${wrongAt}-${slip}`,
-      prompt: <>✗ ?</>,
+      prompt: null,
       say: 'One number in this piece is wrong. Tap it.',
       answer: {
         kind: 'custom', initial: null,
-        Input: (q: { value: number | null; onChange: (v: number | null) => void; disabled: boolean; verdict?: 'right' | 'wrong' | null }) => <PieceChoice cells={cells} {...q} />,
+        Input: (q: { value: number | null; onChange: (v: number | null) => void; disabled: boolean; verdict?: 'right' | 'wrong' | null }) => <PieceChoice cells={cells} origin={p.origin} {...q} />,
         ready: (v: number | null) => v !== null,
         check: (v: number | null) => v === wrongAt,
         solution: wrongAt,
@@ -411,7 +411,7 @@ const predict: ExerciseBlock = {
       const n = pick([int(11, 39), int(41, 59), int(61, 89)]);
       return {
         key: `estimate-${n}`,
-        prompt: <>≈ ? <Op>↓</Op></>,
+        prompt: null,
         say: 'About what number is the arrow pointing to? You only need to be close.',
         visual: <NumberLine spec={{ from: 0, to: 100, tick: 50, label: 'ends', arrow: n }} />,
         answer: { kind: 'number', value: n, tolerance: 5 },
@@ -425,7 +425,7 @@ const predict: ExerciseBlock = {
       prompt: <><ColumnClue n={c} /> <span className="qty">{t * 10} &lt; ? &lt; {t * 10 + 10}</span> <Op>→</Op> ?</>,
       say: `On the hundred square I’m in the same column as ${c}. I’m between ${t * 10} and ${t * 10 + 10}. Who am I?`,
       answer: { kind: 'number', value: n },
-      explanation: 'All the numbers in a column end in the same digit. Between two tens tells you the tens digit.',
+      explanation: 'All the numbers in a column end the same way, like 4, 14, 24 and 34. Find the one that is between the two tens.',
     };
   },
 };
@@ -451,7 +451,7 @@ function pathQuestion(i: number): Question {
   const initial = puzzle.solution.map((n, k) => (puzzle.given[k] ? String(n) : ''));
   return {
     key: `path-${solution.join('.')}`,
-    prompt: <><PathIcon size={44} /> ?</>,
+    prompt: null,
     say: 'Fill in the number path. Each number touches the next one: up, down, left or right.',
     answer: {
       kind: 'custom', initial,
@@ -505,7 +505,7 @@ const stretchQuestions: (() => Question)[] = [
     const n = pick([5, 15, 25, 35, 45]);
     return {
       key: `s-line-${n}`,
-      prompt: <>? <Op>↓</Op></>,
+      prompt: null,
       say: 'What number is the arrow pointing to? Look at how big each step is.',
       visual: <NumberLine spec={{ from: 0, to: 50, tick: 5, label: 10, arrow: n }} />,
       answer: { kind: 'number', value: n },

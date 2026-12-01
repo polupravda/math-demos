@@ -4,7 +4,7 @@ import { pairs } from '../../practice/pairs';
 import { int, pick, shuffle } from '../../practice/random';
 import type { ExerciseBlock, Question } from '../../practice/types';
 import { signQuestion } from '../../practice/SignChoice';
-import { PyramidInput, makePyramid, noCross, type PyramidPuzzle } from './Pyramid';
+import { MiniPyramidInput, PyramidInput, makePyramid, noCross, type MiniPyramid, type PyramidPuzzle } from './Pyramid';
 import {
   Bond, CompareBars, CompareCut, CupIcon, CupPicture, FamilyTowers, MiniTowers, SplitTower, TowersPicture, familySentence, type Acted, type Family, type FamilyAnswer,
 } from './Towers';
@@ -250,7 +250,7 @@ const family: ExerciseBlock = {
         const options = [wrong, ...right];
         return {
           key: `odd-${n}-${a}-${Math.random().toString(36).slice(2, 6)}`,
-          prompt: <>✗ ?</>,
+          prompt: null,
           say: 'Which fact is not in this family?',
           visual: <Bond whole={n} a={a} b={b} />,
           answer: { kind: 'choice', options: order.map((k) => options[k]), correct: order.indexOf(0) },
@@ -385,7 +385,7 @@ function cupQuestion(max: 10 | 20): Question {
     if (max === 20 && !noCross(shown, total - shown)) continue;
     return {
       key: `cup-${total}-${shown}`,
-      prompt: <><CupIcon size={48} /> <Op>=</Op> ?</>,
+      prompt: null,
       say: CUP_SAY,
       visual: <CupPicture total={total} shown={shown} />,
       answer: { kind: 'number', value: total - shown },
@@ -423,7 +423,7 @@ function pyramidQuestion(puzzle: PyramidPuzzle, stumper = false): Question {
   const initial = puzzle.solution.map((n, k) => (puzzle.given[k] ? String(n) : ''));
   return {
     key: `pyr-${solution.join('.')}-${puzzle.given.map(Number).join('')}`,
-    prompt: <><PyramidIcon size={44} /> ?</>,
+    prompt: null,
     say: stumper ? 'A tricky pyramid! Each brick is the two bricks under it added together.' : 'Fill in the number pyramid. Each brick is the two bricks under it added together.',
     answer: {
       kind: 'custom', initial,
@@ -437,6 +437,55 @@ function pyramidQuestion(puzzle: PyramidPuzzle, stumper = false): Question {
       : 'Add two bricks to get the brick above them. If you know a brick and one brick under it, the other one is the missing part.',
   };
 }
+
+/*
+ * Pyramid starters: before the puzzle, the child works out its rule. Small pyramids (two bricks and one on top) whose
+ * bricks hold blocks, the left brick's orange and the right one's green, with the top brick holding both. First the
+ * top brick's blocks are shown (count them), then only the bottom bricks' (add them), then a bottom brick is missing
+ * (the top's blocks of the other colour), then numbers alone; the last is a full pyramid with one brick empty.
+ */
+const MINI_TOP = 'The top brick holds the blocks of both bricks under it, so its number is the two numbers added together.';
+const MINI_BOTTOM = 'The top brick holds the blocks of both bricks under it. Take away the brick you know: the rest belong to the empty brick.';
+
+function miniQuestion(i: number): Question {
+  const a = int(2, 5), b = int(2, i === 3 ? 5 : Math.min(5, 9 - a));
+  const total = a + b;
+  const missing: 0 | 1 | 2 = i === 2 ? pick([0, 1] as const) : 2;
+  const blocks: MiniPyramid['blocks'] = i === 0 ? [true, true, true] : i === 1 ? [true, true, false] : i === 2 ? [missing !== 0, missing !== 1, true] : [false, false, false];
+  const puzzle: MiniPyramid = { solution: [a, b, total], given: [missing !== 0, missing !== 1, missing !== 2], blocks };
+  const solution = puzzle.solution.map(String);
+  return {
+    key: `mini-${i}-${a}-${b}-${missing}`,
+    prompt: null,
+    say: missing === 2 ? 'Which number goes in the top brick?' : 'Which number goes in the empty brick?',
+    answer: {
+      kind: 'custom',
+      initial: solution.map((x, k) => (k === missing ? '' : x)),
+      Input: (p: { value: string[]; onChange: (v: string[]) => void; disabled: boolean; onSubmit?: () => void; verdict?: Verdict }) => <MiniPyramidInput puzzle={puzzle} {...p} />,
+      ready: (v: string[]) => v[missing] !== '',
+      check: (v: string[]) => Number(v[missing]) === puzzle.solution[missing],
+      solution,
+    },
+    explanation: missing === 2 ? MINI_TOP : MINI_BOTTOM,
+  };
+}
+
+/** A full pyramid with one brick empty: the middle row or the top. */
+function oneEmptyPyramid(): Question {
+  const full = makePyramid(0);
+  const empty = pick([3, 4, 5]);
+  const puzzle: PyramidPuzzle = { solution: full.solution, given: full.solution.map((_, k) => k !== empty) };
+  const q = pyramidQuestion(puzzle);
+  return { ...q, key: `${q.key}-one`, say: 'Which number goes in the empty brick?', explanation: 'Each brick is the two bricks under it added together.' };
+}
+
+const pyramidStart: ExerciseBlock = {
+  id: 'pyr-start',
+  title: 'Pyramid starters',
+  goal: 'Small number pyramids whose bricks hold blocks: work out that a brick holds the blocks of the two bricks under it, then use it with numbers alone.',
+  thumb: <PyramidIcon size={30} />,
+  generate: (i) => (i < 4 ? miniQuestion(i) : oneEmptyPyramid()),
+};
 
 const pyramid: ExerciseBlock = {
   id: 'pyramid',
@@ -516,7 +565,7 @@ const stretch: ExerciseBlock = {
   generate: () => pick(stretchQuestions)(),
 };
 
-export const blocks: ExerciseBlock[] = [split1, missing, turn, family, cut, more, cup, pyramid, stretch];
+export const blocks: ExerciseBlock[] = [split1, missing, turn, family, cut, more, cup, pyramidStart, pyramid, stretch];
 
 /** The playground's picture in the dock. */
 export const playThumb = (

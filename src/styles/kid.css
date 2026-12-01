@@ -286,6 +286,7 @@ a.dock-item:focus-visible{ outline:4px solid var(--k-yellow); outline-offset:2px
 .ex-task{ flex:1; min-height:0; width:100%; display:flex; flex-direction:column; align-items:center; gap:inherit; animation:task-in .3s ease-out both; }
 @keyframes task-in{ from{ opacity:0; } }
 .ex-q{ flex:none; display:flex; align-items:center; justify-content:center; gap:14px; }
+.ex-say{ margin:0; max-width:760px; font-size:clamp(18px, 2.8vh, 28px); font-weight:600; line-height:1.3; text-wrap:balance; }
 .ex-prompt{ margin:0; font-size:clamp(24px, 4.4vh, 44px); font-weight:600; line-height:1.25; display:flex; align-items:center; justify-content:center; flex-wrap:wrap; gap:6px 10px; text-align:center; }
 .q-ten{ width:16px; height:1.5em; }
 .q-one{ width:.85em; height:.85em; }
@@ -350,6 +351,36 @@ a.dock-item:focus-visible{ outline:4px solid var(--k-yellow); outline-offset:2px
 .rg-field:disabled{ opacity:1; -webkit-text-fill-color:currentColor; }
 .rg-field.right, .finished .rg-field{ background:#E3F8EA; box-shadow:0 0 0 4px var(--k-green) inset; color:var(--k-green-d); }
 .rg-field.wrong{ box-shadow:0 0 0 4px #C9C5DD inset; animation:shake .4s ease-in-out; }
+/*
+ * "act" tasks: once the blocks have moved, the sentence follows. A chip ("1 ten") pops out of the part that loses it,
+ * which drops and wobbles, flies over in an arc, turning into "10 ones" on the way, and lands on the part that gains
+ * it, which jumps and turns green.
+ */
+.rg-lines{ position:relative; }
+.rg-part{ display:inline-flex; }
+.rg-part .qty{ transition:background .3s ease, box-shadow .3s ease; }
+.rg-part.lose .qty{ background:#ECEAF3; animation:rg-lose .7s ease-in-out; }
+.rg-part.lose .qty b{ color:var(--k-muted); animation:rg-drop .45s ease-out both; }
+.rg-part.gain .qty{ background:#E3F8EA; box-shadow:0 0 0 3px #9BE4B5 inset; animation:rg-gain .8s cubic-bezier(.2, 1.6, .4, 1); }
+.rg-part.gain .qty b{ color:var(--k-green-d); animation:pop-in .45s cubic-bezier(.2, 1.6, .4, 1) both; }
+@keyframes rg-lose{ 0%{ transform:none; } 25%{ transform:translateY(5px) scale(.92, .82); } 50%{ transform:translateX(-5px) rotate(-5deg); } 75%{ transform:translateX(4px) rotate(3deg); } 100%{ transform:none; } }
+@keyframes rg-drop{ from{ transform:translateY(-14px); opacity:0; } }
+@keyframes rg-gain{ 0%{ transform:none; } 35%{ transform:translateY(-12px) scale(1.3); } 65%{ transform:scale(.92); } 100%{ transform:none; } }
+.rg-chip{ position:absolute; z-index:3; pointer-events:none; transform:translateX(-50%); animation:rg-chip-x .95s cubic-bezier(.45, 0, .35, 1) forwards; }
+@keyframes rg-chip-x{ to{ transform:translateX(calc(-50% + var(--dx))); } }
+.rg-chip-arc{ position:relative; display:block; animation:rg-chip-y .95s ease-in-out forwards; }
+@keyframes rg-chip-y{
+  0%{ transform:translateY(0) scale(.3); opacity:0; }
+  18%{ transform:translateY(-1.4em) scale(1.2); opacity:1; }
+  50%{ transform:translateY(-2.1em) scale(1) rotate(-6deg); }
+  82%{ transform:translateY(-.8em) scale(1.05) rotate(4deg); opacity:1; }
+  100%{ transform:translateY(0) scale(.5); opacity:0; }
+}
+.rg-chip .qty{ background:var(--k-yellow); box-shadow:0 4px 12px rgba(43, 42, 76, .22); white-space:nowrap; }
+.rg-chip-from{ animation:rg-out .95s linear forwards; }
+.rg-chip-to{ position:absolute; left:50%; top:0; transform:translateX(-50%); animation:rg-in .95s linear forwards; }
+@keyframes rg-out{ 0%, 42%{ opacity:1; } 58%, 100%{ opacity:0; } }
+@keyframes rg-in{ 0%, 42%{ opacity:0; } 58%, 100%{ opacity:1; } }
 /* when it's done, the number before and the number now light up together: the same number */
 .finished .rg-n{ color:var(--k-green-d); }
 .rg-actions{ flex:none; display:flex; gap:12px; }
@@ -404,8 +435,6 @@ a.dock-item:focus-visible{ outline:4px solid var(--k-yellow); outline-offset:2px
 .sc-sign.picked{ box-shadow:0 0 0 4px var(--k-ink) inset, 0 3px 0 var(--k-line); }
 .sc-sign:disabled{ cursor:default; }
 .sc-sign:focus-visible{ outline:4px solid var(--k-yellow); outline-offset:3px; }
-/* a question written out next to the speaker button */
-.ex-prompt .q-text{ font-size:.72em; font-weight:600; }
 .q-circle{ display:inline-block; width:1.15em; height:1.15em; border-radius:50%; box-shadow:0 0 0 4px #C9C5DD inset; vertical-align:middle; }
 .q-sign{ font-size:1.5em; font-weight:700; line-height:1; }
 .q-lineicon{ font-size:1.4em; color:var(--k-muted); }
@@ -422,8 +451,15 @@ a.dock-item:focus-visible{ outline:4px solid var(--k-yellow); outline-offset:2px
 .nl-tap:focus-visible{ outline:4px solid var(--k-yellow); outline-offset:4px; }
 .nl-tap.wrong{ animation:shake .4s ease-in-out; }
 /* a piece of the hundred square */
-.hp{ --hp:clamp(58px, 11vh, 104px); display:grid; gap:6px; }
-.hp-cell{ display:flex; align-items:center; justify-content:center; border-radius:14px; background:var(--k-white); box-shadow:0 0 0 3px var(--k-line) inset;
+.hp{ --hp:clamp(30px, min(9vh, calc((100vw - 520px) / var(--cols, 4))), 92px); display:grid; gap:6px; }
+@media (max-width: 899px){ .hp{ --hp:clamp(26px, min(9vh, calc((100vw - 230px) / var(--cols, 4))), 80px); gap:4px; } }
+/* phones: the piece goes above the answer field, so it can use the whole width */
+@media (max-width: 560px){ .ex-work:has(.hp){ flex-direction:column; } .hp{ --hp:clamp(26px, min(5.2vh, calc((100vw - 70px) / var(--cols, 4))), 52px); } }
+/* the empty boxes around a piece, fading out, so it's clear the piece is part of the hundred square */
+.hp-cell.fade{ background:transparent; box-shadow:0 0 0 2px #E6E3F0 inset; }
+.hp-cell.fade.d1{ opacity:.75; }
+.hp-cell.fade.d2{ opacity:.3; }
+.hp-cell{ display:flex; align-items:center; justify-content:center; border-radius:calc(var(--hp) * .18); background:var(--k-white); box-shadow:0 0 0 3px #B9B5D2 inset, 0 3px 0 #E6E3F0;
   font:700 calc(var(--hp) * .42)/1 var(--k-font); color:var(--k-ink); }
 .hp-cell.ask{ background:#FFF6DA; box-shadow:0 0 0 3px var(--k-yellow) inset; color:#B58900; }
 .hp-cell.pick{ border:0; cursor:pointer; box-shadow:0 0 0 3px var(--k-line) inset, 0 3px 0 var(--k-line); }
@@ -512,6 +548,23 @@ html[data-area="learn"]{ --cursor-cut:url("data:image/svg+xml,<svg xmlns='http:/
 .bar-t.diff{ fill:#8A6500; }
 .pw-fact{ display:inline-flex; align-items:center; gap:6px; white-space:nowrap; }
 .pw-family{ display:inline-flex; padding:4px 16px; border-radius:999px; background:#FFF6DA; box-shadow:0 0 0 3px #FBE3A2 inset; font-weight:700; white-space:nowrap; }
+/* pyramid starters: two bricks and one on top; bricks can hold blocks (left orange, right green, the top both) */
+.ex-answer:has(.mp){ align-self:center; }
+.mp{ --mp:clamp(130px, 20vh, 200px); display:flex; flex-direction:column; align-items:center; gap:8px; }
+.mp-row{ display:flex; gap:8px; }
+.mp-brick{ width:var(--mp); min-height:calc(var(--mp) * .62); padding:8px; border-radius:16px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:6px;
+  background:var(--k-white); box-shadow:0 0 0 3px var(--k-line) inset; }
+.mp-brick.top{ width:calc(var(--mp) * 1.25); }
+.mp-brick.given{ background:#FFF6DA; box-shadow:0 0 0 3px #FBE3A2 inset; }
+.mp-num{ font:700 calc(var(--mp) * .3)/1 var(--k-font); color:var(--k-ink); }
+.mp-field{ width:2.2em; height:1.4em; padding:0; border:0; border-radius:12px; text-align:center; background:var(--k-white); box-shadow:0 0 0 3px var(--k-line) inset; caret-color:var(--k-ink); }
+.mp-field::placeholder{ color:#C9C5DD; }
+.mp-field:focus{ outline:none; box-shadow:0 0 0 4px var(--k-ink) inset; }
+.mp-field:disabled{ opacity:1; -webkit-text-fill-color:currentColor; }
+.mp-field.right{ background:#E3F8EA; box-shadow:0 0 0 4px var(--k-green) inset; color:var(--k-green-d); }
+.mp-field.wrong{ box-shadow:0 0 0 4px #C9C5DD inset; animation:shake .4s ease-in-out; }
+.mp-blocks{ display:flex; flex-wrap:wrap; justify-content:center; gap:3px; max-width:calc(var(--mp) * 1.1); }
+.mp-blocks i{ width:calc(var(--mp) * .13); height:calc(var(--mp) * .13); border-radius:3px; border:1.5px solid; filter:saturate(1.05); }
 /* number pyramid puzzle: each brick spans two columns, so it sits centred over the two bricks under it */
 .pyr{ --pyr:clamp(54px, 10vh, 92px); display:grid; grid-template-columns:repeat(6, calc(var(--pyr) * .62)); grid-auto-rows:var(--pyr); gap:6px; }
 .pyr-cell{ width:100%; height:100%; padding:0; border:0; border-radius:14px; text-align:center; font:700 calc(var(--pyr) * .46)/1 var(--k-font); color:var(--k-ink);
@@ -532,6 +585,8 @@ input.pyr-cell.wrong{ box-shadow:0 0 0 4px #C9C5DD inset; animation:shake .4s ea
 .xw{ --cell:clamp(72px, 13vh, 124px); display:grid; grid-template-columns:var(--cell) var(--cell) auto; grid-auto-rows:auto; gap:10px 10px; align-items:center; }
 .xw-cell{ width:var(--cell); height:var(--cell); padding:0; border:0; border-radius:18px; text-align:center; font:700 calc(var(--cell) * .6)/1 var(--k-font); color:var(--k-ink);
   background:var(--k-white); box-shadow:0 0 0 3px var(--k-line) inset; caret-color:var(--k-ink); }
+/* a square already filled in (crossword starters) */
+.xw-cell.given{ display:flex; align-items:center; justify-content:center; background:#F4F2FA; box-shadow:0 0 0 3px #E6E3F0 inset; }
 .xw-cell:focus{ outline:none; box-shadow:0 0 0 4px var(--k-ink) inset; }
 .xw-cell:disabled{ opacity:1; -webkit-text-fill-color:currentColor; }
 .xw-cell.right{ background:#E3F8EA; box-shadow:0 0 0 4px var(--k-green) inset; color:var(--k-green-d); }

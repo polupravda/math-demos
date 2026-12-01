@@ -29,7 +29,7 @@ export const concepts: Concept[] = [
   {
     name: 'place-value',
     title: 'Place value',
-    blurb: 'Tens and ones up to 99. Build numbers from blocks, rename a ten as ten ones, predict which digits change, and solve number crosswords.',
+    blurb: 'Tens and ones up to 99. Build numbers from blocks, rename a ten as ten ones, add and take away 1 and 10, and solve number crosswords.',
     colour: '#F68D39',
     blocks: [
       { id: 'read', title: 'Count the tens and ones' },
@@ -38,6 +38,7 @@ export const concepts: Concept[] = [
       { id: 'regroup', title: 'Break a ten, make a ten' },
       { id: 'rename', title: 'Make it another way' },
       { id: 'predict', title: 'What will change?' },
+      { id: 'xw-start', title: 'Crossword starters' },
       { id: 'crossword', title: 'Number crossword' },
       { id: 'stretch', title: 'Stretch: tricky questions', stretch: true },
     ],
@@ -72,6 +73,7 @@ export const concepts: Concept[] = [
       { id: 'cut', title: 'Cut it to size' },
       { id: 'more', title: 'How many more?' },
       { id: 'cup', title: 'What’s under the cup?' },
+      { id: 'pyr-start', title: 'Pyramid starters' },
       { id: 'pyramid', title: 'Number pyramids' },
       { id: 'stretch', title: 'Stretch: tricky questions', stretch: true },
     ],

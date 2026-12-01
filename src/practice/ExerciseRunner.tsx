@@ -214,12 +214,13 @@ export default function ExerciseRunner({ concept, block, nextHref }: Props) {
         </div>
 
         <div className="ex-task" key={q.key}>
+          {/* The task in words, written next to the speaker that reads it; the picture prompt, if any, under it. */}
           <div className="ex-q">
             <button className="kround speak" onClick={() => speak(q.say, true)}><SpeakerIcon size={30} label="Listen to the question" /></button>
-            {q.prompt && <p className="ex-prompt">{q.prompt}</p>}
-            <span className="sr-only">{q.say}</span>
+            <p className="ex-say">{q.say}</p>
             {status === 'revealed' && <span className="sr-only" aria-live="polite">{q.explanation}</span>}
           </div>
+          {q.prompt && <p className="ex-prompt">{q.prompt}</p>}
           <div className={`ex-work${q.visual ? ' has-visual' : ''}`}>
             {q.visual && <div className="ex-visual">{q.visual}</div>}
             <div className="ex-answer">

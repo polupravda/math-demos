@@ -10,8 +10,8 @@ import type { Question } from './types';
  * number characters; without them, the circle is on the same line as the numbers, so the row reads "47 ○ 52" and,
  * once a sign is picked, "47 < 52". Read down the middle, it's the circle and then what can go in it.
  *
- * The question is written next to the speaker button (it's a sentence a child hears and, later, reads), so the work
- * area holds only the comparison itself.
+ * The question is written next to the speaker button, as every task's is, so the work area holds only the
+ * comparison itself.
  */
 
 export const SIGN_TEXT = ['<', '=', '>'] as const;
@@ -74,7 +74,7 @@ export function signQuestion({ key, left, right, correct, say = SIGN_PROMPT, exp
     <SignChoice left={left} right={right} {...p} />;
   return {
     key,
-    prompt: <span className="q-text">{SIGN_PROMPT}</span>,
+    prompt: null, // the question is written next to the speaker, as every task's is
     say,
     answer: { kind: 'custom', initial: null, Input, ready: (v: number | null) => v !== null, check: (v: number | null) => v === correct, solution: correct },
     explanation,

@@ -121,3 +121,69 @@ export function PyramidInput({ puzzle, value, onChange, disabled, onSubmit, verd
     </div>
   );
 }
+
+/* ---------- pyramid starters: work out the rule from a picture ---------- */
+
+/*
+ * Before the pyramid puzzle, the child works out its rule from small pyramids: two bricks with one on top. The bricks
+ * can hold blocks: the left brick's in orange, the right one's in green, and the top brick holds both, orange first,
+ * then green. So the top brick is visibly the two bricks under it put together, and a missing bottom brick is the part
+ * of the top brick's blocks that isn't the other brick's colour.
+ */
+
+/** Bricks of a small pyramid: 0 and 1 at the bottom, 2 on top. */
+export interface MiniPyramid {
+  solution: [number, number, number];
+  given: [boolean, boolean, boolean];
+  /** Which bricks show their blocks. */
+  blocks: [boolean, boolean, boolean];
+}
+
+const ORANGE = '#F68D39', GREEN = '#42B649';
+
+function BrickBlocks({ counts }: { counts: { n: number; colour: string }[] }) {
+  return (
+    <span className="mp-blocks" aria-hidden="true">
+      {counts.flatMap(({ n, colour }, g) => Array.from({ length: n }, (_, k) => <i key={`${g}-${k}`} style={{ background: colour, borderColor: colour }} />))}
+    </span>
+  );
+}
+
+export function MiniPyramidInput({ puzzle, value, onChange, disabled, onSubmit, verdict }: {
+  puzzle: MiniPyramid; value: string[]; onChange: (v: string[]) => void; disabled: boolean; onSubmit?: () => void; verdict?: 'right' | 'wrong' | null;
+}) {
+  const field = useRef<HTMLInputElement>(null);
+  useEffect(() => {
+    if (disabled || verdict) return;
+    field.current?.focus({ preventScroll: true });
+    field.current?.select();
+  }, [disabled, verdict]);
+  const [a, b] = puzzle.solution;
+  const counts = [[{ n: a, colour: ORANGE }], [{ n: b, colour: GREEN }], [{ n: a, colour: ORANGE }, { n: b, colour: GREEN }]];
+
+  const brick = (i: 0 | 1 | 2) => (
+    <div key={i} className={`mp-brick${i === 2 ? ' top' : ''}${puzzle.given[i] ? ' given' : ''}`}>
+      {puzzle.given[i]
+        ? <b className="mp-num">{puzzle.solution[i]}</b>
+        : (
+          <input
+            ref={field}
+            className={`mp-num mp-field${verdict ? ` ${verdict}` : ''}`}
+            type="text" inputMode="numeric" pattern="[0-9]*" autoComplete="off" maxLength={2} placeholder="?"
+            aria-label="The number in the empty brick"
+            value={value[i]} disabled={disabled}
+            onChange={(e) => { const v = [...value]; v[i] = e.target.value.replace(/\D/g, '').slice(0, 2); onChange(v); }}
+            onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); onSubmit?.(); } }}
+          />
+        )}
+      {puzzle.blocks[i] && <BrickBlocks counts={counts[i]} />}
+    </div>
+  );
+
+  return (
+    <div className="mp" role="group" aria-label="A small number pyramid">
+      <div className="mp-row">{brick(2)}</div>
+      <div className="mp-row">{brick(0)}{brick(1)}</div>
+    </div>
+  );
+}

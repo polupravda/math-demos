@@ -15,6 +15,10 @@ import { OneIcon, TenIcon } from '../../kid/icons';
  * "? = 2 tens + 15 ones" ("ask"). The child types how many blocks there are now. After checking (or "Show me"), the
  * blocks are counted one ten and one block at a time, 10, 20, 21 … 35, and both sentences start with the same 35.
  *
+ * In the "act" task the sentence follows the change too, once the blocks have moved: when a ten breaks, a "1 ten"
+ * chip pops out of the tens (5 → 4, with a little drop), flies over to the ones, turns into "10 ones" on the way,
+ * and lands on them with a bounce (1 → 11, in green). Making a ten runs the other way. The number itself, 51, stays.
+ *
  * There are no buttons and no written instructions: the child taps the blocks themselves (a ten to break it, the ones
  * to make a ten), and only the blocks that can change answer a tap.
  *
@@ -50,6 +54,11 @@ export interface RegroupAnswer {
 
 const U = 40, GAP = 6;
 const TEN_MS = 700, ONE_MS = 170;
+/** The numbers wait for the blocks to finish moving (0.8 s in kid.css), then the chip flies for FLY_MS. */
+const NUMBERS_AFTER_MS = 850, FLY_MS = 950, SETTLE_MS = 900;
+
+/** A chip flying from the tens to the ones (a ten broken) or back (a ten made), in "act" tasks. */
+interface Flight { dir: 'break' | 'make'; phase: 'fly' | 'land'; x: number; y: number; dx: number; id: number }
 
 interface Props {
   value: RegroupAnswer;
@@ -71,7 +80,7 @@ interface Props {
 }
 
 const Qty = ({ n, of }: { n: number; of: 'ten' | 'one' }) => (
-  <span className="qty"><b>{n}</b>{of === 'ten' ? <TenIcon className="q-ten" /> : <OneIcon className="q-one" />}</span>
+  <span className="qty"><b key={n}>{n}</b>{of === 'ten' ? <TenIcon className="q-ten" /> : <OneIcon className="q-one" />}</span>
 );
 
 export default function RegroupInput({ value, onChange, disabled, onSubmit, verdict, start, target, room, mode }: Props) {
@@ -79,7 +88,41 @@ export default function RegroupInput({ value, onChange, disabled, onSubmit, verd
   const t = blocks.tens.length, o = blocks.ones.length, n = t * 10 + o;
   const t0 = start.tens.length, o0 = start.ones.length;
   const breaking = target < t0;
-  const done = mode === 'ask' && t === target; // the second sentence and its answer field show in "ask" tasks only
+  const done = mode === 'ask' && t === target;
+
+  // "act" tasks: the first sentence follows the blocks, with a chip flying from the part that loses to the part that
+  // gains. `shown` is what the sentence says at the moment.
+  const [shown, setShown] = useState({ t, o });
+  const [flight, setFlight] = useState<Flight | null>(null);
+  const prev = useRef({ t, o });
+  const lines = useRef<HTMLDivElement>(null), tensQty = useRef<HTMLSpanElement>(null), onesQty = useRef<HTMLSpanElement>(null);
+  useEffect(() => {
+    if (mode !== 'act') return;
+    const p = prev.current;
+    prev.current = { t, o };
+    if (p.t === t && p.o === o) return;
+    if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) { setShown({ t, o }); return; }
+    const dir = t < p.t ? 'break' : 'make';
+    const id = Date.now();
+    const timers = [
+      window.setTimeout(() => {
+        const box = lines.current?.getBoundingClientRect();
+        const from = (dir === 'break' ? tensQty : onesQty).current?.getBoundingClientRect();
+        const to = (dir === 'break' ? onesQty : tensQty).current?.getBoundingClientRect();
+        if (!box || !from || !to) { setShown({ t, o }); return; }
+        setFlight({ dir, phase: 'fly', id, x: from.left + from.width / 2 - box.left, y: from.top - box.top, dx: to.left + to.width / 2 - (from.left + from.width / 2) });
+        // The part the chip leaves loses it straight away.
+        setShown(dir === 'break' ? { t, o: p.o } : { t: p.t, o });
+      }, NUMBERS_AFTER_MS),
+      // It lands: the other part gains.
+      window.setTimeout(() => { setShown({ t, o }); setFlight((f) => (f && f.id === id ? { ...f, phase: 'land' } : f)); }, NUMBERS_AFTER_MS + FLY_MS),
+      window.setTimeout(() => setFlight((f) => (f && f.id === id ? null : f)), NUMBERS_AFTER_MS + FLY_MS + SETTLE_MS),
+    ];
+    return () => timers.forEach((k) => window.clearTimeout(k));
+  }, [t, o, mode]);
+  const loses = (part: 'tens' | 'ones') => flight?.phase === 'fly' && (flight.dir === 'break') === (part === 'tens');
+  const gains = (part: 'tens' | 'ones') => flight?.phase === 'land' && (flight.dir === 'break') === (part === 'ones');
+  const first = mode === 'act' ? shown : { t: t0, o: o0 }; // the second sentence and its answer field show in "ask" tasks only
   const field = useRef<HTMLInputElement>(null);
 
   // Counting, once the answer is in: the tens one at a time (10, 20 …), then the ones (21, 22 …).
@@ -143,8 +186,19 @@ export default function RegroupInput({ value, onChange, disabled, onSubmit, verd
       </svg>
 
       {/* Before and after, lined up: the number, its tens and its ones. */}
-      <div className="rg-lines">
-        <b className="q-num rg-n">{t0 * 10 + o0}</b><span className="q-op">=</span><Qty n={t0} of="ten" /><span className="q-op">+</span><Qty n={o0} of="one" />
+      <div className="rg-lines" ref={lines}>
+        <b className="q-num rg-n">{t0 * 10 + o0}</b><span className="q-op">=</span>
+        <span ref={tensQty} className={`rg-part${loses('tens') ? ' lose' : ''}${gains('tens') ? ' gain' : ''}`}><Qty n={first.t} of="ten" /></span>
+        <span className="q-op">+</span>
+        <span ref={onesQty} className={`rg-part${loses('ones') ? ' lose' : ''}${gains('ones') ? ' gain' : ''}`}><Qty n={first.o} of="one" /></span>
+        {flight?.phase === 'fly' && (
+          <span key={flight.id} className="rg-chip" style={{ left: flight.x, top: flight.y, ['--dx' as string]: `${flight.dx}px` }} aria-hidden="true">
+            <span className="rg-chip-arc">
+              <span className="rg-chip-from qty">{flight.dir === 'break' ? <><b>1</b><TenIcon className="q-ten" /></> : <><b>10</b><OneIcon className="q-one" /></>}</span>
+              <span className="rg-chip-to qty">{flight.dir === 'break' ? <><b>10</b><OneIcon className="q-one" /></> : <><b>1</b><TenIcon className="q-ten" /></>}</span>
+            </span>
+          </span>
+        )}
         <span className={`rg-after${done ? ' shown' : ''}`}>
           <input
             ref={field}
