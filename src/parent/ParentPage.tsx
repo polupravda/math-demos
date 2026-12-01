@@ -77,25 +77,24 @@ export default function ParentPage() {
           </div>
         </header>
 
-        <section className="parent-card" aria-labelledby="links-title">
+        <Contents topics={topics} />
+
+        <section id="parent-links" className="parent-card" aria-labelledby="links-title">
           <h2 id="links-title">For grown-ups</h2>
           <ul className="parent-links">
             <li><a href="#reference">The number characters</a>: how every number from 1 to 100 is drawn, and where the designs come from.</li>
           </ul>
         </section>
 
-        <section className="parent-card" aria-labelledby="kids-title">
+        <section id="parent-kids" className="parent-card" aria-labelledby="kids-title">
           <h2 id="kids-title">Children’s progress</h2>
           <div className="parent-kids">
             {CHILDREN.map((u) => <ChildProgress key={u.id} user={u} topics={topics} />)}
           </div>
         </section>
 
-        <section aria-labelledby="ex-title">
+        <section id="parent-exercises" aria-labelledby="ex-title">
           <h2 id="ex-title" className="parent-section-title">All exercises</h2>
-          <nav className="parent-toc" aria-label="Topics">
-            {topics.map((c) => <a key={c.name} href={`#parent`} onClick={(e) => { e.preventDefault(); document.getElementById(`topic-${c.name}`)?.scrollIntoView({ behavior: 'smooth' }); }} style={{ '--topic': c.colour } as React.CSSProperties}>{c.title}</a>)}
-          </nav>
           {topics.map((c) => (
             <section key={c.name} id={`topic-${c.name}`} className="parent-topic" style={{ '--topic': c.colour } as React.CSSProperties}>
               <h3>{c.title}</h3>
@@ -110,6 +109,45 @@ export default function ParentPage() {
     </section>
   );
 }
+
+/**
+ * The table of contents at the top: the page's sections, and under "All exercises" every topic with its levels. The
+ * app's address lives in the hash (#parent), so the links scroll to their place instead of changing the address.
+ * Level titles come from the registry, so the contents are complete before the topics have loaded.
+ */
+function Contents({ topics }: { topics: Concept[] }) {
+  const go = (id: string) => (e: React.MouseEvent) => {
+    e.preventDefault();
+    document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  };
+  const link = (id: string, text: ReactNode) => <a href="#parent" onClick={go(id)}>{text}</a>;
+  return (
+    <nav className="parent-card parent-contents" aria-labelledby="contents-title">
+      <h2 id="contents-title">Contents</h2>
+      <ol className="parent-contents-main">
+        <li>{link('parent-links', 'For grown-ups')}</li>
+        <li>{link('parent-kids', 'Children’s progress')}</li>
+        <li>
+          {link('parent-exercises', 'All exercises')}
+          <ol className="parent-contents-topics">
+            {topics.map((c) => (
+              <li key={c.name} style={{ '--topic': c.colour } as React.CSSProperties}>
+                {link(`topic-${c.name}`, <b>{c.title}</b>)}
+                <ol className="parent-contents-levels">
+                  {c.blocks.map((b, i) => (
+                    <li key={b.id}>{link(levelId(c, b.id), <><span className="parent-contents-n">{b.stretch ? '★' : i + 1}</span>{b.title}</>)}</li>
+                  ))}
+                </ol>
+              </li>
+            ))}
+          </ol>
+        </li>
+      </ol>
+    </nav>
+  );
+}
+
+const levelId = (c: Concept, block: string) => `level-${c.name}-${block}`;
 
 /** A child's levels complete per topic and badges earned, and "start over" with a confirmation. */
 function ChildProgress({ user, topics }: { user: User; topics: Concept[] }) {
@@ -146,7 +184,7 @@ function LevelReview({ concept, block, index }: { concept: Concept; block: Exerc
   const [seed, setSeed] = useState(0);
   const tasks = useMemo(() => Array.from({ length: ROUND_SIZE }, (_, i) => block.generate(i)), [block, seed]);
   return (
-    <article className="parent-level">
+    <article id={levelId(concept, block.id)} className="parent-level">
       <header>
         <span className={`parent-level-num${block.stretch ? ' stretch' : ''}`}>{block.stretch ? '★' : index + 1}</span>
         <div>

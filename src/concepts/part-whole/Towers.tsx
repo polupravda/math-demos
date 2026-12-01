@@ -53,13 +53,18 @@ export const tower = (n: number, x: number, id0: number, y0 = 0, o = 1): Brick[]
  * Draws bricks on the ground, with a number label under a column. `size` is the room (in blocks) kept for the
  * picture, so it never changes size while blocks move.
  */
-export function BrickPicture({ bricks, labels = [], size, onTap, tappable, className = '', title }: {
+export function BrickPicture({ bricks, labels = [], slots = [], size, onTap, tappable, className = '', title }: {
   bricks: Brick[]; labels?: Label[]; size: { w: number; h: number }; onTap?: (id: number) => void; tappable?: (id: number) => boolean; className?: string; title: string;
+  /** Empty places drawn behind the blocks (dashed), such as the places of a ten frame; `o` fades them. */
+  slots?: { x: number; y: number; o?: number }[];
 }) {
   const W = size.w * U, H = size.h * U, G = H; // the ground
   const sorted = [...bricks].sort((a, b) => a.id - b.id); // the same order every time, so React keeps each block's element
   return (
     <svg className={`tw-pic ${className}`} width={W + 12} height={H + LABEL * U + 12} viewBox={`-6 -6 ${W + 12} ${H + LABEL * U + 12}`} role="img" aria-label={title}>
+      {slots.map((s, k) => (
+        <rect key={`slot${k}`} className="tw-slot" x={s.x * U + 4} y={G - (s.y + 1) * U + 4} width={U - 8} height={U - 8} rx={6} style={{ opacity: s.o ?? 1 }} />
+      ))}
       {sorted.map((b) => (
         <rect
           key={b.id}

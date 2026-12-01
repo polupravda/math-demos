@@ -685,8 +685,18 @@ input.pyr-cell.wrong{ box-shadow:0 0 0 4px #C9C5DD inset; animation:shake .4s ea
 .parent-kid-icon{ width:56px; height:56px; flex:none; border-radius:50%; display:flex; align-items:center; justify-content:center; }
 .parent-kid ul{ margin:4px 0 8px; padding-left:18px; color:var(--k-muted); }
 .parent-confirm{ margin:6px 0 0; color:var(--k-muted); }
-.parent-toc{ display:flex; gap:10px; flex-wrap:wrap; margin-bottom:6px; }
-.parent-toc a{ padding:6px 14px; border-radius:999px; background:var(--k-white); color:var(--k-ink); text-decoration:none; box-shadow:0 0 0 2px var(--topic) inset; font-weight:500; }
+/* the table of contents at the top: sections, then each topic with its levels */
+.parent-contents ol{ list-style:none; margin:0; padding:0; }
+.parent-contents a{ color:var(--k-ink); text-decoration:none; border-radius:6px; }
+.parent-contents a:hover{ text-decoration:underline; }
+.parent-contents a:focus-visible{ outline:3px solid var(--k-yellow); outline-offset:2px; }
+.parent-contents-main > li{ margin:4px 0; font-weight:500; }
+.parent-contents-topics{ display:grid; grid-template-columns:repeat(auto-fill, minmax(230px, 1fr)); gap:12px 20px; margin-top:10px !important; }
+.parent-contents-topics > li{ padding-left:10px; border-left:5px solid var(--topic); }
+.parent-contents-levels{ margin-top:4px !important; font-weight:400; font-size:15px; }
+.parent-contents-levels li{ margin:2px 0; }
+.parent-contents-n{ display:inline-block; min-width:1.6em; color:var(--k-muted); font-weight:600; }
+#parent-links, #parent-kids, #parent-exercises, .parent-level{ scroll-margin-top:12px; }
 .parent-topic{ margin-top:22px; scroll-margin-top:12px; }
 .parent-topic h3{ margin:0; font-size:26px; font-weight:600; padding-left:12px; border-left:6px solid var(--topic); }
 .parent-blurb{ margin:6px 0 12px; color:var(--k-muted); max-width:60em; }
@@ -799,3 +809,25 @@ input.pyr-cell.wrong{ box-shadow:0 0 0 4px #C9C5DD inset; animation:shake .4s ea
 @media (prefers-reduced-motion: reduce){
   html[data-area="learn"] *, html[data-area="learn"] *::before, html[data-area="learn"] *::after{ animation-duration:.01ms !important; animation-iteration-count:1 !important; transition-duration:.01ms !important; }
 }
+
+/* ---------- Crossing ten ---------- */
+/* the empty places of a ten frame */
+.tw-slot{ fill:none; stroke:#B9B5D2; stroke-width:3; stroke-dasharray:7 5; transition:opacity .6s ease; }
+.ct-sum{ flex-wrap:wrap; justify-content:center; }
+.ct-later{ display:inline-flex; align-items:center; gap:8px; }
+/* operation trails: circles joined by arrows that say what to do */
+.ex-answer:has(.trail){ align-self:center; min-width:0; max-width:100%; }
+.trail{ --tr:clamp(42px, min(11vh, 10vw), 104px); display:flex; flex-wrap:wrap; align-items:flex-end; justify-content:center; gap:10px 4px; max-width:min(100%, 1000px); }
+.trail-node{ width:var(--tr); height:var(--tr); flex:none; padding:0; border:0; border-radius:50%; display:flex; align-items:center; justify-content:center; text-align:center;
+  font:700 calc(var(--tr) * .42)/1 var(--k-font); color:var(--k-ink); background:var(--k-white); box-shadow:0 0 0 3px var(--k-line) inset; caret-color:var(--k-ink); }
+.trail-node.given{ background:#FFF6DA; box-shadow:0 0 0 3px #FBE3A2 inset; }
+.trail-node.start{ box-shadow:0 0 0 4px var(--k-yellow) inset; }
+.trail-node::placeholder, .trail-opfield::placeholder{ color:#C9C5DD; }
+input.trail-node:focus, .trail-opfield:focus{ outline:none; box-shadow:0 0 0 4px var(--k-ink) inset; }
+input.trail-node:disabled, .trail-opfield:disabled{ opacity:1; -webkit-text-fill-color:currentColor; }
+input.trail-node.right, .trail-opfield.right{ background:#E3F8EA; box-shadow:0 0 0 4px var(--k-green) inset; color:var(--k-green-d); }
+input.trail-node.wrong, .trail-opfield.wrong{ box-shadow:0 0 0 4px #C9C5DD inset; animation:shake .4s ease-in-out; }
+.trail-step{ display:flex; flex-direction:column; align-items:center; gap:2px; padding-bottom:calc(var(--tr) * .3); }
+.trail-op{ display:flex; align-items:center; gap:2px; font:700 calc(var(--tr) * .34)/1 var(--k-font); color:var(--k-ink); }
+.trail-opfield{ width:1.7em; height:1.3em; padding:0; border:0; border-radius:10px; text-align:center; font:inherit; color:var(--k-ink); background:var(--k-white); box-shadow:0 0 0 3px var(--k-line) inset; }
+.trail-arrow{ width:calc(var(--tr) * .7); height:calc(var(--tr) * .24); stroke:#8F8AB5; }

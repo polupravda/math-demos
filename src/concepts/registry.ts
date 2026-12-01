@@ -79,6 +79,26 @@ export const concepts: Concept[] = [
     ],
     load: () => import('./part-whole').then((m) => m.default),
   },
+  {
+    name: 'crossing-ten',
+    title: 'Crossing ten',
+    blurb: 'Add and take away within 20 by making a ten and going back to ten, use doubles and near doubles, add three numbers, and follow operation trails.',
+    colour: '#4E3C97',
+    blocks: [
+      { id: 'fill', title: 'Fill the ten' },
+      { id: 'make-ten', title: 'Make ten' },
+      { id: 'back', title: 'Take it back to ten' },
+      { id: 'take', title: 'Back to ten' },
+      { id: 'near', title: 'One more than a double' },
+      { id: 'doubles', title: 'Doubles and near doubles' },
+      { id: 'three', title: 'Add three numbers' },
+      { id: 'predict', title: 'More, less or equal?' },
+      { id: 'trail-start', title: 'Trail starters' },
+      { id: 'trail', title: 'Operation trails' },
+      { id: 'stretch', title: 'Stretch: tricky questions', stretch: true },
+    ],
+    load: () => import('./crossing-ten').then((m) => m.default),
+  },
 ];
 
 export const conceptByName = (name: string) => concepts.find((c) => c.name === name);
