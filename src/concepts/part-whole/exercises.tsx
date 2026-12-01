@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import { blobPath } from '../../kid/Blob';
+import { pairs } from '../../practice/pairs';
 import { int, pick, shuffle } from '../../practice/random';
 import type { ExerciseBlock, Question } from '../../practice/types';
 import { signQuestion } from '../../practice/SignChoice';
@@ -48,33 +49,47 @@ const WHOLE_RULE = 'Put the two parts together to make the whole.';
 /* ---------- level 1: split the tower (interactive) ---------- */
 
 /*
- * Split the tower so the part on the left is the number asked for, then count the part on the right: "7 = 4 + ?"
- * reads in the same order as the towers. The spoken task says
- * how to split only on the first question of a round.
+ * One action per task, so the level comes in pairs (src/practice/pairs.ts). First: split the tower so the part on the
+ * left is the number asked for. Then, on the same tower: "7 = 4 + ?", in the same order as the towers; how many are in
+ * the other part?
  */
+type SplitTask = { n: number; p: number };
+type ActedInput = (q: { value: Acted<number | null>; onChange: (v: Acted<number | null>) => void; disabled: boolean; onSubmit?: () => void; verdict?: Verdict }) => ReactNode;
+
 const split1: ExerciseBlock = {
   id: 'split',
   title: 'Split the tower',
-  goal: 'Count up a tower and tap to split it, so the first part is the number shown; then count the other part. The parts make the whole.',
+  goal: 'Count up a tower and tap to split it, so the first part is the number shown; in the next task, count the other part. The parts make the whole.',
   thumb: <MiniTowers ns={[3, 4]} unit={7} />,
-  generate: (i) => {
-    const n = i < 2 ? int(4, 7) : int(6, 10), p = int(1, n - 1);
-    const Input = (q: { value: Acted<number | null>; onChange: (v: Acted<number | null>) => void; disabled: boolean; onSubmit?: () => void; verdict?: Verdict }) => <SplitTower n={n} {...q} />;
-    return {
+  generate: pairs<SplitTask>(
+    (i) => { const n = i < 2 ? int(4, 7) : int(6, 10); return { n, p: int(1, n - 1) }; },
+    ({ n, p }) => ({
       key: `split-${n}-${p}`,
       prompt: <><b>{n}</b> <Op>=</Op> <b>{p}</b> <Op>+</Op> ?</>,
-      say: i === 0
-        ? 'Count up from the bottom to the first number you see, and tap that block. The blocks above it step out. How many are in the other part?'
-        : 'How many are in the other part?',
+      say: `Count up from the bottom to ${p}, and tap that block.`,
       answer: {
-        kind: 'custom', initial: { at: null, typed: '' } as Acted<number | null>, Input,
-        ready: (v: Acted<number | null>) => v.at !== null && v.typed !== '',
-        check: (v: Acted<number | null>) => v.at === p && Number(v.typed) === n - p,
+        kind: 'custom', initial: { at: null, typed: '' } as Acted<number | null>,
+        Input: ((q) => <SplitTower n={n} ask={false} {...q} />) as ActedInput,
+        ready: (v: Acted<number | null>) => v.at !== null,
+        check: (v: Acted<number | null>) => v.at === p,
+        solution: { at: p, typed: '' } as Acted<number | null>,
+      },
+      explanation: 'Count up from the bottom and tap the last block of the first part: the blocks above it step out.',
+    }),
+    ({ n, p }) => ({
+      key: `split-ask-${n}-${p}`,
+      prompt: null,
+      say: 'How many are in the other part?',
+      answer: {
+        kind: 'custom', initial: { at: p, typed: '' } as Acted<number | null>,
+        Input: ((q) => <SplitTower n={n} ask {...q} />) as ActedInput,
+        ready: (v: Acted<number | null>) => v.typed !== '',
+        check: (v: Acted<number | null>) => Number(v.typed) === n - p,
         solution: { at: p, typed: String(n - p) } as Acted<number | null>,
       },
-      explanation: 'Count up from the bottom and tap the last block of the first part: the blocks above it step out. Together the two parts make the whole.',
-    };
-  },
+      explanation: 'Count the blocks in the other part. Together the two parts make the whole.',
+    }),
+  ),
 };
 
 /* ---------- level 2: the missing part ---------- */
@@ -117,59 +132,73 @@ const missing: ExerciseBlock = {
 /* ---------- level 3: turn it around, take it away (interactive) ---------- */
 
 type FamilyGoal = 'turn' | 'away0' | 'away1';
+type FamilyTask = { goal: FamilyGoal; a: number; b: number };
 
 /*
- * The towers stand over "3 + 4 = 7". In a turn task, tapping them turns them around; in a take-away task the prompt
- * shows which part goes (7 − 3 = ?) and tapping a tower takes it away. The new fact appears under the old one, and the
- * child types its answer. The spoken task says how to do it only the
- * first time each kind comes up in a round.
+ * One action per task, so the level comes in pairs (src/practice/pairs.ts). The towers stand over "3 + 4 = 7". First:
+ * tap them to turn them around, or take a part away. Then, on the same towers: the new fact is written under the old
+ * one with its answer blank (4 + 3 = ?, 7 − 3 = ?), and the child types it.
  */
-function familyHands(goal: FamilyGoal, say: string): Question {
+function familyTask(goal: FamilyGoal): FamilyTask {
   let a: number, b: number;
   do { a = int(1, 7); b = int(1, 9 - a + 1); } while (a === b || a + b > 10 || a + b < 4);
+  return { goal, a, b };
+}
+
+function familyParts({ goal, a, b }: FamilyTask) {
   const parts: [number, number] = [a, b];
   const target: Family = goal === 'turn' ? { turned: true, away: null } : { turned: false, away: goal === 'away0' ? 0 : 1 };
-  const want = familySentence(parts, target);
-  const Input = (q: { value: FamilyAnswer; onChange: (v: FamilyAnswer) => void; disabled: boolean; onSubmit?: () => void; verdict?: Verdict }) => <FamilyTowers parts={parts} mode={goal === 'turn' ? 'turn' : 'away'} {...q} />;
-  const matches = (v: FamilyAnswer) => familySentence(parts, v).every((x, k) => x === want[k]);
+  const input = (ask: boolean) => (q: { value: FamilyAnswer; onChange: (v: FamilyAnswer) => void; disabled: boolean; onSubmit?: () => void; verdict?: Verdict }) =>
+    <FamilyTowers parts={parts} mode={goal === 'turn' ? 'turn' : 'away'} ask={ask} {...q} />;
+  return { parts, target, want: familySentence(parts, target), input };
+}
+
+function familyAct(task: FamilyTask): Question {
+  const { parts, target, input } = familyParts(task);
+  const gone = task.goal === 'away0' ? task.a : task.b;
+  const same = (v: FamilyAnswer) => v.away === target.away && (target.away !== null || v.turned === target.turned);
   return {
-    key: `hands-${goal}-${a}-${b}`,
-    // A turn needs no prompt (tapping turns the towers); taking away shows which part: 7 − 3 = ?
-    prompt: goal === 'turn' ? null : <Fact x={want[0]} op={want[1]} y={want[2]} z="?" />,
-    say,
+    key: `hands-${task.goal}-${task.a}-${task.b}`,
+    prompt: task.goal === 'turn' ? null : <><Op>−</Op> <b>{gone}</b></>,
+    say: task.goal === 'turn' ? 'Tap the towers to turn them around.' : `Tap the ${gone} to take it away.`,
     answer: {
-      kind: 'custom', initial: { turned: false, away: null, typed: '' } as FamilyAnswer, Input,
+      kind: 'custom', initial: { turned: false, away: null, typed: '' } as FamilyAnswer, Input: input(false),
+      ready: (v: FamilyAnswer) => v.turned || v.away !== null,
+      check: same,
+      solution: { ...target, typed: '' } as FamilyAnswer,
+    },
+    explanation: task.goal === 'turn' ? 'Tap a tower, and the two towers swap places.' : `Tap the tower with ${parts[target.away ?? 0]} blocks.`,
+  };
+}
+
+function familyAsk(task: FamilyTask): Question {
+  const { target, want, input } = familyParts(task);
+  return {
+    key: `hands-ask-${task.goal}-${task.a}-${task.b}`,
+    prompt: null,
+    say: task.goal === 'turn' ? 'How many blocks are there now?' : 'How many are left?',
+    answer: {
+      kind: 'custom', initial: { ...target, typed: '' } as FamilyAnswer, Input: input(true),
       ready: (v: FamilyAnswer) => v.typed !== '',
-      check: (v: FamilyAnswer) => matches(v) && Number(v.typed) === want[3],
+      check: (v: FamilyAnswer) => Number(v.typed) === want[3],
       solution: { ...target, typed: String(want[3]) } as FamilyAnswer,
     },
-    explanation: goal === 'turn'
+    explanation: task.goal === 'turn'
       ? 'Turning the parts around doesn’t add or take away any blocks, so the whole is the same number.'
       : 'Take one part away from the whole, and the other part is left.',
   };
 }
 
-const TURN_SAY = {
-  turn: 'Tap the towers to turn them around. How many blocks are there now?',
-  away: 'Tap a part to take it away. How many are left?',
-  now: 'How many blocks are there now?',
-  left: 'How many are left?',
-};
-
 const turn: ExerciseBlock = {
   id: 'turn',
   title: 'Turn it around, take it away',
-  goal: 'Turn two parts around, or take a part away, then finish the new fact: 3 + 4 and 4 + 3 make the same whole, and 7 − 3 leaves 4.',
+  goal: 'Turn two parts around, or take a part away; in the next task, finish the new fact: 3 + 4 and 4 + 3 make the same whole, and 7 − 3 leaves 4.',
   thumb: <span className="thumb-num">⇄</span>,
-  generate: (i) => {
-    switch (i) {
-      case 0: return familyHands('turn', TURN_SAY.turn);
-      case 1: return familyHands('away0', TURN_SAY.away);
-      case 2: return familyHands('away1', TURN_SAY.left);
-      case 3: return familyHands('turn', TURN_SAY.now);
-      default: { const g = pick(['turn', 'away0', 'away1'] as const); return familyHands(g, g === 'turn' ? TURN_SAY.now : TURN_SAY.left); }
-    }
-  },
+  generate: pairs<FamilyTask>(
+    (i) => familyTask(i === 0 ? 'turn' : i === 2 ? pick(['away0', 'away1'] as const) : pick(['turn', 'away0', 'away1'] as const)),
+    familyAct,
+    familyAsk,
+  ),
 };
 
 /* ---------- level 4: fact families ---------- */
@@ -245,29 +274,43 @@ const family: ExerciseBlock = {
 
 /* ---------- level 5: cut it to size (interactive) ---------- */
 
+/* One action per task: first cut the taller tower down to size; then, on the same towers, count the piece cut off. */
+type CutTask = { tall: number; short: number };
+
 const cut: ExerciseBlock = {
   id: 'cut',
   title: 'Cut it to size',
-  goal: 'Tap a block of the taller tower to cut it down to the height of the other tower, then count the piece cut off: that is how many more.',
+  goal: 'Tap a block of the taller tower to cut it down to the height of the other tower; in the next task, count the piece cut off: that is how many more.',
   thumb: <MiniTowers ns={[3, 5]} unit={7} />,
-  generate: (i) => {
-    const tall = i < 2 ? int(4, 7) : int(6, 10), short = int(1, tall - 1);
-    const Input = (q: { value: Acted<number | null>; onChange: (v: Acted<number | null>) => void; disabled: boolean; onSubmit?: () => void; verdict?: Verdict }) => <CompareCut tall={tall} short={short} {...q} />;
-    return {
+  generate: pairs<CutTask>(
+    (i) => { const tall = i < 2 ? int(4, 7) : int(6, 10); return { tall, short: int(1, tall - 1) }; },
+    ({ tall, short }) => ({
       key: `cut-${tall}-${short}`,
       prompt: null, // the towers are the whole task
-      say: i === 0
-        ? 'Tap a block to cut the taller tower down to the height of the other one. How many blocks did you cut off?'
-        : 'How many more blocks has the taller tower?',
+      say: 'Cut the taller tower down to the height of the other one.',
       answer: {
-        kind: 'custom', initial: { at: null, typed: '' } as Acted<number | null>, Input,
-        ready: (v: Acted<number | null>) => v.at !== null && v.typed !== '',
-        check: (v: Acted<number | null>) => v.at === short && Number(v.typed) === tall - short,
+        kind: 'custom', initial: { at: null, typed: '' } as Acted<number | null>,
+        Input: ((q) => <CompareCut tall={tall} short={short} ask={false} {...q} />) as ActedInput,
+        ready: (v: Acted<number | null>) => v.at !== null,
+        check: (v: Acted<number | null>) => v.at === short,
+        solution: { at: short, typed: '' } as Acted<number | null>,
+      },
+      explanation: 'Tap the first block that sticks out above the shorter tower. It is cut off with every block above it.',
+    }),
+    ({ tall, short }) => ({
+      key: `cut-ask-${tall}-${short}`,
+      prompt: null,
+      say: 'How many blocks were cut off?',
+      answer: {
+        kind: 'custom', initial: { at: short, typed: '' } as Acted<number | null>,
+        Input: ((q) => <CompareCut tall={tall} short={short} ask {...q} />) as ActedInput,
+        ready: (v: Acted<number | null>) => v.typed !== '',
+        check: (v: Acted<number | null>) => Number(v.typed) === tall - short,
         solution: { at: short, typed: String(tall - short) } as Acted<number | null>,
       },
       explanation: 'Line the towers up. The blocks that stick out over the shorter tower are how many more the taller one has.',
-    };
-  },
+    }),
+  ),
 };
 
 /* ---------- level 6: how many more? ---------- */

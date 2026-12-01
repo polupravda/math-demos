@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import { blobPath } from '../../kid/Blob';
 import { BuildIcon, OneIcon, ScaleIcon, TenIcon } from '../../kid/icons';
+import { pairs } from '../../practice/pairs';
 import { int, pick, shuffle } from '../../practice/random';
 import type { ExerciseBlock, Question } from '../../practice/types';
 import BlocksPicture, { digitColour } from './blocksPicture';
@@ -181,43 +182,64 @@ const digits: ExerciseBlock = {
 /*
  * Before renaming is asked in numbers ("45 is 3 tens and how many ones?"), the child does it with their hands: tap a
  * ten and it breaks into ten ones, or tap the ones and ten of them make a ten. Doing it isn't enough, though: the
- * point is that the number stays the same. So after the change the child says how many blocks there are now, under
- * the sentence for how it stood before ("35 = 3 tens + 5 ones", "? = 2 tens + 15 ones"), and then watches them being
- * counted. See "Show it before you change it" in design-decisions.md.
+ * point is that the number stays the same. Every task has one action, so the level comes in pairs: first the child
+ * changes the blocks; in the next task the blocks stand as they were left, a second sentence is written under the
+ * first ("35 = 3 tens + 5 ones", "? = 2 tens + 15 ones"), and the child says how many blocks there are now, then
+ * watches them being counted. See "Show it before you change it" in design-decisions.md.
  *
- * Nothing else is on the screen: no prompt and no buttons. The spoken task says how to do it only the first time it
- * comes up in a round; after that it just asks how many there are now.
+ * Nothing else is on the screen: no prompt and no buttons.
  */
-const REGROUP_SAY = {
-  first: 'Tap a ten to break it into ones. Then how many blocks are there?',
-  make: 'Now tap the ones to make a ten. How many blocks are there now?',
-  two: 'Break two tens this time. How many blocks are there now?',
-  again: 'How many blocks are there now?',
-};
+interface RegroupTask { t: number; o: number; change: -2 | -1 | 1 }
 
-function regroupQuestion(t: number, o: number, change: -2 | -1 | 1, say: string): Question {
-  // `change` is how the number of tens must change: -1 or -2 break tens, +1 makes one.
+function regroupParts({ t, o, change }: RegroupTask) {
+  // `change` is how the number of tens changes: -1 or -2 break tens, +1 makes one.
   const start = change > 0 ? regroupOf(t - 1, o + 10) : regroupOf(t, o);
-  const n = t * 10 + o;
   const target = start.tens.length + change;
-  let solution = start;
-  for (let k = 0; k < Math.abs(change); k++) solution = change > 0 ? makeTen(solution) : breakTen(solution);
-  const room = { tens: Math.max(start.tens.length, target), ones: Math.max(start.ones.length, solution.ones.length) };
-  const Input = (p: { value: RegroupAnswer; onChange: (v: RegroupAnswer) => void; disabled: boolean; onSubmit?: () => void; verdict?: 'right' | 'wrong' | null }) =>
-    <RegroupInput start={start} target={target} room={room} {...p} />;
+  let after = start;
+  for (let k = 0; k < Math.abs(change); k++) after = change > 0 ? makeTen(after) : breakTen(after);
+  const room = { tens: Math.max(start.tens.length, target), ones: Math.max(start.ones.length, after.ones.length) };
+  const input = (mode: 'act' | 'ask') =>
+    (p: { value: RegroupAnswer; onChange: (v: RegroupAnswer) => void; disabled: boolean; onSubmit?: () => void; verdict?: 'right' | 'wrong' | null }) =>
+      <RegroupInput start={start} target={target} room={room} mode={mode} {...p} />;
+  return { n: t * 10 + o, start, target, after, input };
+}
+
+/** Change the blocks: break a ten, or make one. */
+function regroupAct(task: RegroupTask): Question {
+  const { n, start, target, after, input } = regroupParts(task);
+  const make = task.change > 0;
   return {
-    key: `regroup-${n}-${change}`,
+    key: `regroup-${n}-${task.change}`,
     prompt: null, // the blocks and their sentence are the whole task
-    say,
+    say: make ? 'Tap the ones to make a ten.' : 'Tap a ten to break it into ones.',
     answer: {
       kind: 'custom',
       initial: { blocks: start, typed: '' } as RegroupAnswer,
-      Input,
-      ready: (v: RegroupAnswer) => v.blocks.tens.length === target && v.typed !== '',
-      check: (v: RegroupAnswer) => v.blocks.tens.length === target && Number(v.typed) === n,
-      solution: { blocks: solution, typed: String(n) } as RegroupAnswer,
+      Input: input('act'),
+      ready: (v: RegroupAnswer) => v.blocks.tens.length === target,
+      check: (v: RegroupAnswer) => v.blocks.tens.length === target,
+      solution: { blocks: after, typed: '' } as RegroupAnswer,
     },
-    explanation: change > 0
+    explanation: make ? 'Tap the ones: ten of them come together as a ten.' : 'Tap a ten: its ten blocks become ten ones.',
+  };
+}
+
+/** The blocks have been changed: how many are there now? */
+function regroupAsk(task: RegroupTask): Question {
+  const { n, after, input } = regroupParts(task);
+  return {
+    key: `regroup-ask-${n}-${task.change}`,
+    prompt: null,
+    say: 'How many blocks are there now?',
+    answer: {
+      kind: 'custom',
+      initial: { blocks: after, typed: '' } as RegroupAnswer,
+      Input: input('ask'),
+      ready: (v: RegroupAnswer) => v.typed !== '',
+      check: (v: RegroupAnswer) => Number(v.typed) === n,
+      solution: { blocks: after, typed: String(n) } as RegroupAnswer,
+    },
+    explanation: task.change > 0
       ? 'Making a ten doesn’t add or take away any blocks. There are more tens and fewer ones, but it’s the same number.'
       : 'Breaking a ten doesn’t add or take away any blocks. There are fewer tens and more ones, but it’s the same number.',
   };
@@ -226,7 +248,7 @@ function regroupQuestion(t: number, o: number, change: -2 | -1 | 1, say: string)
 const regroup: ExerciseBlock = {
   id: 'regroup',
   title: 'Break a ten, make a ten',
-  goal: 'Break a ten into 10 ones, or make a ten from 10 ones, then say how many blocks there are now: the number stays the same, only the tens and ones change.',
+  goal: 'Break a ten into 10 ones, or make a ten from 10 ones; in the next task, say how many blocks there are now. The number stays the same, only the tens and ones change.',
   thumb: (
     <span className="thumb-stack">
       <TenIcon size={30} />
@@ -234,15 +256,13 @@ const regroup: ExerciseBlock = {
       <OneIcon size={14} />
     </span>
   ),
-  generate: (i) => {
-    switch (i) {
-      case 0: return regroupQuestion(int(2, 5), int(1, 9), -1, REGROUP_SAY.first);
-      case 1: return regroupQuestion(int(3, 7), int(0, 9), -1, REGROUP_SAY.again);
-      case 2: return regroupQuestion(int(2, 8), int(0, 9), 1, REGROUP_SAY.make);
-      case 3: return regroupQuestion(int(3, 6), int(0, 9), -2, REGROUP_SAY.two);
-      default: return regroupQuestion(int(4, 9), int(0, 9), pick([-1, 1] as const), REGROUP_SAY.again);
-    }
-  },
+  generate: pairs<RegroupTask>(
+    (i) => i === 0 ? { t: int(2, 7), o: int(1, 9), change: -1 }
+      : i === 2 ? { t: int(2, 8), o: int(0, 9), change: 1 }
+        : pick([{ t: int(3, 6), o: int(0, 9), change: -2 }, { t: int(4, 9), o: int(0, 9), change: -1 }, { t: int(2, 9), o: int(0, 9), change: 1 }] as RegroupTask[]),
+    regroupAct,
+    regroupAsk,
+  ),
 };
 
 /* ---------- level 5: make it another way (renaming, in numbers) ---------- */

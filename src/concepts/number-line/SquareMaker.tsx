@@ -40,19 +40,19 @@ export interface Cuts {
 }
 
 /**
- * One box of the first row is yellow, and the box ten further along shows "?". Once the row is cut after every ten,
- * the question box lands right under the yellow one, and the child says which number it is: ten steps along the row
- * is one step down.
+ * Two tasks, one action each. "Cut" (asking false): tap the box where a row ends, and the rest of the row slides down
+ * under it. "Ask" (asking true): the rows are already cut; one box of the first row is yellow and the box under it
+ * shows "?", and the child says which number it is: ten steps along the row is one step down.
  */
-export function TrackCutter({ from, count, ask, value, onChange, disabled, onSubmit, verdict }: {
-  from: number; count: number; ask: number; value: Cuts; onChange: (v: Cuts) => void; disabled: boolean; onSubmit?: () => void; verdict?: Verdict;
+export function TrackCutter({ from, count, mark, asking, value, onChange, disabled, onSubmit, verdict }: {
+  from: number; count: number; mark: number; asking: boolean; value: Cuts; onChange: (v: Cuts) => void; disabled: boolean; onSubmit?: () => void; verdict?: Verdict;
 }) {
   const rows = count / 10;
   const maxCuts = rows - 1;
   const at = trackLayout(count, value.at);
   const W = count * C, H = rows * C + (rows - 1) * ROW_GAP;
-  const done = value.at.length === maxCuts;
-  const hidden = ask + 10;
+  const done = asking && value.at.length === maxCuts;
+  const hidden = mark + 10;
   const finished = disabled && done && value.typed === String(from + hidden);
   const field = useRef<HTMLInputElement>(null);
   useEffect(() => {
@@ -60,7 +60,7 @@ export function TrackCutter({ from, count, ask, value, onChange, disabled, onSub
   }, [done, disabled, verdict]);
 
   const tap = (i: number) => {
-    if (disabled) return;
+    if (disabled || asking) return;
     if (value.at.includes(i)) onChange({ at: value.at.filter((c) => c !== i), typed: '' }); // join the rows back
     else if (i < count - 1 && value.at.length < maxCuts) onChange({ at: [...value.at, i].sort((a, b) => a - b), typed: '' });
   };
@@ -71,15 +71,15 @@ export function TrackCutter({ from, count, ask, value, onChange, disabled, onSub
       <div className="sm-scroll">
         <svg className="sm-pic sm-track" style={{ ['--n' as string]: count }} viewBox={`-3 -3 ${W + 6} ${H + 6}`} role="img" aria-label={`The numbers ${from} to ${from + count - 1} in ${value.at.length + 1} rows`}>
           {at.map((p, i) => (
-            <g key={i} className="sm-box tappable" style={{ transform: `translate(${p.col * C}px, ${p.row * (C + ROW_GAP)}px)` }} onClick={() => tap(i)}>
-              <rect width={C - 4} height={C - 4} x={2} y={2} rx={7} className={i === ask ? 'mark' : i === hidden ? 'ask' : value.at.includes(i) ? 'end' : ''} />
-              <text x={C / 2} y={C / 2 + 7} textAnchor="middle">{i === hidden && !finished ? '?' : from + i}</text>
+            <g key={i} className={`sm-box${asking ? '' : ' tappable cut'}`} style={{ transform: `translate(${p.col * C}px, ${p.row * (C + ROW_GAP)}px)` }} onClick={() => tap(i)}>
+              <rect width={C - 4} height={C - 4} x={2} y={2} rx={7} className={asking && i === mark ? 'mark' : asking && i === hidden ? 'ask' : !asking && value.at.includes(i) ? 'end' : ''} />
+              <text x={C / 2} y={C / 2 + 7} textAnchor="middle">{asking && i === hidden && !finished ? '?' : from + i}</text>
             </g>
           ))}
         </svg>
       </div>
       <p className={`sm-sum rg-after${done ? ' shown' : ''}`}>
-        <b className="sm-mark">{from + ask}</b><span className="q-op">↓</span>
+        <b className="sm-mark">{from + mark}</b><span className="q-op">↓</span>
         <input
           ref={field}
           className={`rg-field${verdict ? ` ${verdict}` : ''}${finished ? ' right' : ''}`}

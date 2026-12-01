@@ -396,6 +396,9 @@ input.np-cell:focus{ outline:none; box-shadow:0 0 0 4px var(--k-ink) inset; }
 input.np-cell:disabled{ opacity:1; -webkit-text-fill-color:currentColor; }
 input.np-cell.right{ background:#E3F8EA; box-shadow:0 0 0 4px var(--k-green) inset; color:var(--k-green-d); }
 input.np-cell.wrong{ box-shadow:0 0 0 4px #C9C5DD inset; animation:shake .4s ease-in-out; }
+/* cutting tasks (cut a row of numbers, split or cut a tower): the pointer is a pair of scissors, its tip at the cut */
+html[data-area="learn"]{ --cursor-cut:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='32' height='32' viewBox='0 0 32 32'><g fill='none' stroke-linecap='round'><path d='M21 12.5 3 19.5M21 19.5 3 12.5' stroke='white' stroke-width='5'/><circle cx='25' cy='10.5' r='4' stroke='white' stroke-width='5'/><circle cx='25' cy='21.5' r='4' stroke='white' stroke-width='5'/><path d='M21 12.5 3 19.5M21 19.5 3 12.5' stroke='%232B2A4C' stroke-width='2.4'/><circle cx='25' cy='10.5' r='4' stroke='%23D21F39' stroke-width='2.6'/><circle cx='25' cy='21.5' r='4' stroke='%23D21F39' stroke-width='2.6'/><circle cx='12.6' cy='16' r='1.3' fill='%232B2A4C' stroke='none'/></g></svg>") 4 16, pointer; }
+.sm .sm-box.cut, .tw-pic.cut .tw-block.tappable{ cursor:var(--cursor-cut); }
 /* make the hundred square: cut a track into rows, walk a counter on the square */
 .ex-answer:has(.sm){ align-self:stretch; flex:1; min-width:0; }
 .sm{ height:100%; min-height:0; width:100%; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:clamp(6px, 1.4vh, 14px); }

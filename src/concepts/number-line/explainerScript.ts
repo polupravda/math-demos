@@ -6,7 +6,7 @@ import type { Step } from '../../kid/Storyboard';
  *
  *   1. A number line from 0 to 20: every number has its place. 7 and 15 get markers; the one further along is
  *      greater, and the sign's open side faces it: 7 < 15.
- *   2. The line zooms out to 100: 64 lives between 60 and 70.
+ *   2. The line zooms out to 100: 64 is between 60 and 70.
  *   3. Every number goes into a box, in one long row (a number track). The row is cut after every ten and the
  *      pieces are stacked: the hundred square.
  *   4. On the square: one step right is one more, left one less; one step down is ten more, up ten less.
@@ -64,15 +64,15 @@ const range = (from: number, to: number, step = 1) => Array.from({ length: Math.
 export const STEPS: Step<Scene>[] = [
   // ----- the number line -----
   { say: 'This is a number line. Every number has its own place on it.', caption: 'Every number has its place.', change: () => {} },
-  { say: 'Seven lives here.', caption: '7', change: (s) => { s.markers.a.o = 1; }, small: true },
-  { say: 'And fifteen lives here, further along.', caption: '15', change: (s) => { s.markers.b.o = 1; }, small: true },
+  { say: 'Here is seven.', caption: '7', change: (s) => { s.markers.a.o = 1; }, small: true },
+  { say: 'And here is fifteen, further along.', caption: '15', change: (s) => { s.markers.b.o = 1; }, small: true },
   { say: 'The further along the line, the greater the number. Seven is less than fifteen.', caption: '7 is less than 15.', change: (s) => { s.labels.less.o = 1; } },
   { say: 'Fifteen is greater than seven. The open side of the sign always faces the greater number.', caption: '15 is greater than 7.', change: (s) => { s.labels.greater.o = 1; } },
   {
     say: 'Now let’s zoom out. The line goes all the way to one hundred!', caption: 'From 0 to 100',
     change: (s) => { s.line = { from: 0, to: 100, o: 1 }; s.markers.a.o = 0; s.markers.b.o = 0; s.labels.less.o = 0; s.labels.greater.o = 0; },
   },
-  { say: 'Where does sixty-four live? Between sixty and seventy, a little past the middle.', caption: '64 is between 60 and 70.', change: (s) => { s.markers.c.o = 1; } },
+  { say: 'Where is sixty-four? Between sixty and seventy, a little past the middle.', caption: '64 is between 60 and 70.', change: (s) => { s.markers.c.o = 1; } },
 
   // ----- from a track to the hundred square -----
   {

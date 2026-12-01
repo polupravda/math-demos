@@ -9,10 +9,11 @@ import { OneIcon, TenIcon } from '../../kid/icons';
  * sentence is written: "35 = 3 tens + 5 ones". Tapping a ten breaks it: its ten blocks slide over to the ones and
  * turn into ones. Tapping the ones, when there are at least ten of them, makes a ten.
  *
- * Doing what the task says isn't the point; seeing that the number doesn't change is. So once the tens are as asked,
- * a second sentence appears under the first, lined up with it, with the number left blank: "? = 2 tens + 15 ones".
- * The child works out how many blocks there are now and types it. After checking (or "Show me"), the blocks are
- * counted one ten and one block at a time, 10, 20, 21 … 35, and both sentences start with the same 35.
+ * Doing what the task says isn't the point; seeing that the number doesn't change is. But every task has one action,
+ * so the level comes in pairs of tasks. First the child changes the blocks ("act"). Then, in the next task, the blocks
+ * stand as they were left and a second sentence is written under the first, lined up with it, with the number blank:
+ * "? = 2 tens + 15 ones" ("ask"). The child types how many blocks there are now. After checking (or "Show me"), the
+ * blocks are counted one ten and one block at a time, 10, 20, 21 … 35, and both sentences start with the same 35.
  *
  * There are no buttons and no written instructions: the child taps the blocks themselves (a ten to break it, the ones
  * to make a ten), and only the blocks that can change answer a tap.
@@ -62,18 +63,23 @@ interface Props {
   target: number;
   /** Room to keep in the picture, so nothing jumps: the most tens and the most ones there can be. */
   room: { tens: number; ones: number };
+  /**
+   * The two kinds of task, one action each. "act": change the blocks (break a ten, or make one). "ask": the blocks
+   * have already been changed, and the child says how many there are now.
+   */
+  mode: 'act' | 'ask';
 }
 
 const Qty = ({ n, of }: { n: number; of: 'ten' | 'one' }) => (
   <span className="qty"><b>{n}</b>{of === 'ten' ? <TenIcon className="q-ten" /> : <OneIcon className="q-one" />}</span>
 );
 
-export default function RegroupInput({ value, onChange, disabled, onSubmit, verdict, start, target, room }: Props) {
+export default function RegroupInput({ value, onChange, disabled, onSubmit, verdict, start, target, room, mode }: Props) {
   const { blocks } = value;
   const t = blocks.tens.length, o = blocks.ones.length, n = t * 10 + o;
   const t0 = start.tens.length, o0 = start.ones.length;
   const breaking = target < t0;
-  const done = t === target;
+  const done = mode === 'ask' && t === target; // the second sentence and its answer field show in "ask" tasks only
   const field = useRef<HTMLInputElement>(null);
 
   // Counting, once the answer is in: the tens one at a time (10, 20 …), then the ones (21, 22 …).
@@ -111,8 +117,8 @@ export default function RegroupInput({ value, onChange, disabled, onSubmit, verd
   blocks.ones.forEach((id, k) => spots.push({ id, x: onesX + (k % 5) * U, y: H - (Math.floor(k / 5) + 1) * U, fill: UNIT[1], border: darken(UNIT[1]), ten: null, lit: t + k < counted }));
   spots.sort((a, b) => a.id - b.id); // the same order every time, so React keeps each block's element
 
-  const canBreak = !disabled && breaking && t > target;
-  const canMake = !disabled && !breaking && t < target && o >= 10;
+  const canBreak = mode === 'act' && !disabled && breaking && t > target;
+  const canMake = mode === 'act' && !disabled && !breaking && t < target && o >= 10;
   const set = (b: Regroup) => onChange({ blocks: b, typed: '' });
   const tap = (s: Spot) => {
     if (s.ten !== null && canBreak) set(breakTen(blocks, s.ten));

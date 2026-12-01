@@ -173,30 +173,42 @@ const line: ExerciseBlock = {
  * change it" in docs/design-decisions.md.
  */
 
-const CUT_SAY = {
-  first: 'Cut the long row after every ten: tap the box where a row ends. Then, which number goes in the question box?',
-  again: 'Which number goes in the question box?',
-};
 const WALK_SAY = { first: 'Move the counter to the answer. Use the arrows.', again: 'Where does the counter go?' };
 
-function cutQuestion(tens: 2 | 3, say: string): Question {
-  const t = int(0, 10 - tens);
-  const from = t * 10 + 1, count = tens * 10;
-  const ask = int(0, 9);
+/* One action per task: first cut the row (task 1), then, on the same rows, say which number is under the yellow box. */
+type CutTask = { tens: 2 | 3; from: number; mark: number };
+const cutTask = (tens: 2 | 3): CutTask => ({ tens, from: int(0, 10 - tens) * 10 + 1, mark: int(0, 9) });
+
+function cutQuestion({ tens, from, mark }: CutTask, asking: boolean): Question {
+  const count = tens * 10;
   const cuts = Array.from({ length: tens - 1 }, (_, k) => k * 10 + 9);
   const Input = (p: { value: Cuts; onChange: (v: Cuts) => void; disabled: boolean; onSubmit?: () => void; verdict?: 'right' | 'wrong' | null }) =>
-    <TrackCutter from={from} count={count} ask={ask} {...p} />;
+    <TrackCutter from={from} count={count} mark={mark} asking={asking} {...p} />;
+  if (!asking) {
+    return {
+      key: `cut-${from}-${count}`,
+      prompt: null, // the row of numbers is the whole task
+      say: 'Cut the long row after every ten.',
+      answer: {
+        kind: 'custom', initial: { at: [], typed: '' } as Cuts, Input,
+        ready: (v: Cuts) => v.at.length === tens - 1,
+        check: (v: Cuts) => v.at.length === cuts.length && v.at.every((c, k) => c === cuts[k]),
+        solution: { at: cuts, typed: '' } as Cuts,
+      },
+      explanation: 'Every row of ten ends with a number that ends in 0. Tap that box, and the rest of the row slides down under it.',
+    };
+  }
   return {
-    key: `cut-${from}-${count}`,
-    prompt: null, // the row of numbers is the whole task
-    say,
+    key: `cut-ask-${from}-${count}-${mark}`,
+    prompt: null,
+    say: 'Which number goes in the box with the question mark?',
     answer: {
-      kind: 'custom', initial: { at: [], typed: '' } as Cuts, Input,
-      ready: (v: Cuts) => v.at.length === tens - 1 && v.typed !== '',
-      check: (v: Cuts) => v.at.length === cuts.length && v.at.every((c, k) => c === cuts[k]) && Number(v.typed) === from + ask + 10,
-      solution: { at: cuts, typed: String(from + ask + 10) } as Cuts,
+      kind: 'custom', initial: { at: cuts, typed: '' } as Cuts, Input,
+      ready: (v: Cuts) => v.typed !== '',
+      check: (v: Cuts) => Number(v.typed) === from + mark + 10,
+      solution: { at: cuts, typed: String(from + mark + 10) } as Cuts,
     },
-    explanation: 'Every row ends with a number that ends in 0. Cut there, and the box under a number is ten more: ten steps along the row is one step down.',
+    explanation: 'The box under a number is ten more: ten steps along the row is one step down.',
   };
 }
 
@@ -232,6 +244,8 @@ function walkQuestion(ds: number[], say: string): Question {
   }
 }
 
+let lastCut: CutTask | null = null; // task 1 asks about the rows cut in task 0
+
 const make: ExerciseBlock = {
   id: 'make',
   title: 'Make the hundred square',
@@ -245,8 +259,8 @@ const make: ExerciseBlock = {
   ),
   generate: (i) => {
     switch (i) {
-      case 0: return cutQuestion(2, CUT_SAY.first);
-      case 1: return cutQuestion(3, CUT_SAY.again);
+      case 0: lastCut = cutTask(pick([2, 3] as const)); return cutQuestion(lastCut, false);
+      case 1: return cutQuestion(lastCut ?? cutTask(2), true);
       case 2: return walkQuestion([10], WALK_SAY.first);
       case 3: return walkQuestion([-10, 20], WALK_SAY.again);
       default: return walkQuestion([11, 12, 21, -11, 9, -9], WALK_SAY.again);
