@@ -5,7 +5,8 @@ import type { Step } from '../../kid/Storyboard';
  * docs/design-decisions.md, "Explainer animations").
  *
  *   1. A number line from 0 to 20: every number has its place. 7 and 15 get markers; the one further along is
- *      greater, and the sign's open side faces it: 7 < 15.
+ *      greater. Chomp (src/kid/Chomper.tsx) stands between them: its mouth, the sign, opens towards the greater
+ *      number: 7 < 15, then 15 > 7; for two numbers the same it shuts its mouth: 7 = 7.
  *   2. The line zooms out to 100: 64 is between 60 and 70.
  *   3. Every number goes into a box, in one long row (a number track). The row is cut after every ten and the
  *      pieces are stacked: the hundred square.
@@ -36,11 +37,14 @@ export interface Scene {
   cells: { x: number; y: number; o: number; hue: Hue }[];
 }
 
-/** Labels: fixed text in fixed places; a step only fades them in and out. */
-export const LABELS: { id: string; text: string; x: number; y: number; size: number }[] = [
-  { id: 'less', text: '7 < 15', x: 600, y: 120, size: 84 },
-  { id: 'greater', text: '15 > 7', x: 600, y: 210, size: 84 },
+/** Comparisons: a number, Chomp with its mouth as the sign, a number, in one place; a step only fades them in and out. */
+export const LABELS: { id: string; left: number; sign: '<' | '>' | '='; right: number }[] = [
+  { id: 'less', left: 7, sign: '<', right: 15 },
+  { id: 'greater', left: 15, sign: '>', right: 7 },
+  { id: 'equal', left: 7, sign: '=', right: 7 },
 ];
+/** Where the comparisons stand: Chomp's middle, and how far each number is from it. */
+export const COMPARE = { x: 600, y: 118, gap: 170, scale: 1, size: 92 };
 
 export const xOf = (v: number, line: Scene['line']) => LINE.x0 + ((v - line.from) / (line.to - line.from)) * (LINE.x1 - LINE.x0);
 
@@ -67,10 +71,12 @@ export const STEPS: Step<Scene>[] = [
   { say: 'Here is seven.', caption: '7', change: (s) => { s.markers.a.o = 1; }, small: true },
   { say: 'And here is fifteen, further along.', caption: '15', change: (s) => { s.markers.b.o = 1; }, small: true },
   { say: 'The further along the line, the greater the number. Seven is less than fifteen.', caption: '7 is less than 15.', change: (s) => { s.labels.less.o = 1; } },
-  { say: 'Fifteen is greater than seven. The open side of the sign always faces the greater number.', caption: '15 is greater than 7.', change: (s) => { s.labels.greater.o = 1; } },
+  { say: 'This is Chomp. Its mouth always opens towards the greater number.', caption: 'The mouth opens towards the greater number.', change: () => {} },
+  { say: 'Fifteen is greater than seven. The mouth still opens towards fifteen.', caption: '15 is greater than 7.', change: (s) => { s.labels.less.o = 0; s.labels.greater.o = 1; } },
+  { say: 'When both numbers are the same, Chomp shuts its mouth. Seven equals seven.', caption: '7 = 7', change: (s) => { s.labels.greater.o = 0; s.labels.equal.o = 1; s.markers.b.o = 0; } },
   {
     say: 'Now let’s zoom out. The line goes all the way to one hundred!', caption: 'From 0 to 100',
-    change: (s) => { s.line = { from: 0, to: 100, o: 1 }; s.markers.a.o = 0; s.markers.b.o = 0; s.labels.less.o = 0; s.labels.greater.o = 0; },
+    change: (s) => { s.line = { from: 0, to: 100, o: 1 }; s.markers.a.o = 0; s.markers.b.o = 0; s.labels.less.o = 0; s.labels.greater.o = 0; s.labels.equal.o = 0; },
   },
   { say: 'Where is sixty-four? Between sixty and seventy, a little past the middle.', caption: '64 is between 60 and 70.', change: (s) => { s.markers.c.o = 1; } },
 

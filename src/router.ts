@@ -7,6 +7,7 @@ import { explorations } from './explorations/registry';
  *   #learn          the Concepts page
  *   #learn/NAME     one concept: its playground and its blocks of exercises
  *   #learn/NAME/ID  one block's exercises
+ *   #learn/NAME/explain-ID  one of the concept's later explainers (the concept checks the id once it has loaded)
  *   #explore/NAME   one exploration (#explore alone opens the last one visited)
  *   #reference      the reference sheet of number characters
  *   #awards         the current player's awards
@@ -26,7 +27,7 @@ function resolve(hash: string): Route {
   if (section === 'learn') {
     const concept = concepts.find((c) => c.name === name && c.load);
     if (!concept) return { section: 'learn', page: null };
-    return concept.blocks.some((b) => b.id === block) ? { section: 'learn', page: name, block } : { section: 'learn', page: name };
+    return concept.blocks.some((b) => b.id === block) || /^explain-[a-z0-9-]+$/.test(block ?? '') ? { section: 'learn', page: name, block } : { section: 'learn', page: name };
   }
   if (section === 'explore') {
     const known = explorations.some((e) => e.name === name);

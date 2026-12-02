@@ -22,6 +22,8 @@ export interface BlockProgress {
 export interface ConceptProgress {
   /** Has the player watched the explainer? */
   played?: boolean;
+  /** The later explainers (ExtraExplainer ids) the player has started watching. */
+  seen?: string[];
   blocks: Record<string, BlockProgress>;
 }
 

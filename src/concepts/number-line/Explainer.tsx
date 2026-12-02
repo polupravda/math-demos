@@ -1,6 +1,7 @@
+import { ChomperBody } from '../../kid/Chomper';
 import { useStoryboard } from '../../kid/Storyboard';
 import StoryPlayer from '../../kid/StoryPlayer';
-import { CELL, LABELS, LINE, START, STAGE, STEPS, xOf, type Hue } from './explainerScript';
+import { CELL, COMPARE, LABELS, LINE, START, STAGE, STEPS, xOf, type Hue } from './explainerScript';
 
 /**
  * The first screen of "Number line and hundred square": an explainer animation (script in explainerScript.ts).
@@ -45,8 +46,13 @@ export default function Explainer({ onPlay }: { onPlay: () => void }) {
           })}
         </g>
 
+        {/* comparisons: a number, Chomp (its mouth is the sign), a number */}
         {LABELS.map((l) => (
-          <text key={l.id} className="story-text story-move" x={l.x} y={l.y} textAnchor="middle" fontSize={l.size} fill="#2B2A4C" style={{ opacity: scene.labels[l.id].o }}>{l.text}</text>
+          <g key={l.id} className="story-move" style={{ opacity: scene.labels[l.id].o }}>
+            <text className="story-text" x={COMPARE.x - COMPARE.gap} y={COMPARE.y + 30} textAnchor="middle" fontSize={COMPARE.size} fill="#2B2A4C">{l.left}</text>
+            <g transform={`translate(${COMPARE.x}, ${COMPARE.y}) scale(${COMPARE.scale})`}><ChomperBody sign={l.sign} /></g>
+            <text className="story-text" x={COMPARE.x + COMPARE.gap} y={COMPARE.y + 30} textAnchor="middle" fontSize={COMPARE.size} fill="#2B2A4C">{l.right}</text>
+          </g>
         ))}
 
         {/* The boxes: first a long track, then the hundred square. */}

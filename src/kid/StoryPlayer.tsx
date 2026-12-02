@@ -1,4 +1,11 @@
-import type { ReactNode } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { confetti } from '../awards/confetti';
+import { useProgress } from '../progress/ProgressContext';
+import UserIcon from '../users/UserIcon';
+import { StarIcon } from './icons';
+import { sfx } from './sound';
+
+const PRAISE = ['Great!', 'Super!', 'Brilliant!', 'Well done!', 'Wow!'];
 
 /** What the player needs from a running storyboard (useStoryboard in ./Storyboard.tsx). */
 export interface StoryControls {
@@ -15,13 +22,40 @@ export interface StoryControls {
 
 /**
  * The frame every explainer animation shares: the stage (a concept's own SVG drawing), the big Play button before the
- * start, the caption under the stage, and the controls (back, play/pause/again, skip, and a thin progress bar).
+ * start, the caption under the stage, and the controls (back, play/pause/again, skip, and a thin progress bar). When
+ * the story has played to its end, it's celebrated as a right answer is.
  */
 export default function StoryPlayer({ story, children }: { story: StoryControls; children: ReactNode }) {
+  const { user } = useProgress();
+  const stage = useRef<HTMLDivElement>(null);
+  // The end of the story is celebrated like a right answer (the chime, confetti, and the bubble with the player, a
+  // star and a word), but only when it has played through to the end, not when it's opened or stepped through.
+  const [done, setDone] = useState<string | null>(null);
+  const wasPlaying = useRef(false);
+  useEffect(() => {
+    if (story.ended && wasPlaying.current) {
+      setDone(PRAISE[Math.floor(Math.random() * PRAISE.length)]);
+      sfx('right');
+      const r = stage.current?.getBoundingClientRect();
+      if (r) confetti({ x: r.left + r.width / 2, y: r.top + r.height * 0.8, pieces: 70, power: 1.3 });
+    }
+    if (!story.ended) setDone(null);
+    wasPlaying.current = story.playing;
+  }, [story.ended, story.playing]);
+
   return (
     <div className="story">
-      <div className="story-stage">
+      <div className="story-stage" ref={stage}>
         {children}
+        {done && (
+          <div className="story-done" aria-live="polite">
+            <div className="ex-pop right">
+              <span className="fb-avatar" style={{ background: user.colour }}><UserIcon id={user.id} size={36} /></span>
+              <StarIcon size={38} className="fb-star" />
+              <b className="fb-word">{done}</b>
+            </div>
+          </div>
+        )}
         {story.index < 0 && (
           <button className="story-start" onClick={story.play} aria-label="Play">
             <svg viewBox="0 0 40 40" width="56" height="56" aria-hidden="true"><path d="M14 9 L32 20 L14 31 Z" fill="currentColor" strokeLinejoin="round" stroke="currentColor" strokeWidth="3" /></svg>

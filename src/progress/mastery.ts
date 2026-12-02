@@ -25,6 +25,13 @@ export const markPlayed = (p: UserProgress, concept: string): UserProgress =>
     ? p
     : { ...p, concepts: { ...p.concepts, [concept]: { ...(p.concepts[concept] ?? { blocks: {} }), played: true } } };
 
+/** Records that a later explainer of a concept has been watched (started). */
+export const markSeen = (p: UserProgress, concept: string, id: string): UserProgress => {
+  const c = p.concepts[concept] ?? { blocks: {} };
+  if (c.seen?.includes(id)) return p;
+  return { ...p, concepts: { ...p.concepts, [concept]: { ...c, seen: [...(c.seen ?? []), id] } } };
+};
+
 export const blockProgress = (p: UserProgress, concept: string, block: string): BlockProgress =>
   p.concepts[concept]?.blocks[block] ?? emptyBlock();
 

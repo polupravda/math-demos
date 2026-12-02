@@ -75,6 +75,24 @@ export interface ExerciseBlock {
   generate: (i: number) => Question;
 }
 
+/**
+ * An explainer animation that comes later in a concept, just before the levels that need it (docs/design-decisions.md,
+ * "Explainers before what they explain"). Its address is #learn/NAME/explain-ID; in the dock it stands with the
+ * concept's first explainer, left of the levels.
+ */
+export interface ExtraExplainer {
+  id: string;
+  /** For grown-ups (tooltips, the parent overview). */
+  title: string;
+  /** The id of the level it comes before. */
+  before: string;
+  Playground: ComponentType<{ onPlay: () => void }>;
+  /** Every line it says, for the recording script. */
+  narration: string[];
+  /** Its picture in the dock. */
+  thumb: ReactNode;
+}
+
 /** What a concept's lazily loaded module provides. */
 export interface ConceptModule {
   /** The concept's first screen, filling it: today an explainer animation (see src/kid/Storyboard.tsx). */
@@ -85,4 +103,6 @@ export interface ConceptModule {
   playThumb: ReactNode;
   /** In order of difficulty; the last one is the stretch. */
   blocks: ExerciseBlock[];
+  /** Explainers that come later, each before the level it prepares. */
+  explainers?: ExtraExplainer[];
 }

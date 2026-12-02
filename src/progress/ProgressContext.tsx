@@ -1,7 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { newAwards, settleAwards, type Award } from '../awards/awards';
 import { userById, type User, type UserId } from '../users/users';
-import { finishRound as applyRound, markPlayed, recordTask, type RoundOutcome } from './mastery';
+import { finishRound as applyRound, markPlayed, markSeen, recordTask, type RoundOutcome } from './mastery';
 import { clearProgress, loadActiveUser, loadProgress, saveActiveUser, saveProgress } from './storage';
 import { emptyProgress, type UserProgress } from './types';
 
@@ -18,6 +18,8 @@ interface ProgressApi {
   finishRound: (concept: string, block: string, checked: number[]) => RoundOutcome & { awards: Award[] };
   /** Records that the player watched a concept's explainer. */
   played: (concept: string) => void;
+  /** A later explainer of a concept has been started. */
+  watched: (concept: string, id: string) => void;
   /** Wipes the current player's progress and awards. */
   reset: () => void;
   /** Wipes a player's progress and awards (the parent overview does this for a child). */
@@ -93,6 +95,7 @@ export function ProgressProvider({ children }: { children: ReactNode }) {
       return { ...outcome, progress: latest.current, awards };
     },
     played: (concept) => { if (!latest.current.concepts[concept]?.played) commit(markPlayed(latest.current, concept)); },
+    watched: (concept, id) => { if (!latest.current.concepts[concept]?.seen?.includes(id)) commit(markSeen(latest.current, concept, id)); },
     reset: () => {
       clearProgress(userRef.current);
       const p = emptyProgress();

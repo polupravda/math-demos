@@ -699,7 +699,7 @@ input.pyr-cell.wrong{ box-shadow:0 0 0 4px #C9C5DD inset; animation:shake .4s ea
 .parent-card h2, .parent-section-title{ margin:0 0 10px; font-size:22px; font-weight:600; }
 .parent-section-title{ margin:28px 0 10px; }
 .parent-links{ margin:0; padding-left:20px; }
-.parent-links a, .parent-blurb a{ color:#1E6FD9; }
+.parent-links a, .parent-blurb a, .parent-explainers a{ color:#1E6FD9; }
 .parent-kids{ display:grid; grid-template-columns:repeat(auto-fit, minmax(300px, 1fr)); gap:16px; }
 .parent-kid{ display:flex; gap:14px; align-items:flex-start; }
 .parent-kid-icon{ width:56px; height:56px; flex:none; border-radius:50%; display:flex; align-items:center; justify-content:center; }
@@ -724,6 +724,7 @@ input.pyr-cell.wrong{ box-shadow:0 0 0 4px #C9C5DD inset; animation:shake .4s ea
 .parent-topic{ margin-top:22px; scroll-margin-top:12px; }
 .parent-topic h3{ margin:0; font-size:26px; font-weight:600; padding-left:12px; border-left:6px solid var(--topic); }
 .parent-blurb{ margin:6px 0 12px; color:var(--k-muted); max-width:60em; }
+.parent-explainers{ margin:-6px 0 12px; color:var(--k-muted); font-size:15px; }
 .parent-muted{ color:var(--k-muted); }
 .parent-level{ background:var(--k-white); border-radius:24px; padding:16px 18px 18px; margin:0 0 14px; box-shadow:0 0 0 2px var(--k-line) inset; }
 .parent-level > header{ display:flex; align-items:flex-start; gap:12px; flex-wrap:wrap; }
@@ -1014,3 +1015,31 @@ html[data-area="learn"]:has(.held){ cursor:grabbing; user-select:none; -webkit-u
 /* planned: not built yet, so it can't be opened */
 .parent-plan-stage li.planned > span{ color:#A9A6BF; background:var(--k-soft); box-shadow:0 0 0 1.5px var(--k-line) inset; cursor:not-allowed; }
 .parent-plan-stage li.mixed > *{ box-shadow:0 0 0 1.5px #C9C5DD inset; outline:1.5px dashed #C9C5DD; outline-offset:-4px; }
+
+/* ---------- explainers in the dock (src/practice/ConceptView.tsx) ---------- */
+/* Every explainer stands left of the divider, the first one and then the later ones in the order they come, each
+   with a small play mark so it reads as something to watch. A later one is grey and locked until its level opens. */
+.dock-play{ position:absolute; top:0; left:0; width:24px; height:24px; border-radius:50%; background:var(--k-ink); box-shadow:0 0 0 3px var(--k-white); }
+.dock-play::after{ content:""; position:absolute; left:9px; top:6px; border-style:solid; border-width:6px 0 6px 9px; border-color:transparent transparent transparent #fff; }
+.dock-item.later .dock-thumb{ display:flex; align-items:center; justify-content:center; border-radius:22px; background:#FFF3E3; box-shadow:0 0 0 3px var(--k-line) inset; overflow:hidden; }
+.dock-item.later .dock-thumb > *{ transform:scale(.8); }
+.dock-item.later .thumb-num{ font-size:19px; white-space:nowrap; }
+.dock-item.play.locked .dock-thumb, .dock-item.play.locked .dock-play{ opacity:.45; filter:grayscale(.9); }
+.dock-item.play.locked{ cursor:default; }
+/* a contents entry reached from the chapter map stops a little below the top */
+.parent-contents-topic{ scroll-margin-top:16px; }
+/* the chapter list: explainers in their place among the levels, with a play mark; logic levels with a bulb */
+.parent-contents-play{ position:relative; display:inline-block; width:17px; height:17px; vertical-align:-3px; border-radius:50%; background:var(--topic); }
+.parent-contents-play::after{ content:""; position:absolute; left:6.5px; top:4.5px; border-style:solid; border-width:4px 0 4px 6px; border-color:transparent transparent transparent #fff; }
+.parent-contents-levels li.explainer a{ color:var(--k-muted); font-style:italic; }
+.parent-contents-bulb{ margin-left:5px; vertical-align:-2px; }
+
+/* the end of an explainer: the same bubble as a right answer (avatar, star, word), in the stage's bottom-right corner,
+   towards the "let's practise" arrow, so it stays clear of the drawing and points the way on */
+.story-done{ position:absolute; right:18px; bottom:6px; pointer-events:none; z-index:2; }
+.story-done .ex-pop{ position:relative; right:auto; bottom:auto; }
+/* A dock wider than the screen scrolls from its first item: centring with justify-content would push the first items
+   off the left edge, out of reach. Auto margins centre it when it fits and let it scroll when it doesn't. */
+.dock{ justify-content:flex-start; }
+.dock > :first-child{ margin-left:auto; }
+.dock > :last-child{ margin-right:auto; }
