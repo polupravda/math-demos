@@ -1,5 +1,5 @@
 /*
- * The service worker that lets Moving Maths work offline (see "Working offline" in docs/design-decisions.md).
+ * The service worker that lets KitPeak work offline (see "Working offline" in docs/design-decisions.md).
  * This is a template: the build (vite.config.ts, `offline`) fills in the version and the two lists of files below and
  * writes it to dist/sw.js, so every build has its own version and the browser picks up a new release.
  *

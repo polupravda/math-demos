@@ -20,7 +20,7 @@ export default function TopBar({ route }: { route: Route }) {
   return (
     <header className="topbar">
       <a className="brand" href="#learn">
-        Moving <em>Maths</em>
+        Kit<em>Peak</em>
       </a>
       <nav className="sections" aria-label="Sections">
         <a href="#learn" {...current(route.section === 'learn')}>Concepts</a>

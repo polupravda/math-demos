@@ -1,15 +1,15 @@
 # Design decisions
 
-This file records the decisions behind Moving Maths and the reasons for them, so that anyone continuing the work (people or AI assistants) has the context. Newest decisions come first within each section. When you change one of these decisions, update this file in the same change.
+This file records the decisions behind KitPeak and the reasons for them, so that anyone continuing the work (people or AI assistants) has the context. Newest decisions come first within each section. When you change one of these decisions, update this file in the same change.
 
 ## 1. The product
 
-**Moving Maths has two sections.**
+**KitPeak has two sections.**
 
 - **Concepts** (`#learn`) teach one idea each to young children. They are the main product and where new work goes.
 - **Explorations** (`#explore/NAME`) are the original eight visual maths and physics demos, made for older learners and adults.
 
-The name "Moving Maths" comes from "maths you can move": you move blocks in Concepts, and the visuals move in Explorations. The text uses British spelling ("maths", "colour", "practise" as a verb).
+The app is called **KitPeak** (2026-12-02; it was called Moving Maths before, and the owner renamed it). The logo and the favicon are to become a planet; the proposals are still being chosen. The browser storage keys and the offline caches keep their old `moving-maths` and `mm-` names on purpose: renaming them would lose every child's progress. The text uses British spelling ("maths", "colour", "practise" as a verb).
 
 **The two sections look different on purpose.** The child-friendly redesign applies to Concepts only. Explorations keep their original design, top bar and dark mode. The owner asked for this explicitly ("keep Explorations as it is"). Don't restyle them as part of Concepts work.
 
@@ -64,6 +64,7 @@ The target user is **a primary school child who isn't good at reading yet**, pla
   - *Take it back to ten*: drag blocks away; the ten's blocks can only be picked up once the ones are gone.
 
   This replaces the scissors pointer of the cutting tasks (2026-11-30): with dragging, nothing is cut any more.
+- **App icon (2026-12-02).** The favicon (`public/favicon.svg`) is the logo's three toy blocks (yellow on top, coral and teal under it, tilted as in the top bar), each with a darker edge and a small highlight, on a transparent background so it works on light and dark browser tabs. The home-screen icons are the same blocks on white: `apple-touch-icon.png` (180), `icon-192.png`, `icon-512.png`, and `icon-maskable-512.png` with extra margin for Android's round and squircle masks (all listed in `manifest.webmanifest`). They replace the old dark icon left over from the Explorations.
 - **Icons.** `src/kid/icons.tsx` holds colourful inline SVGs: ten-stick, cube, speaker, star, lock, trophy, bulb, hammer, scale and others.
   - The **ten-stick** (white with Ten's red outline) stands for "tens" and the **red cube** (One) for "ones" everywhere. They are the core vocabulary of the picture equations.
 - **Players** are drawn as colour faces (`src/users/UserIcon.tsx`): a ginger cat on pink and a brown hedgehog on blue, and the parent as a yellow bird on teal. The Explorations top bar keeps the old white line icons (`variant="line"`).

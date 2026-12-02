@@ -13,7 +13,7 @@ import react from '@vitejs/plugin-react';
 function offline(): Plugin {
   let outDir = 'dist';
   return {
-    name: 'moving-maths-offline',
+    name: 'kitpeak-offline',
     apply: 'build',
     configResolved(config) { outDir = config.build.outDir; },
     closeBundle() {

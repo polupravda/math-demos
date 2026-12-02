@@ -2,7 +2,7 @@
 
 Status: **draft for review** (2026-11-30; the spiral and mixed chapters added 2026-12-02). In the Levels column, ▶ marks a later explainer, placed before the level it prepares. Built so far: *Place value* (P1.1), *Number line and hundred square* (P1.2), *Part-whole and fact families* (P1.3), *Crossing ten* (P1.4), the first mixed chapter, *Mixed: numbers to 20 and 100* (P1.M1), and *Adding and subtracting within 100* (P1.5).
 
-This plan lists the Concepts Moving Maths will teach, in order, and what each one shows and asks. It follows the **Singapore Primary Mathematics Syllabus (2021, updated October 2025)** from **Primary 1** to the end of **Primary 4**, where fractions are complete as far as mixed numbers, improper fractions, fraction of a set and decimals. It covers all strands: number, measurement, geometry and statistics.
+This plan lists the Concepts KitPeak will teach, in order, and what each one shows and asks. It follows the **Singapore Primary Mathematics Syllabus (2021, updated October 2025)** from **Primary 1** to the end of **Primary 4**, where fractions are complete as far as mixed numbers, improper fractions, fraction of a set and decimals. It covers all strands: number, measurement, geometry and statistics.
 
 **Starting point.** The child can already count to 100 and add within 10. So there is no pre-school stage, and P1 skips counting, reading numbers and bonds to 10; it starts with place value and with adding across ten.
 

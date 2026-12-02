@@ -1,6 +1,6 @@
-# Moving Maths
+# KitPeak
 
-Maths you can move. A React + TypeScript app built with Vite, with two sections.
+A children's maths app, built with React, TypeScript and Vite. It has two sections.
 
 - **Concepts** teach one idea each. A concept opens with an explainer animation, followed by a series of exercises. Address: `#learn/NAME`.
 - **Explorations** are visual demos of maths and physics ideas. Address: `#explore/NAME`.

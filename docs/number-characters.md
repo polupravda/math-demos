@@ -2,7 +2,7 @@
 
 # Number characters
 
-Moving Maths shows numbers as **number characters**: shapes made of unit blocks, one block per unit, each number with its own colours and arrangement. The designs follow the bodies of the characters in the BBC cartoon *Numberblocks*: the colours and the arrangement of blocks only. We don't draw faces, eyes, arms or any other attributes.
+KitPeak shows numbers as **number characters**: shapes made of unit blocks, one block per unit, each number with its own colours and arrangement. The designs follow the bodies of the characters in the BBC cartoon *Numberblocks*: the colours and the arrangement of blocks only. We don't draw faces, eyes, arms or any other attributes.
 
 The library is in `src/characters/`. This document lists every number from 1 to 100. Of these, 62 are **featured**, drawn the way the character appears in the show, and 38 are **derived** from the tens-and-ones rule. They are the numbers the show never gives a character of their own.
 

@@ -1,4 +1,4 @@
-# Moving Maths
+# KitPeak
 
 A children's maths app (Vite + React + TypeScript), deployed to GitHub Pages from `main`.
 

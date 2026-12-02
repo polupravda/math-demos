@@ -34,6 +34,7 @@ function fromVersion1(old: V1): UserProgress {
  * (private windows, blocked site data), so every read and write is guarded and the app works without it,
  * just without remembering anything.
  */
+// The app's old name (it is KitPeak now). Keep it: a new prefix would lose every child's saved progress.
 const PREFIX = 'moving-maths';
 const progressKey = (id: UserId) => `${PREFIX}:progress:${id}`;
 const USER_KEY = `${PREFIX}:user`;

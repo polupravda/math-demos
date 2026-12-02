@@ -14,7 +14,7 @@ import ParentPage from './parent/ParentPage';
 import { useProgress } from './progress/ProgressContext';
 import { toHash, useRoute } from './router';
 
-const SITE = 'Moving Maths';
+const SITE = 'KitPeak';
 
 export default function App() {
   const route = useRoute();

@@ -17,11 +17,11 @@ export default function KidTopBar({ route }: { route: Route }) {
 
   return (
     <header className="ktop">
-      <a className="klogo" href="#learn" aria-label="Moving Maths: home">
+      <a className="klogo" href="#learn" aria-label="KitPeak: home">
         <span className="klogo-blocks" aria-hidden="true"><i /><i /><i /></span>
         <span className="klogo-word" aria-hidden="true">
-          Moving{' '}
-          {'Maths'.split('').map((ch, i) => <b key={i} style={{ color: RAINBOW[(i * 2) % 7] }}>{ch}</b>)}
+          Kit
+          {'Peak'.split('').map((ch, i) => <b key={i} style={{ color: RAINBOW[(i * 2) % 7] }}>{ch}</b>)}
         </span>
       </a>
 
