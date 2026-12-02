@@ -1,6 +1,6 @@
 # Curriculum plan
 
-Status: **draft for review** (2026-11-30). Built so far: *Place value* (P1.1), *Number line and hundred square* (P1.2), *Part-whole and fact families* (P1.3) and *Crossing ten* (P1.4).
+Status: **draft for review** (2026-11-30; the spiral and mixed chapters added 2026-12-02). Built so far: *Place value* (P1.1), *Number line and hundred square* (P1.2), *Part-whole and fact families* (P1.3) and *Crossing ten* (P1.4).
 
 This plan lists the Concepts Moving Maths will teach, in order, and what each one shows and asks. It follows the **Singapore Primary Mathematics Syllabus (2021, updated October 2025)** from **Primary 1** to the end of **Primary 4**, where fractions are complete as far as mixed numbers, improper fractions, fraction of a set and decimals. It covers all strands: number, measurement, geometry and statistics.
 
@@ -20,6 +20,7 @@ Three threads run through every Concept:
 - **No "digit" in tasks (2026-12-01).** Tasks and their explanations don't use the word *digit*: children this age think in amounts, not in how a number is written. Say it in tens and ones ("one more ten; the ones stay the same"), or show it. Clues are about amounts and position ("I have 6 ones", "I'm between 20 and 30"), never digit sums or digit changes. Where a later Concept needs the idea (digit sums in the 9 table, P3), it gets its own picture first.
 - **Show it before you change it.** When a Concept changes something the child already knows (a ten becomes ten ones, a whole becomes equal parts, an array turns round), the change comes first as an **interactive picture** the child works with their own hands, and only then as a question in numbers. Place value's *Break a ten, make a ten* comes before "45 is 3 tens and how many ones?". Each Concept's "Levels" column names these interactive levels. Doing the change isn't the end of the task: the child then says what came of it (how many blocks there are now, what the other part is), so the point ("it's still 35") can't be missed. The instruction is spoken only the first time in a round.
 - **Pattern before numbers (2026-12-01).** A child can't take in two hard things at once, such as sums past ten *and* an equation whose two sides are both sums. So a pattern is met first with a star for a number we don't know (★ + 5 ○ ★ + 4, then ★ − 5 = ★ − 4 − ?), so there's nothing to work out but the pattern; then with easy numbers the child already knows (10 − 4 = 10 − 3 − ?); and only then with the Concept's new numbers. Each Concept's "Levels" column names its star levels.
+- **A spiral, not a line (2026-12-02).** Every Concept builds on named earlier Concepts and uses only what they taught; every big idea comes back later a step higher (bigger numbers, a new setting, combined with another idea); and a **mixed chapter** after every few Concepts brings the earlier ones together, interleaved. Details in §6.
 - **The shape of a Concept.** An explainer animation, then levels of exercises, easiest first: concrete → pictorial → abstract. Then a **Predict** level, a **Puzzle** level in the Concept's own puzzle style, and the stretch. Two **logic levels** (a starters level and its puzzle level) are scattered among them (§4).
 - **One hard thing at a time (2026-12-02).** A logic puzzle makes the logic the new thing and uses the simplest version of the Concept's maths; a task that practises new maths keeps its logic plain. Never both new at once.
 - **Same rules as today.** Picture prompts, every task read aloud, typed answers by default, at least three options for multiple choice, only the first try counts.
@@ -176,15 +177,18 @@ Each stage lists its Concepts in teaching order. For each: the syllabus content,
 | P1.2 | **Number line and hundred square** *(built)* | Whole numbers 1.4–1.6 | A number line from 0 to 20: the further along, the greater (7 < 15, 15 > 7); it zooms out to 100 (64 is between 60 and 70); every number goes in a box, and the long row is cut after every ten and stacked into the hundred square; right/left is 1 more/less, down/up is 10 more/less; counting in 10s, 5s and 2s lights up columns | Greater or less? (< = >, greatest and least of three) · *seesaw starters* (logic) · where on the line? (read an arrow, tap where a number goes) · **make the hundred square** (interactive: cut a number track after every ten; walk a counter on the square, one step down is 10 more) · the hundred square (pieces, counting on and back, find the wrong number) · *seesaws* (logic) | Which ten is closer? (or right in the middle), estimate on an unmarked line, who am I? (same column, between two tens) · number paths | Neighbours, square and triangular (stretch) |
 | P1.3 | **Part-whole and fact families** *(built)* | Add/sub 2.1–2.3 | Seven splits into two parts, three and four; the number bond; each fact acted out: 3 + 4 = 7, 4 + 3 = 7, 7 − 3 = 4, 7 − 4 = 3; a cup hides a part | **Split the tower** (interactive) · missing part · *balance starters* (logic) · **turn it around, take it away** (interactive) · fact families · *cup balances* (logic) · **cut it to size** (interactive: the taller tower cut down to the shorter one's height) · how many more? (towers, then bar models) | What's under the cup?, which sign without working it out · pyramid starters (bricks that hold blocks), then number pyramids (bond dots later) | Bonds |
 | P1.4 | **Crossing ten: adding and subtracting within 20** *(built)* | Add/sub 2.4, 2.7 | Make ten: 8 + 5 → 8 + 2 + 3 = 10 + 3, and back: 13 − 5 → 13 − 3 − 2 = 10 − 2. Then 13 stands as 6 + 7, a near double: 6 + 6 + 1 | **Fill the ten** (interactive: drag blocks into a ten frame) · *star sums* (★ + 5 = ★ + 2 + ?, then easy numbers) · make ten · *ten line starters* (logic) · **take it back to ten** (interactive: the ones go first, then blocks of the ten) · *star take-aways* (★ − 5 = ★ − 4 − ?, then 10 − 4 = 10 − 3 − ?) · back to ten · **one more than a double** (interactive: drag off the block that sticks out) · doubles and near doubles (the split with small numbers first; halves) · add three numbers · *ten lines* (logic: magic lines that make ten) | More, less or equal? · trail starters, then operation trails | Double and half |
+| P1.M1 | **Mixed: numbers to 20 and 100** (spiral) | Review: whole numbers 1.2, 1.4–1.6; add/sub 2.1–2.4, 2.7 | One number seen four ways: 13 stands as a ten and three ones (place value), at its place on the line, as two parts in a bond, and as 8 + 5 that fills a ten | Teen numbers are ten and some more (P1.1 + P1.3: 16 = 10 + ?) · sums on the line (P1.2 + P1.4: where does 8 + 5 land? more than 12?) · missing parts across ten (P1.3 + P1.4: 13 = 8 + ?, fact families of 8, 5, 13) · tens make tens (P1.1 + P1.3: 70 = 40 + ?) · mixed rounds (one task from each chapter, interleaved) | Logic returns with harder maths: cup balances to 20, pattern trains that jump by 9 or 11 | — |
 | P1.5 | **Adding and subtracting within 100** | Add/sub 2.5–2.7 | Adding tens moves down the hundred square; renaming 10 ones into a ten | 2-digit + ones · + tens · column method with renaming | Could that be right? · pyramids with 2-digit numbers, cross sums | Partners to 100 (stretch) |
 | P1.6 | **Equal groups and arrays** | Mult/div 3.1–3.4 | 12 arranges itself into every rectangle it can make; 13 tries and can only make one row | Count equal groups · arrays · share equally · group | Will it work? · cut into rectangles | Arrays |
 | P1.7 | **Money: cents and dollars** | Money 1.1 | Coins line up and are counted on, largest first | Count coins · count notes · enough to buy? | Could that be right? · coin puzzles | — |
 | P1.8 | **Length in centimetres** | Length 1.1–1.4 | A ruler is a number line made of 1-cm cubes | Measure · compare · draw a line | Before you measure · measure maze | — |
 | P1.9 | **Telling the time** | Time 2.1–2.4 | The long hand counts in 5s around the clock; 60 minutes go once around | Read the clock · am or pm? · an hour later, half an hour later | Where will the long hand be in 20 minutes? | 60 (minutes), 12 (hours) |
+| P1.M2 | **Mixed: measuring and money** (spiral) | Review: add/sub 2.5–2.7, money, length, time | A ruler, a row of coins and a clock face are all number lines: counting on in 1s, 5s and 10s | Add lengths and prices within 100 (P1.5 + P1.7, P1.8) · count on in 5s on the clock and in coins (P1.2 + P1.7 + P1.9) · how many more cm or cents? (P1.3 + P1.8) · equal groups of coins (P1.6 + P1.7) · mixed rounds | Could that be right? · measure maze with renaming | — |
 | P1.10 | **2D shapes** | Geometry 1.1–1.4 | Shapes join into pictures and come apart; two half circles make a circle | Classify · which shapes make the picture? · copy on a dot grid | Odd one out · grow the regions, turn maze | Half and quarter (picture) |
 | P1.11 | **Picture graphs** | Statistics 1.1 | Votes become a picture graph | Read · most and least · how many more? | Before you count, which is most? | — |
 | P1.12 | **Sorting and Venn diagrams** (BA) | — | Numbers walk into circles: the even ones here, the ones bigger than 10 there, both in the middle | Sort by one rule · by two rules · find the rule | Which circle will 64 go in? · sort into circles | Even or odd (preview) |
 | P1.13 | **Problem solving: act it out** (BA) | Heuristics | Children line up and move; the picture answers "who is 3rd?" | Position and order · directions (left, right, up, down) | Who's where?, turn maze | — |
+| P1.M3 | **Mixed: Primary 1** (spiral) | Review of P1 | The year's characters meet again: 12 as tens and ones, as 6 + 6, as 3 rows of 4, as 12 cm, as 12 o'clock | One level per strand (numbers, adding and subtracting, equal groups, measures, shapes and data) · mixed rounds across all of P1 | A stumper from each P1 puzzle and logic style | — |
 
 ### Stage P2 (syllabus Primary 2)
 
@@ -195,16 +199,19 @@ Each stage lists its Concepts in teaching order. For each: the syllabus content,
 | P2.3 | **Adding and subtracting to 1000** | Add/sub 2.1–2.2 | Column method with renaming, shown with hundreds, tens and ones | Mental + ones/tens/hundreds · column method | More, less or equal?, could that be right? · cage sudoku (sums) | — |
 | P2.4 | **Times tables of 2, 5 and 10** | Mult/div 3.1, 3.4–3.5 | Skip-counting builds towers; the 5 table ends in 5, 0, 5, 0; the 10 table is all tens | Count in steps · facts · missing factor | Predict the next · skip-counting path | Times-table homes |
 | P2.5 | **Times tables of 3 and 4; × and ÷ together** | Mult/div 3.1–3.5 | The 4 table is the 2 table doubled; 3 × 4 turns into 4 × 3; division undoes multiplication; word problems drawn as bar models | Facts · fact families (× ÷) · word problems with models | What stays the same? · group the numbers, balance puzzles | Square numbers seen in the tables (4, 9, 16, 25, 100) |
+| P2.M1 | **Mixed: numbers to 1000 and the first tables** (spiral) | Review: whole numbers, add/sub, ×/÷ 3.1–3.5 | Renaming a ten as ten ones (P1.1) becomes renaming a hundred as ten tens | Renaming across hundreds (P1.1 → P2.1, P2.3) · odd and even sums and tables (P2.2 + P2.4) · bar models for + and × (P1.3 + P2.5) · mixed rounds | Cup balances with groups (3 cups of a colour), trains that count in 2s, 5s, 10s | Hundreds, tens and ones |
 | P2.6 | **Fractions of a whole** | Fractions 1.1–1.3 | A number character splits into equal parts; ½, ⅓, ¼ of a shape and of a bar; unequal parts don't count | Name the fraction · equal or not? · compare unit fractions · compare like fractions | Which piece is bigger? · fraction pairs | Fraction-friendly (12, 24) |
 | P2.7 | **Adding like fractions** | Fractions 2.1 | ¼ + 2⁄4: the quarters join; the bottom number stays the same | Add and subtract like fractions within one whole | More, less or equal to one whole? · fraction pairs | — |
 | P2.8 | **Money: dollars and cents** | Money 1.1–1.4 | $3.45 is 3 dollars and 45 cents, written with a point | Read and write · compare · convert to cents | Enough to buy? · coin puzzles | 100 (cents in a dollar) |
 | P2.9 | **Length, mass and volume** | Measurement 1.1–1.3 | A metre is 100 cm; a balance tips towards the heavier side; jugs pour into litres | Measure · choose the unit · compare and order | Before you measure · balance puzzles, measure maze | 100, 1000 (real-world jobs) |
 | P2.10 | **Time to the minute** | Time 2.1–2.3 | Between the 5s the minutes tick one by one; 1 h 20 min = 80 min | Read to the minute · convert hours and minutes | Where will the hands be? | 60 |
+| P2.M2 | **Mixed: parts, money and measures** (spiral) | Review: fractions, money, measurement, time | Part-whole again: a whole cut into equal parts, a dollar into cents, a metre into centimetres, an hour into minutes | Fractions of a shape and of a bar (P2.6 + P1.3) · dollars and cents as tens and ones of money (P2.8 + P1.1) · convert units with the 10 and 5 tables (P2.9, P2.10 + P2.4) · mixed rounds | Which piece is bigger? · fraction pairs with money | — |
 | P2.11 | **Patterns with shapes** | Geometry 1.1 | Patterns change by size, shape, colour, turn | Continue · find the rule · complete | Predict the next · continue the pattern, odd one out | — |
 | P2.12 | **3D shapes** | Geometry 2.1 | 8 blocks build a 2 × 2 × 2 cube; 27 a 3 × 3 × 3; shapes roll or slide | Name · classify · which shape is it? | Will it work? (can 12 make a cube?) | Cube numbers |
 | P2.13 | **Picture graphs with scales** | Statistics 1.1 | One picture stands for 2 (then 5, 10) | Read with scales · compare | Before you count, which is most? | — |
 | P2.14 | **Problem solving: guess and check, work backwards** (BA) | Heuristics | A mystery machine takes a number, adds 5 and doubles it; out comes 30. Run it backwards | Guess and check · work backwards · bar models | Could that be right? · operation trail backwards | — |
 | P2.15 | **Problem solving: organised lists and patterns** (BA) | Heuristics | All the ways to pay 10¢, listed in order so none is missed; handshakes for 2, 3, 4 children, then the pattern | Organised lists · solve a simpler problem · find the pattern | Predict the next (how many for 6?) · coin puzzles | Triangular numbers (handshakes) |
+| P2.M3 | **Mixed: Primary 2** (spiral) | Review of P2 | — | One level per strand · mixed rounds across P1 and P2 (P1 tasks with P2 numbers) | A stumper from each style | — |
 
 ### Stage P3 (syllabus Primary 3)
 
@@ -215,16 +222,19 @@ Each stage lists its Concepts in teaching order. For each: the syllabus content,
 | P3.3 | **Times tables of 6, 7, 8 and 9** | Mult/div 3.1–3.2, 3.5 | The 9 table's digits add to 9; the 6 table is the 3 table doubled; squares on the diagonal of the table | Facts · patterns in the table · missing factor | Predict the next · cage sudoku (products) | Times-table homes, digit facts, squares |
 | P3.4 | **Division with remainder** | Mult/div 3.3 | 13 shared by 4: 3 each and 1 left over; odd numbers have 1 left when shared by 2 | Share with remainder · what's left over? | Will it work? (shares equally or not) · group the numbers | Factor preview |
 | P3.5 | **Multiplying and dividing on paper** | Mult/div 3.4 | 3 × 214 as 3 hundreds, 3 tens, 3 × 4 ones in an array | Up to 3 digits by 1 digit | Could that be right? (estimate first) · cross sums with products | — |
+| P3.M1 | **Mixed: numbers to 10 000 and all the tables** (spiral) | Review: whole numbers, four operations | The make-ten strategy (P1.4) returns as make a hundred, make a thousand | Mental strategies with tables (P3.2 + P3.3) · remainders on the number line (P3.4 + P1.2) · estimate with the nearest ten (P1.2's *which ten is closer?*), then work on paper (P3.5) · mixed rounds | Cage sudoku with products, trails with × and ÷ | — |
 | P3.6 | **Equivalent fractions** | Fractions 1.1–1.4 | A fraction wall: ½ = 2⁄4 = 3⁄6; cutting pieces smaller doesn't change the amount | Find equivalents · simplest form · compare unlike fractions | Which piece is bigger?, what stays the same? · fraction pairs | Fraction families |
 | P3.7 | **Adding related fractions** | Fractions 2.1 | ½ + ¼: change ½ into quarters first | Add and subtract related fractions within one whole | More, less or equal to one whole? · fraction pairs | — |
 | P3.8 | **Money sums** | Money 1.1 | Change from $10 by counting on | Add and subtract money | Enough to buy? · coin puzzles | — |
 | P3.9 | **Units and conversions** | Measurement 1.1–1.3 | 1 km = 1000 m; 2 m 35 cm = 235 cm | Compound units · convert | Before you measure · measure maze | 1000 (real-world jobs) |
 | P3.10 | **Time: seconds, durations, 24-hour clock** | Time 2.1–2.3 | A timeline shows start, end and how long; 15:00 is 3 pm | Duration · start or end time · 24-hour clock | How long is a minute? (feel it) | 24, 60 |
+| P3.M2 | **Mixed: fractions, money and units** (spiral) | Review: fractions, money, measurement, time | Equivalence everywhere: ½ = 2⁄4, $1 = 100¢, 1 km = 1000 m, 1 h = 60 min | Equivalent fractions on a ruler and a clock (P3.6 + P3.9, P3.10) · related fractions of money (P3.7 + P3.8) · mixed rounds | Fraction pairs, measure maze | — |
 | P3.11 | **Area and perimeter** | Area 1.1–1.4 | 12 squares make different rectangles: same area, different perimeters; 64 squares make an 8 × 8 square | Count squares · perimeter · area of rectangles | Which perimeter is longest? · cut into rectangles, grow the regions, fences | Square numbers as areas, arrays |
 | P3.12 | **Angles, perpendicular and parallel lines** | Geometry 1–2 | A turning door makes angles; the right angle is a square corner | Right angle, more or less? · perpendicular or parallel? | Odd one out · angle maze | — |
 | P3.13 | **Bar graphs** | Statistics 1.1–1.2 | A picture graph becomes a bar graph; the scale changes | Read · different scales | Before you read, which is most? | — |
 | P3.14 | **Counting: how many ways?** (BA) | Heuristics | 3 shirts and 2 trousers: the outfits line up as a 3 × 2 array, so counting ways is multiplying | Organised lists · counting pairs · tree pictures | How many ways will there be? · coin puzzles | Arrays (again) |
 | P3.15 | **Estimation: eyeball and Fermi** (BA) | Processes: reasonableness | A jar of blocks: count one handful, then estimate the jar; "about how many steps to school?" | Eyeball estimates · Fermi questions (10, 100 or 1000?) | How many at a glance?, Fermi question | — |
+| P3.M3 | **Mixed: Primary 3** (spiral) | Review of P3 | — | One level per strand · mixed rounds across P1–P3 | A stumper from each style | — |
 
 ### Stage P4 (syllabus Primary 4)
 
@@ -235,17 +245,85 @@ Each stage lists its Concepts in teaching order. For each: the syllabus content,
 | P4.3 | **Multiplying and dividing larger numbers** | Four operations 3.1–3.2 | 23 × 14 as an area split into parts | 4 × 1 and 3 × 2 digits · divide 4 by 1 digits | Could that be right? (estimate with rounding) · cross sums | — |
 | P4.4 | **Mixed numbers and improper fractions** | Fractions 1.1 | 7⁄4 pieces fill one whole and ¾ more: 1¾ | Convert both ways · place on a number line | Where on the line?, more, less or equal? · fraction pairs | — |
 | P4.5 | **Fraction of a set** | Fractions 2.1 | ⅓ of 12: 12 blocks share into 3 equal groups | ⅓ of 12 · ¾ of 20 · which fraction of the set? | Which is bigger: ⅓ of 12 or ¼ of 20? · group the numbers | Fraction-friendly (fully) |
+| P4.M1 | **Mixed: big numbers, factors and fractions** (spiral) | Review: whole numbers, factors, fractions | Arrays (P1.6) return as factor pairs, area models and fractions of a set | Factors and fractions of a set (P4.2 + P4.5) · rounding to check a product (P4.1 + P4.3) · mixed numbers on the number line (P4.4 + P1.2) · mixed rounds | Cut into rectangles, group the numbers (products) | — |
 | P4.6 | **Adding fractions** | Fractions 3.1 | Two different denominators: make them the same first | Add and subtract with up to two denominators | More, less or equal to one whole? · cage sudoku (fractions) | — |
 | P4.7 | **Decimals** | Decimals 1.1–1.5 | One whole cut into 10, then 100 pieces: 0.1 = 1⁄10, 0.25 = ¼ | Place value · compare · fraction ↔ decimal · round | Where on the line?, which is closer? · number crossword (decimals) | ½ = 0.5, ¼ = 0.25 on the cards |
 | P4.8 | **Decimal sums** | Decimals 2–3 | Money as decimals: $2.40 + $1.85 | Add and subtract · × and ÷ by 1 digit | Could that be right? · cross sums (decimals) | — |
 | P4.9 | **Area and perimeter of composite shapes** | Area 1.1–1.3 | An L-shape splits into two rectangles | Missing side · composite area and perimeter | Will it work? · fences | Square side from area: 64 → 8 |
 | P4.10 | **Angles in degrees** | Geometry 1 | A full turn is 360°, a right angle 90° | Measure · draw | Before you measure · angle maze | 360, 90 |
+| P4.M2 | **Mixed: decimals, area and angles** (spiral) | Review: decimals, area, angles | Place value (P1.1) one step further: tenths and hundredths; a full turn of the clock (P1.9) as 360° | Decimals as money and length (P4.7 + P2.8, P3.9) · area and perimeter with decimals (P4.9 + P4.8) · angles on the clock face (P4.10 + P1.9) · mixed rounds | Fences, angle maze | — |
 | P4.11 | **Rectangles, squares and symmetry** | Geometry 2–3 | Fold a shape: do the halves match? | Properties · lines of symmetry · complete the figure | Will it match when folded? · mirror regions | — |
 | P4.12 | **Nets** | Geometry 4 | A cube unfolds into a net, and folds back | Which solid? · which net? | Will it fold? · fold the net | Cube numbers |
 | P4.13 | **Tables, line graphs and pie charts** | Statistics 1.1–1.2 | A bar graph turns into a pie: half the votes is half the pie | Complete a table · read line graphs · read pie charts | Predict the next point on a line graph | Fractions as pie slices |
 | P4.14 | **Logic** (BA) | Heuristics | Three friends, three pets, three clues: a grid fills in, a cross at a time | Deduction · logic grids · truth-tellers and liars | Eliminate choices · who's where?, truth-tellers and liars | — |
+| P4.M3 | **Mixed: primary school** (spiral) | Review of P1–P4 | Number cards: every superpower collected since P1 | One level per strand · mixed rounds across P1–P4 | Stumpers from every puzzle and logic style | Every superpower |
 
-## 6. A worked example: P1.6 Equal groups and arrays
+## 6. The spiral (2026-12-02)
+
+A child forgets what isn't used again, and an idea is understood better each time it comes back in a new setting. So the plan is a spiral: nothing is taught once and dropped. The Singapore syllabus already spirals by number range (to 100, 1000, 10 000, 100 000); the plan adds four things on top.
+
+### 1. Every chapter builds on named earlier chapters
+
+Each Concept lists the earlier Concepts it builds on, and **uses only what they taught** (plus the starting point: counting to 100 and adding within 10). A new idea is always taught before a task needs it; where a later idea would help, it waits, or the task is left out. When a Concept starts, its first levels lean on what it builds on (Crossing ten's *Fill the ten* starts from bonds to 10 and from 10 + 3 = 13). In the app the list is `buildsOn` in `src/concepts/registry.ts`, and the parent overview's contents show it, with the chapter's skills, under each chapter's title.
+
+| Concept | Builds on (what it reuses) |
+| --- | --- |
+| P1.1 Place value | Starting point only (counting to 100, adding within 10) |
+| P1.2 Number line | P1.1 (tens and ones decide which is greater; a row of ten) |
+| P1.3 Part-whole | P1.1 (teen numbers as a ten and ones), P1.2 (<, =, >) |
+| P1.4 Crossing ten | P1.3 (bonds to 10, missing part, turning parts around), P1.1 (10 + 3 = 13), P1.2 (more, less or equal) |
+| P1.5 Within 100 | P1.1 (renaming ten ones as a ten), P1.2 (jumps of ten on the hundred square), P1.4 (make ten: 38 + 5 = 38 + 2 + 3) |
+| P1.6 Equal groups | P1.2 (counting in steps), P1.4 (doubles), P1.3 (a whole made of parts) |
+| P1.7 Money | P1.5 (adding within 100), P1.2 (counting on) |
+| P1.8 Length | P1.2 (a ruler is a number line), P1.5 |
+| P1.9 Time | P1.2 (counting in 5s), P1.6 (groups of 5) |
+| P1.10 2D shapes | P1.4 (halves), P1.6 (rows and columns) |
+| P1.11 Picture graphs | P1.2 (most and least), P1.3 (how many more?) |
+| P1.12 Sorting | P1.2 (greater than), P1.4 (doubles, a first look at even) |
+| P1.13 Act it out | P1.2 (order and position), the P1 logic styles |
+| P2.1–P2.5 | P2.1 ← P1.1, P1.2 · P2.2 ← P1.4, P1.12 · P2.3 ← P1.5, P2.1 · P2.4 ← P1.6, P1.2 · P2.5 ← P2.4, P1.3 (fact families become × and ÷ families), P1.6 |
+| P2.6–P2.10 | P2.6 ← P1.10, P1.6 (sharing equally) · P2.7 ← P2.6, P1.3 · P2.8 ← P1.7, P2.1 · P2.9 ← P1.8, P2.1, P2.3 · P2.10 ← P1.9, P2.4 (the 5 table) |
+| P2.11–P2.15 | P2.11 ← P1.10, P1.2 · P2.12 ← P1.10, P1.6 · P2.13 ← P1.11, P2.4 · P2.14 ← P1.13, P1.4 (trails backwards), P2.5 (bar models) · P2.15 ← P2.14, P1.12 |
+| P3.1–P3.5 | P3.1 ← P2.1 · P3.2 ← P2.3, P1.4 (make ten becomes make a hundred), P1.5 · P3.3 ← P2.4, P2.5 · P3.4 ← P3.3, P2.2 · P3.5 ← P3.3, P2.3, P1.6 |
+| P3.6–P3.10 | P3.6 ← P2.6, P2.7 · P3.7 ← P3.6 · P3.8 ← P2.8, P3.2 · P3.9 ← P2.9, P3.1 · P3.10 ← P2.10 |
+| P3.11–P3.15 | P3.11 ← P1.6 (arrays), P3.3, P1.8 · P3.12 ← P2.11, P1.10 · P3.13 ← P2.13 · P3.14 ← P2.15, P3.3 · P3.15 ← P3.1, P3.3 |
+| P4.1–P4.5 | P4.1 ← P3.1, P1.2 (which ten is closer becomes rounding) · P4.2 ← P3.3, P3.4, P1.6 · P4.3 ← P3.5, P3.11 (area model) · P4.4 ← P3.6, P2.6, P1.2 · P4.5 ← P3.3, P3.4, P2.6 |
+| P4.6–P4.10 | P4.6 ← P3.7, P3.6, P4.2 (common multiples) · P4.7 ← P4.1, P2.8, P3.6 (tenths) · P4.8 ← P4.7, P3.8 · P4.9 ← P3.11 · P4.10 ← P3.12, P1.9 (a turn of the clock) |
+| P4.11–P4.14 | P4.11 ← P3.12, P1.10 · P4.12 ← P2.12, P4.11 · P4.13 ← P3.13, P2.6 · P4.14 ← P1.13, P2.14, P3.14 |
+
+### 2. Every big idea comes back a step higher
+
+| Thread | Where it comes back |
+| --- | --- |
+| Place value | P1.1 tens and ones to 100 → P1.5 renaming in sums → P2.1 hundreds → P3.1 thousands → P4.1 to 100 000 and rounding → P4.7 tenths and hundredths |
+| The number line | P1.2 to 100 → P1.8 the ruler → P1.9 the clock face → P2.1 to 1000 → P4.1 a zooming line → P4.4 fractions on the line → P4.7 decimals on the line |
+| Part-whole | P1.3 bonds and fact families → P1.4 make ten → P1.5 partners to 100 → P2.5 bar models and × ÷ families → P2.6 a whole in equal parts → P4.4 a whole and a part (1¾) |
+| Adding and subtracting | P1.4 within 20 → P1.5 within 100 → P2.3 within 1000 → P3.2 mental strategies → P4.8 decimals; with fractions in P2.7, P3.7, P4.6 |
+| Multiplying and dividing | P1.6 equal groups and arrays → P2.4, P2.5, P3.3 tables → P3.4 remainders → P3.5 on paper → P4.2 factors → P4.3 larger numbers |
+| Fractions | P1.10 halves and quarters of shapes → P2.6, P2.7 → P3.6, P3.7 → P4.4–P4.7 |
+| Measures | P1.7 money, P1.8 cm, P1.9 time → P2.8–P2.10 → P3.8–P3.10 → P3.11 area → P4.9, P4.10 |
+| Shapes and data | P1.10 → P2.11, P2.12 → P3.12 → P4.11, P4.12 · P1.11 → P2.13 → P3.13 → P4.13 |
+| Logic and problem solving | the P1 logic styles → P1.12 sorting → P1.13 act it out → P2.14, P2.15 → P3.14, P3.15 → P4.14 |
+| Number identities | the number cards (§2) gain a superpower in each Concept that teaches one |
+
+### 3. Mixed chapters
+
+After every few Concepts comes a **mixed chapter** (the rows marked M in the map: P1.M1 after Crossing ten, P1.M2 after Telling the time, P1.M3 at the end of P1, and three in each later stage). Its rules:
+
+- **Nothing new.** Every idea in it was taught in a chapter it builds on. What's new is putting two of them together, so "one hard thing at a time" still holds: each level joins **two** earlier Concepts (Place value + Part-whole: 16 = 10 + ?), never three new demands at once.
+- **Interleaved.** Its *mixed rounds* take each task from a different earlier chapter, so the child has to recognise what kind of problem it is, not only how to do it (interleaving and retrieval practice). Tasks come from levels the child has completed.
+- **A step up where it's safe.** An earlier task can come back with the numbers of a later chapter (a bond with teen numbers, a fact family that crosses ten), because the task itself is familiar.
+- **Logic styles return.** A logic puzzle style first comes with the Concept's simplest maths (§4, "Logic puzzles"). Once the child knows its rule, it comes back in a mixed chapter with harder maths: cup balances to 20, pattern trains that jump by 9 or 11. That's the same rule the other way round: now the maths is the one new thing.
+- **Its explainer links the chapters.** One number seen in each chapter's way (13 as a ten and three, on the line, as a bond, as 8 + 5), so the chapters read as one idea, not four.
+- It has its own levels, badges and medal like any Concept, and its stretch mixes the stretch questions of the chapters it reviews.
+
+**How to build one in the app.** A mixed chapter is a Concept in the registry like the others. Its levels reuse the earlier Concepts' generators (they are plain functions), with new number ranges where a level steps up; a mixed round picks its five tasks from the generators of different completed levels, and the round rules still apply (examples don't repeat, only the first try counts).
+
+### 4. Spacing inside the app
+
+Mastering a level already means solving it again at least 12 hours after completing it (`mastery.ts`), and a mixed chapter brings each chapter back weeks later. Together they give each idea three meetings: when it's taught, the check a day later, and the mixed chapter.
+
+## 7. A worked example: P1.6 Equal groups and arrays
 
 This shows how the three threads fit into one Concept.
 
@@ -257,7 +335,7 @@ This shows how the three threads fit into one Concept.
 - **Puzzle: cut into rectangles.** A 4 × 4 grid with the numbers 4, 6, 2 and 4: cut it into rectangles so each holds one number equal to its size. The first puzzles have only one way to place each rectangle; later ones need thinking ahead (the 6 can be 2 × 3 or 3 × 2, but only one fits).
 - **Stretch.** "3 rows of 4 and 4 rows of 3: same or different?" (invariance) · "Which number can't make a rectangle: 12, 15 or 17?" · hidden number: "I make 2 rows of 7. Who am I?" · a stumper rectangle puzzle.
 
-## 7. Open questions
+## 8. Open questions
 
 1. **Range.** The plan stops at the end of P4. P5 continues fractions (fraction as division, adding mixed numbers, multiplying fractions), and P6 divides them. Should those be included, or does "up to fractions" end at P4?
 2. **Beast Academy extras.** By level 4, Beast Academy also teaches exponents, integers (negative numbers) and probability, which aren't in Singapore P1–P4. The plan only takes logic, counting, strategies and estimation from it. Add any of the others?
@@ -267,6 +345,7 @@ This shows how the three threads fit into one Concept.
 6. **Order and unlocking.** Unlock stage by stage in syllabus order, or let a child (or grown-up) open any stage? Inside a stage, measurement Concepts could open early, since they rely less on the number Concepts before them.
 7. **Characters past 100.** Number characters stop at 100. Numbers to 1000 and beyond need a design: hundred squares and thousand cubes in the same colour rules.
 8. **Readers.** The app is built for children who can't read yet, but P3–P4 children usually can. Keep everything picture-first and read aloud throughout, or allow more text from P3?
+9. **Mixed chapters and unlocking.** Should a stage's later Concepts wait for its mixed chapter, or should mixed chapters stay optional like logic levels? And should a mixed round pick only from completed levels (as planned) or also from mastered ones first?
 
 ## Sources
 

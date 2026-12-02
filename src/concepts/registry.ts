@@ -26,6 +26,13 @@ export interface Concept {
   blurb: string;
   /** The colour of this chapter's awards. */
   colour: string;
+  /**
+   * The skills and concepts the chapter teaches, in the curriculum's words (docs/curriculum.md), for grown-ups: listed
+   * under the chapter's title in the parent overview's contents.
+   */
+  skills: string[];
+  /** The earlier chapters (names) whose ideas this one uses: the spiral (docs/curriculum.md, "The spiral"). */
+  buildsOn: string[];
   blocks: BlockInfo[];
   load?: () => Promise<ConceptModule>;
 }
@@ -36,6 +43,16 @@ export const concepts: Concept[] = [
     title: 'Place value',
     blurb: 'Tens and ones up to 99. Build numbers from blocks, rename a ten as ten ones, add and take away 1 and 10, and solve number crosswords.',
     colour: '#F68D39',
+    skills: [
+      'Tens and ones to 100: count them, build a number from them',
+      'The value of each digit: the tens place and the ones place',
+      'Renaming: a ten is ten ones (64 = 6 tens 4 ones = 5 tens 14 ones)',
+      '1 more, 1 less, 10 more, 10 less, across a ten',
+      'A hidden number from clues (who am I?)',
+      'Number crosswords',
+      'Logic: find the unspoken rule of a pattern (pattern trains)',
+    ],
+    buildsOn: [],
     blocks: [
       { id: 'read', title: 'Count the tens and ones' },
       { id: 'build', title: 'Build the number' },
@@ -56,6 +73,16 @@ export const concepts: Concept[] = [
     title: 'Number line and hundred square',
     blurb: 'Compare numbers to 100, find them on a number line, move around the hundred square, count in steps, and solve number paths.',
     colour: '#00BBD0',
+    skills: [
+      'Compare numbers to 100 with <, = and >; greatest and least',
+      'The number line: read where an arrow points, place a number, estimate on an unmarked line',
+      'The hundred square: rows of ten; right and left is 1 more or less, down and up is 10 more or less',
+      'Which ten is closer (the start of rounding)',
+      'Counting in steps',
+      'Number paths: counting order as a path',
+      'Logic: put comparisons together to order things (seesaws)',
+    ],
+    buildsOn: ['place-value'],
     blocks: [
       { id: 'compare', title: 'Greater or less?' },
       { id: 'see-start', title: 'Seesaw starters', logic: true },
@@ -74,6 +101,16 @@ export const concepts: Concept[] = [
     title: 'Part-whole and fact families',
     blurb: 'Split a number into two parts, turn the parts around and take one away, find the missing part, compare with “how many more?”, and solve number pyramids.',
     colour: '#42B649',
+    skills: [
+      'Number bonds: a number is two parts; the missing part',
+      'Adding and subtracting within 20 without crossing a ten',
+      'Fact families: 3 + 4 = 7, 4 + 3 = 7, 7 − 3 = 4, 7 − 4 = 3; parts can turn around',
+      '“How many more?”: comparing with towers and bar models',
+      'Predicting <, = or > without working it out; both sides of =',
+      'Number pyramids',
+      'Logic: equal sides and the same cup for the same number (cup balances)',
+    ],
+    buildsOn: ['place-value', 'number-line'],
     blocks: [
       { id: 'split', title: 'Split the tower' },
       { id: 'missing', title: 'Missing part' },
@@ -95,6 +132,17 @@ export const concepts: Concept[] = [
     title: 'Crossing ten',
     blurb: 'Add and take away within 20 by making a ten and going back to ten, use doubles and near doubles, add three numbers, and follow operation trails.',
     colour: '#4E3C97',
+    skills: [
+      'Adding within 20 by making a ten: 8 + 5 = 8 + 2 + 3 = 10 + 3',
+      'Subtracting within 20 by going back to ten: 13 − 5 = 13 − 3 − 2',
+      'Doubles, near doubles and halves',
+      'Adding three numbers by finding a ten',
+      'Patterns with a number we don’t know (★ + 5 = ★ + 2 + ?)',
+      'More, less or equal without working it out',
+      'Operation trails, forwards and backwards',
+      'Logic: lines that share a circle (ten lines, magic lines)',
+    ],
+    buildsOn: ['part-whole', 'place-value', 'number-line'],
     blocks: [
       { id: 'fill', title: 'Fill the ten' },
       { id: 'star-add', title: 'Star sums' },

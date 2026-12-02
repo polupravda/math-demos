@@ -7,6 +7,7 @@ import { isOpen } from '../progress/unlock';
 import { useProgress } from '../progress/ProgressContext';
 import type { LevelState, UserProgress } from '../progress/types';
 import ExerciseRunner from './ExerciseRunner';
+import Helpers from '../kid/Helpers';
 import type { ConceptModule } from './types';
 
 
@@ -67,6 +68,8 @@ export default function ConceptView({ concept, block }: { concept: Concept; bloc
             )}
           </>
         )}
+        {/* quick pictures to call up while working: number characters and arrays (never checked or scored) */}
+        <Helpers />
       </div>
 
       <nav className="dock" aria-label="Playground and levels">

@@ -1,6 +1,7 @@
 import { Component, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { AWARDS, topicProgress } from '../awards/awards';
 import { concepts, type Concept } from '../concepts/registry';
+import { PLAN } from '../concepts/plan';
 import { ArrowIcon, SpeakerIcon } from '../kid/icons';
 import { speak } from '../kid/sound';
 import type { ConceptModule, ExerciseBlock, Question } from '../practice/types';
@@ -69,6 +70,7 @@ export default function ParentPage() {
 
   return (
     <section className="parent" aria-labelledby="parent-title">
+      <Timeline topics={topics} />
       <div className="parent-in">
         <header className="parent-head">
           <span className="parent-avatar"><UserIcon id="parent" size={64} /></span>
@@ -113,6 +115,52 @@ export default function ParentPage() {
 }
 
 /*
+ * The timeline down the left side (wide screens): one stop per topic section, in the topic's colour, joined by a line.
+ * The topic being read is highlighted (it's the last one whose heading has passed the upper third of the window), and
+ * the line is coloured up to it. A stop scrolls to its topic. Only the topic sections are on it, not the levels: the
+ * contents at the top list those. Wide screens scroll the main area, narrow ones the window, so it watches both.
+ */
+function Timeline({ topics }: { topics: Concept[] }) {
+  const [active, setActive] = useState<string | null>(null);
+  useEffect(() => {
+    const main = document.querySelector<HTMLElement>('main.demos');
+    const check = () => {
+      const line = window.innerHeight * 0.35;
+      let current: string | null = null;
+      for (const c of topics) {
+        const el = document.getElementById(`topic-${c.name}`);
+        if (el && el.getBoundingClientRect().top <= line) current = c.name;
+      }
+      setActive(current);
+    };
+    check();
+    main?.addEventListener('scroll', check, { passive: true });
+    window.addEventListener('scroll', check, { passive: true });
+    window.addEventListener('resize', check);
+    return () => { main?.removeEventListener('scroll', check); window.removeEventListener('scroll', check); window.removeEventListener('resize', check); };
+  }, [topics]);
+  const at = topics.findIndex((c) => c.name === active);
+  const go = (name: string) => (e: React.MouseEvent) => {
+    e.preventDefault();
+    document.getElementById(`topic-${name}`)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  };
+  return (
+    <nav className="parent-timeline" aria-label="Topics">
+      <ol>
+        {topics.map((c, i) => (
+          <li key={c.name} className={`${i === at ? 'on' : ''}${i < at ? ' past' : ''}`} style={{ '--topic': c.colour } as React.CSSProperties}>
+            <a href="#parent" onClick={go(c.name)} aria-current={i === at ? 'location' : undefined}>
+              <span className="parent-timeline-dot" aria-hidden="true" />
+              <span className="parent-timeline-label">{c.title}</span>
+            </a>
+          </li>
+        ))}
+      </ol>
+    </nav>
+  );
+}
+
+/*
  * "To top": a round button in the bottom corner, shown once the page has scrolled down, that jumps straight back to
  * the top (instantly, not a slow scroll through every level). Wide screens scroll the main area, narrow ones the
  * window, so it watches and resets both.
@@ -140,7 +188,8 @@ function ToTop() {
 }
 
 /**
- * The table of contents at the top: the page's sections, and under "All exercises" every topic with its levels. The
+ * The table of contents at the top: first a map of every chapter in the curriculum, built or not, then every built
+ * topic with the skills it teaches and the earlier topics it builds on (the curriculum's spiral), then its levels. The
  * app's address lives in the hash (#parent), so the links scroll to their place instead of changing the address.
  * Level titles come from the registry, so the contents are complete before the topics have loaded.
  */
@@ -153,30 +202,76 @@ function Contents({ topics }: { topics: Concept[] }) {
   return (
     <nav className="parent-card parent-contents" aria-labelledby="contents-title">
       <h2 id="contents-title">Contents</h2>
-      <ol className="parent-contents-main">
-        <li>{link('parent-links', 'For grown-ups')}</li>
-        <li>{link('parent-kids', 'Children’s progress')}</li>
-        <li>
-          {link('parent-exercises', 'All exercises')}
-          <ol className="parent-contents-topics">
-            {topics.map((c) => (
-              <li key={c.name} style={{ '--topic': c.colour } as React.CSSProperties}>
-                {link(`topic-${c.name}`, <b>{c.title}</b>)}
-                <ol className="parent-contents-levels">
-                  {c.blocks.map((b, i) => (
-                    <li key={b.id}>{link(levelId(c, b.id), <><span className="parent-contents-n">{b.stretch ? '★' : i + 1}</span>{b.title}</>)}</li>
-                  ))}
-                </ol>
-              </li>
-            ))}
-          </ol>
-        </li>
+      <ChapterMap topics={topics} go={go} />
+      <ol className="parent-contents-topics">
+        {topics.map((c) => (
+          <li key={c.name} style={{ '--topic': c.colour } as React.CSSProperties}>
+            {link(`topic-${c.name}`, <b>{c.title}</b>)}
+            {/* what the chapter teaches (from the curriculum) and what it builds on, folded away until opened */}
+            <details className="parent-contents-about">
+              <summary>What it teaches</summary>
+              <p className="parent-contents-builds">
+                {c.buildsOn.length
+                  ? <>Builds on: {c.buildsOn.map((n) => topics.find((t) => t.name === n)?.title ?? n).join(', ')}</>
+                  : <>Starts from: counting to 100 and adding within 10</>}
+              </p>
+              <ul className="parent-contents-skills" aria-label={`Skills taught in ${c.title}`}>
+                {c.skills.map((k) => <li key={k}>{k}</li>)}
+              </ul>
+            </details>
+            <ol className="parent-contents-levels">
+              {c.blocks.map((b, i) => (
+                <li key={b.id}>{link(levelId(c, b.id), <><span className="parent-contents-n">{b.stretch ? '★' : i + 1}</span>{b.title}</>)}</li>
+              ))}
+            </ol>
+          </li>
+        ))}
       </ol>
     </nav>
   );
 }
 
 const levelId = (c: Concept, block: string) => `level-${c.name}-${block}`;
+
+/*
+ * Every chapter planned in docs/curriculum.md (src/concepts/plan.ts), stage by stage, so a grown-up can see how much of
+ * the curriculum is built and how much is still to come. A built chapter is a link to its topic, in the topic's
+ * colour; a planned one is greyed out and can't be opened. Mixed chapters (the spiral) have a dashed edge.
+ */
+function ChapterMap({ topics, go }: { topics: Concept[]; go: (id: string) => (e: React.MouseEvent) => void }) {
+  const built = (name?: string) => (name ? topics.find((t) => t.name === name) : undefined);
+  const all = PLAN.flatMap((s) => s.chapters);
+  const done = all.filter((c) => built(c.concept)).length;
+  return (
+    <div className="parent-plan">
+      <p className="parent-plan-sum">
+        <b>{done} of {all.length} chapters built</b>
+        <span className="parent-plan-bar" aria-hidden="true"><i style={{ width: `${(100 * done) / all.length}%` }} /></span>
+      </p>
+      {PLAN.map((stage) => {
+        const n = stage.chapters.filter((c) => built(c.concept)).length;
+        return (
+          <section key={stage.id} className="parent-plan-stage" aria-label={stage.title}>
+            <h3>{stage.title} <span>{n} of {stage.chapters.length}</span></h3>
+            <ol>
+              {stage.chapters.map((c) => {
+                const t = built(c.concept);
+                const inner = <><span className="parent-plan-id">{c.id.split('.')[1]}</span><span className="parent-plan-title">{c.title}</span></>;
+                return (
+                  <li key={c.id} className={`${t ? 'built' : 'planned'}${c.mixed ? ' mixed' : ''}`} style={t ? { '--topic': t.colour } as React.CSSProperties : undefined}>
+                    {t
+                      ? <a href="#parent" onClick={go(`topic-${t.name}`)} title={`${c.id} ${c.title}`}>{inner}</a>
+                      : <span aria-disabled="true" title={`${c.id} ${c.title}: planned, not built yet`}>{inner}</span>}
+                  </li>
+                );
+              })}
+            </ol>
+          </section>
+        );
+      })}
+    </div>
+  );
+}
 
 /** A child's levels complete per topic and badges earned, and "start over" with a confirmation. */
 function ChildProgress({ user, topics }: { user: User; topics: Concept[] }) {
