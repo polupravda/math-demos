@@ -12,6 +12,11 @@ export interface BlockInfo {
   id: string;
   title: string;
   stretch?: boolean;
+  /**
+   * A logic puzzle level (docs/design-decisions.md, "Logic puzzles"): a rule to work out, on maths the child already
+   * knows well. It opens like any level but never holds the way forward (src/progress/unlock.ts).
+   */
+  logic?: boolean;
 }
 
 export interface Concept {
@@ -35,8 +40,10 @@ export const concepts: Concept[] = [
       { id: 'read', title: 'Count the tens and ones' },
       { id: 'build', title: 'Build the number' },
       { id: 'digits', title: 'What is each digit worth?' },
+      { id: 'train-start', title: 'Train starters', logic: true },
       { id: 'regroup', title: 'Break a ten, make a ten' },
       { id: 'rename', title: 'Make it another way' },
+      { id: 'train', title: 'Pattern trains', logic: true },
       { id: 'predict', title: 'What will change?' },
       { id: 'xw-start', title: 'Crossword starters' },
       { id: 'crossword', title: 'Number crossword' },
@@ -51,9 +58,11 @@ export const concepts: Concept[] = [
     colour: '#00BBD0',
     blocks: [
       { id: 'compare', title: 'Greater or less?' },
+      { id: 'see-start', title: 'Seesaw starters', logic: true },
       { id: 'line', title: 'Where on the line?' },
       { id: 'make', title: 'Make the hundred square' },
       { id: 'square', title: 'The hundred square' },
+      { id: 'seesaw', title: 'Seesaws', logic: true },
       { id: 'predict', title: 'Which ten is closer?' },
       { id: 'path', title: 'Number paths' },
       { id: 'stretch', title: 'Stretch: tricky questions', stretch: true },
@@ -68,8 +77,10 @@ export const concepts: Concept[] = [
     blocks: [
       { id: 'split', title: 'Split the tower' },
       { id: 'missing', title: 'Missing part' },
+      { id: 'bal-start', title: 'Balance starters', logic: true },
       { id: 'turn', title: 'Turn it around, take it away' },
       { id: 'family', title: 'Fact families' },
+      { id: 'balance', title: 'Cup balances', logic: true },
       { id: 'cut', title: 'Cut it to size' },
       { id: 'more', title: 'How many more?' },
       { id: 'cup', title: 'What’s under the cup?' },
@@ -86,12 +97,16 @@ export const concepts: Concept[] = [
     colour: '#4E3C97',
     blocks: [
       { id: 'fill', title: 'Fill the ten' },
+      { id: 'star-add', title: 'Star sums' },
       { id: 'make-ten', title: 'Make ten' },
+      { id: 'lines-start', title: 'Ten line starters', logic: true },
       { id: 'back', title: 'Take it back to ten' },
+      { id: 'star-take', title: 'Star take-aways' },
       { id: 'take', title: 'Back to ten' },
       { id: 'near', title: 'One more than a double' },
       { id: 'doubles', title: 'Doubles and near doubles' },
       { id: 'three', title: 'Add three numbers' },
+      { id: 'lines', title: 'Ten lines', logic: true },
       { id: 'predict', title: 'More, less or equal?' },
       { id: 'trail-start', title: 'Trail starters' },
       { id: 'trail', title: 'Operation trails' },

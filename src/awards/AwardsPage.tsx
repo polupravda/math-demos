@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react';
 import { concepts } from '../concepts/registry';
 import type { ConceptModule } from '../practice/types';
-import { ROUND_SIZE, blockProgress, isComplete, levelState } from '../progress/mastery';
+import { ROUND_SIZE, blockProgress, levelState } from '../progress/mastery';
+import { isOpen } from '../progress/unlock';
 import { useProgress } from '../progress/ProgressContext';
 import UserIcon from '../users/UserIcon';
 import { topicProgress } from './awards';
@@ -45,10 +46,10 @@ export default function AwardsPage() {
               <ol className="klevels">
                 {c.blocks.map((b, i) => {
                   const bp = blockProgress(p, c.name, b.id);
-                  const open = i === 0 || isComplete(blockProgress(p, c.name, c.blocks[i - 1].id));
+                  const open = isOpen(c, p, i);
                   const state = levelState(bp, open);
                   const thumb = mods[c.name]?.blocks.find((x) => x.id === b.id)?.thumb;
-                  const badge = <LevelBadge colour={c.colour} thumb={thumb} mark={b.stretch ? '★' : String(i + 1)} state={state} solved={bp.solved} stretch={b.stretch} />;
+                  const badge = <LevelBadge colour={c.colour} thumb={thumb} mark={b.stretch ? '★' : String(i + 1)} state={state} solved={bp.solved} stretch={b.stretch} logic={b.logic} />;
                   const hint = state === 'started' ? `${bp.solved.length} of ${ROUND_SIZE} tasks solved` : state;
                   return (
                     <li key={b.id} className={state}>

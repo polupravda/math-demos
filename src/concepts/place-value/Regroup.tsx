@@ -1,13 +1,15 @@
 import { useEffect, useRef, useState } from 'react';
 import { darken, tenStyle, UNIT } from '../../characters/palette';
+import { useDrag } from '../../kid/drag';
 import { OneIcon, TenIcon } from '../../kid/icons';
 
 /*
  * Break a ten, make a ten: an interactive picture for renaming (regrouping).
  *
  * The number stands as tens (columns of ten) and ones (rows of five, a gap away). Under the picture its number
- * sentence is written: "35 = 3 tens + 5 ones". Tapping a ten breaks it: its ten blocks slide over to the ones and
- * turn into ones. Tapping the ones, when there are at least ten of them, makes a ten.
+ * sentence is written: "35 = 3 tens + 5 ones". Dragging a ten over to the ones breaks it: its ten blocks land among
+ * the ones and turn into ones. Picking up the ones, when there are at least ten of them, picks up ten of them, and
+ * dragging them over to the tens makes a ten. Dropped anywhere else, the blocks glide back.
  *
  * Doing what the task says isn't the point; seeing that the number doesn't change is. But every task has one action,
  * so the level comes in pairs of tasks. First the child changes the blocks ("act"). Then, in the next task, the blocks
@@ -19,8 +21,8 @@ import { OneIcon, TenIcon } from '../../kid/icons';
  * chip pops out of the tens (5 → 4, with a little drop), flies over to the ones, turns into "10 ones" on the way,
  * and lands on them with a bounce (1 → 11, in green). Making a ten runs the other way. The number itself, 51, stays.
  *
- * There are no buttons and no written instructions: the child taps the blocks themselves (a ten to break it, the ones
- * to make a ten), and only the blocks that can change answer a tap.
+ * There are no buttons and no written instructions: the child drags the blocks themselves (src/kid/drag.ts), and
+ * only the blocks that can change can be picked up. Nothing moves by itself.
  *
  * Every block is its own element with a stable key, so CSS transitions move it from its old place to its new one.
  */
@@ -163,31 +165,43 @@ export default function RegroupInput({ value, onChange, disabled, onSubmit, verd
   const canBreak = mode === 'act' && !disabled && breaking && t > target;
   const canMake = mode === 'act' && !disabled && !breaking && t < target && o >= 10;
   const set = (b: Regroup) => onChange({ blocks: b, typed: '' });
-  const tap = (s: Spot) => {
-    if (s.ten !== null && canBreak) set(breakTen(blocks, s.ten));
-    else if (s.ten === null && canMake) set(makeTen(blocks));
-  };
+  // A ten is picked up whole; picking up the ones picks up the ten of them that will become a ten.
+  const grab = (s: Spot) => (s.ten !== null && canBreak ? blocks.tens[s.ten] : s.ten === null && canMake ? blocks.ones.slice(0, 10) : null);
+  const { drag, start: pickUp, offset } = useDrag((ids, at) => {
+    const ten = blocks.tens.findIndex((t10) => t10.includes(ids[0]));
+    if (ten >= 0) { if (at.x > onesX - U) set(breakTen(blocks, ten)); }
+    else if (at.x < onesX - GAP) set(makeTen(blocks));
+  });
 
   return (
     <div className={`rg${verdict ? ` ${verdict}` : ''}${finished ? ' finished' : ''}`}>
       <p className="rg-count" aria-live="polite">{counted > 0 && <b key={counted}>{running}</b>}</p>
       <svg className="rg-pic" viewBox={`-4 -4 ${W + 8} ${H + 8}`} role="img" aria-label={`${t} tens and ${o} ones`}>
-        {spots.map((s) => (
-          <rect
-            key={s.id}
-            className={`rg-block${(s.ten !== null && canBreak) || (s.ten === null && canMake) ? ' tappable' : ''}${s.lit ? ' lit' : ''}`}
-            width={U - 3}
-            height={U - 3}
-            rx={5}
-            style={{ transform: `translate(${s.x + 1.5}px, ${s.y + 1.5}px)`, fill: s.fill, stroke: s.border }}
-            onClick={() => tap(s)}
-          />
+        {spots.map((s) => {
+          const g = grab(s);
+          const o = offset(s.id);
+          return (
+            <rect
+              key={s.id}
+              className={`rg-block${g ? ' grabbable' : ''}${o.held ? ' held hidden' : ''}${s.lit ? ' lit' : ''}`}
+              width={U - 3}
+              height={U - 3}
+              rx={5}
+              style={{ transform: `translate(${s.x + 1.5 + o.dx}px, ${s.y + 1.5 + o.dy}px)`, fill: s.fill, stroke: s.border }}
+              onPointerDown={g ? (e) => pickUp(e, g) : undefined}
+            />
+          );
+        })}
+        {/* The blocks being carried, drawn on top of everything (see BrickPicture in part-whole/Towers.tsx). */}
+        {drag && spots.filter((s) => drag.ids.includes(s.id)).map((s) => (
+          <rect key={`held${s.id}`} className="rg-block held" width={U - 3} height={U - 3} rx={5} aria-hidden="true"
+            style={{ transform: `translate(${s.x + 1.5 + drag.dx}px, ${s.y + 1.5 + drag.dy}px)`, fill: s.fill, stroke: s.border }} />
         ))}
       </svg>
 
       {/* Before and after, lined up: the number, its tens and its ones. */}
       <div className="rg-lines" ref={lines}>
-        <b className="q-num rg-n">{t0 * 10 + o0}</b><span className="q-op">=</span>
+        <b className="q-num rg-n">{t0 * 10 + o0}</b><span className="q-op q-eq">=</span>
         <span ref={tensQty} className={`rg-part${loses('tens') ? ' lose' : ''}${gains('tens') ? ' gain' : ''}`}><Qty n={first.t} of="ten" /></span>
         <span className="q-op">+</span>
         <span ref={onesQty} className={`rg-part${loses('ones') ? ' lose' : ''}${gains('ones') ? ' gain' : ''}`}><Qty n={first.o} of="one" /></span>
@@ -217,7 +231,7 @@ export default function RegroupInput({ value, onChange, disabled, onSubmit, verd
             onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); onSubmit?.(); } }}
           />
         </span>
-        <span className={`q-op rg-after${done ? ' shown' : ''}`}>=</span>
+        <span className={`q-op q-eq rg-after${done ? ' shown' : ''}`}>=</span>
         <span className={`rg-after${done ? ' shown' : ''}`}><Qty n={t} of="ten" /></span>
         <span className={`q-op rg-after${done ? ' shown' : ''}`}>+</span>
         <span className={`rg-after${done ? ' shown' : ''}`}><Qty n={o} of="one" /></span>

@@ -3,19 +3,12 @@ import type { Concept } from '../concepts/registry';
 import LevelBadge from '../awards/LevelBadge';
 import { ArrowIcon } from '../kid/icons';
 import { ROUND_SIZE, blockProgress, isComplete, levelState } from '../progress/mastery';
+import { isOpen } from '../progress/unlock';
 import { useProgress } from '../progress/ProgressContext';
 import type { LevelState, UserProgress } from '../progress/types';
 import ExerciseRunner from './ExerciseRunner';
 import type { ConceptModule } from './types';
 
-/**
- * Whether a level can be started. Levels open one after another: the next one opens when the one before is complete
- * (every task solved), so the stretch opens when every other level is complete. In the parent's mode (`all`) every
- * level is open, for review.
- */
-export function isOpen(concept: Concept, p: UserProgress, index: number, all = false) {
-  return all || index === 0 || isComplete(blockProgress(p, concept.name, concept.blocks[index - 1].id));
-}
 
 /** The level to suggest next: the first open one that isn't complete yet. */
 function suggested(concept: Concept, p: UserProgress, all: boolean) {
@@ -88,15 +81,15 @@ export default function ConceptView({ concept, block }: { concept: Concept; bloc
           const info = mod.blocks.find((x) => x.id === b.id);
           const current = exercise?.id === b.id;
           const state = levelState(bp, open);
-          const label = `${b.stretch ? b.title : `Level ${i + 1}: ${b.title}`}. ${STATE_WORDS[state]}${state === 'started' ? `: ${bp.solved.length} of ${ROUND_SIZE} tasks solved` : ''}`;
+          const label = `${b.stretch ? b.title : `Level ${i + 1}${b.logic ? ', a logic puzzle' : ''}: ${b.title}`}. ${STATE_WORDS[state]}${state === 'started' ? `: ${bp.solved.length} of ${ROUND_SIZE} tasks solved` : ''}`;
           // The level's button is its badge: the same picture as on the awards page and at the end of a round.
           const inner = (
             <>
-              <LevelBadge colour={concept.colour} thumb={info?.thumb} mark={b.stretch ? '★' : String(i + 1)} state={state} solved={bp.solved} stretch={b.stretch} />
+              <LevelBadge colour={concept.colour} thumb={info?.thumb} mark={b.stretch ? '★' : String(i + 1)} state={state} solved={bp.solved} stretch={b.stretch} logic={b.logic} />
               <span className="sr-only">{label}</span>
             </>
           );
-          const cls = `dock-item${current ? ' current' : ''}${open ? '' : ' locked'}${next?.id === b.id && !current ? ' suggest' : ''}${b.stretch ? ' stretch' : ''}`;
+          const cls = `dock-item${current ? ' current' : ''}${open ? '' : ' locked'}${next?.id === b.id && !current ? ' suggest' : ''}${b.stretch ? ' stretch' : ''}${b.logic ? ' logic' : ''}`;
           return open ? (
             <a key={b.id} className={cls} href={`#learn/${concept.name}/${b.id}`} title={label} aria-current={current ? 'page' : undefined}>{inner}</a>
           ) : (

@@ -1,4 +1,3 @@
-import type { ReactNode } from 'react';
 import type { Block, NumberCharacter } from '../../characters/types';
 import { UNIT, darken } from '../../characters/palette';
 import NumberCharacterView from '../../characters/NumberCharacterView';
@@ -14,6 +13,9 @@ import { NumberLine, NumberLineTap, type LineSpec } from './NumberLine';
 import { PathInput, makePath, type PathPuzzle } from './NumberPath';
 import MiniSquare from './MiniSquare';
 import { SquareWalk, TrackCutter, walkStart, walkTo, type Cuts, type Walk } from './SquareMaker';
+import { Eqn, Op } from '../../practice/Equation';
+import { SeesawIcon, SeesawInput, inOrder, makeSeesaws, orderOf, type SeesawPuzzle } from './Seesaw';
+import type { Placed } from '../../kid/Places';
 
 /*
  * "Number line and hundred square" (docs/curriculum.md, P1.2): compare and order numbers to 100, find them on a
@@ -23,7 +25,6 @@ import { SquareWalk, TrackCutter, walkStart, walkTo, type Cuts, type Walk } from
  * number of recordings stays small; explanations give the rule.
  */
 
-const Op = ({ children }: { children: ReactNode }) => <span className="q-op">{children}</span>;
 const split = (n: number) => ({ t: Math.floor(n / 10), o: n % 10 });
 /** A number with each digit in its place colour, as in Place value. */
 const Num = ({ n }: { n: number }) => {
@@ -188,14 +189,14 @@ function cutQuestion({ tens, from, mark }: CutTask, asking: boolean): Question {
     return {
       key: `cut-${from}-${count}`,
       prompt: null, // the row of numbers is the whole task
-      say: 'Cut the long row after every ten.',
+      say: 'Drag the numbers after every ten down into a new row.',
       answer: {
         kind: 'custom', initial: { at: [], typed: '' } as Cuts, Input,
         ready: (v: Cuts) => v.at.length === tens - 1,
         check: (v: Cuts) => v.at.length === cuts.length && v.at.every((c, k) => c === cuts[k]),
         solution: { at: cuts, typed: '' } as Cuts,
       },
-      explanation: 'Every row of ten ends with a number that ends in 0. Tap that box, and the rest of the row slides down under it.',
+      explanation: 'Every row of ten ends with a number that ends in 0. Pick up the number after it, and drag the rest of the row down under the first row.',
     };
   }
   return {
@@ -231,7 +232,7 @@ function walkQuestion(ds: number[], say: string): Question {
     const kind = Math.abs(d) % 10 === 0 || Math.abs(d) === 9 ? String(d) : d > 0 ? 'down-right' : 'up-left';
     return {
       key: `walk-${n}-${d}`,
-      prompt: <><Num n={n} /> <Op>{d > 0 ? '+' : '−'}</Op> {Math.abs(d)} <Op>=</Op> ?</>,
+      prompt: <Eqn><Num n={n} /> <Op>{d > 0 ? '+' : '−'}</Op> {Math.abs(d)} <Op>=</Op> ?</Eqn>,
       say,
       answer: {
         kind: 'custom', initial: walkStart(n), Input: SquareWalk,
@@ -260,7 +261,7 @@ const make: ExerciseBlock = {
   generate: (i) => {
     switch (i) {
       case 0: lastCut = cutTask(pick([2, 3] as const)); return cutQuestion(lastCut, false);
-      case 1: return cutQuestion(lastCut ?? cutTask(2), true);
+      case 1: return lastCut ? { ...cutQuestion(lastCut, true), follows: true } : cutQuestion(cutTask(2), true);
       case 2: return walkQuestion([10], WALK_SAY.first);
       case 3: return walkQuestion([-10, 20], WALK_SAY.again);
       default: return walkQuestion([11, 12, 21, -11, 9, -9], WALK_SAY.again);
@@ -321,7 +322,7 @@ function sequence(steps: number[], missingMiddle = false): Question {
     const ask = missingMiddle ? int(1, 2) : 3;
     const up = step > 0 ? 'up' : 'down';
     return {
-      key: `seq-${start}-${step}-${ask}`,
+      key: `seq-${start}-${step}-${String.fromCharCode(97 + ask)}`,
       prompt: <span className="q-seq">{terms.map((t, k) => <span key={k}>{k === ask ? '?' : t}{k < 3 ? ',' : ''}</span>)}</span>,
       say: missingMiddle ? 'What number is missing?' : 'What number comes next?',
       answer: { kind: 'number', value: terms[ask] },
@@ -344,7 +345,7 @@ function mistake(): Question {
     if (slip === undefined) continue;
     const cells: PieceCell[] = p.cells.map((x, i) => ({ r: x.r, c: x.c, show: i === wrongAt ? slip : x.n }));
     return {
-      key: `mistake-${n}-${wrongAt}-${slip}`,
+      key: `mistake-${n}-${String.fromCharCode(97 + wrongAt)}-${slip}`,
       prompt: null,
       say: 'One number in this piece is wrong. Tap it.',
       answer: {
@@ -553,7 +554,69 @@ const stretch: ExerciseBlock = {
   generate: () => pick(stretchQuestions)(),
 };
 
-export const blocks: ExerciseBlock[] = [compare, line, make, square, predict, path, stretch];
+/* ---------- logic puzzles: seesaws ---------- */
+
+/*
+ * Seesaws (see "Logic puzzles" in docs/design-decisions.md): the heavier side of a seesaw goes down. The child drags
+ * the things onto a staircase from the lightest (lowest step) to the heaviest. Putting comparisons together is the new
+ * thing, so the maths is only ordering, with no numbers. In the starters the first things are towers of blocks: the
+ * child can count them, and so finds out which way a seesaw tips; then the towers hide in bags.
+ */
+const SEESAW_SAY = 'Put them in order, from the lightest to the heaviest.';
+
+function seesawQuestion(puzzle: SeesawPuzzle, explanation: string): Question {
+  const n = puzzle.weights.length;
+  const letter = (x: number) => 'abcdef'[x];
+  const rank = (i: number) => (orderOf(puzzle) as number[]).indexOf(i);
+  return {
+    // A tower's blocks are numbers, and they are the example; a bag is only its place in the order, as a letter, and
+    // the seesaws are letters too.
+    key: `see-${puzzle.weights.map((w, i) => (puzzle.towers[i] ? w : letter(rank(i)))).join('-')}-${puzzle.pairs.map((p) => p.map(letter).join('')).join('')}`,
+    prompt: null, // the seesaws are the whole task
+    say: SEESAW_SAY,
+    answer: {
+      kind: 'custom',
+      initial: Array(n).fill(null) as Placed,
+      Input: (p: { value: Placed; onChange: (v: Placed) => void; disabled: boolean; onSubmit?: () => void; verdict?: 'right' | 'wrong' | null }) => <SeesawInput puzzle={puzzle} {...p} />,
+      ready: (v: Placed) => v.every((x) => x !== null),
+      check: (v: Placed) => inOrder(puzzle, v),
+      solution: orderOf(puzzle),
+    },
+    explanation,
+  };
+}
+
+const SEE_TOWERS = 'The heavier side of a seesaw goes down. More blocks are heavier, so the smallest tower goes by the feather.';
+const SEE_BAGS = 'The heavier side of a seesaw goes down. Find the bag that is lighter on every seesaw: it goes by the feather. Then find the next one.';
+const SEE_ENDS = 'More blocks are heavier, so the small tower is the lightest and the big tower the heaviest. The seesaws tell where the bags go in between.';
+
+const seesawStart: ExerciseBlock = {
+  id: 'see-start',
+  title: 'Seesaw starters',
+  goal: 'Logic: the heavier side of a seesaw goes down. Put three towers in order from the seesaws (they can be counted), then three bags (only the seesaws tell).',
+  logic: true,
+  thumb: <SeesawIcon size={42} />,
+  generate: (i) => i < 2
+    ? seesawQuestion(makeSeesaws({ n: 3, towers: 'all' }), SEE_TOWERS)
+    : seesawQuestion(makeSeesaws({ n: 3, towers: 'none', extra: i === 4 }), SEE_BAGS),
+};
+
+const seesaw: ExerciseBlock = {
+  id: 'seesaw',
+  title: 'Seesaws',
+  goal: 'Logic: put four bags in order from three or four seesaws, putting comparisons together (red is heavier than blue, blue than green, so red is heaviest).',
+  logic: true,
+  thumb: <SeesawIcon size={42} />,
+  generate: (i) => [
+    () => seesawQuestion(makeSeesaws({ n: 3, towers: 'none' }), SEE_BAGS),
+    () => seesawQuestion(makeSeesaws({ n: 4, towers: 'none' }), SEE_BAGS),
+    () => seesawQuestion(makeSeesaws({ n: 4, towers: 'ends' }), SEE_ENDS),
+    () => seesawQuestion(makeSeesaws({ n: 4, towers: 'none', extra: true }), SEE_BAGS),
+    () => seesawQuestion(makeSeesaws({ n: 4, towers: 'none' }), SEE_BAGS),
+  ][i](),
+};
+
+export const blocks: ExerciseBlock[] = [compare, seesawStart, line, make, square, seesaw, predict, path, stretch];
 
 export const playThumb = (
   <span className="thumb-play">

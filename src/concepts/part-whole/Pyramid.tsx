@@ -126,8 +126,8 @@ export function PyramidInput({ puzzle, value, onChange, disabled, onSubmit, verd
 
 /*
  * Before the pyramid puzzle, the child works out its rule from small pyramids: two bricks with one on top. The bricks
- * can hold blocks: the left brick's in orange, the right one's in green, and the top brick holds both, orange first,
- * then green. So the top brick is visibly the two bricks under it put together, and a missing bottom brick is the part
+ * can hold blocks: the left brick's are orange squares, the right one's green circles (shape too, so colour isn't the
+ * only difference), and the top brick holds both, orange first, then green. So the top brick is visibly the two bricks under it put together, and a missing bottom brick is the part
  * of the top brick's blocks that isn't the other brick's colour.
  */
 
@@ -141,10 +141,11 @@ export interface MiniPyramid {
 
 const ORANGE = '#F68D39', GREEN = '#42B649';
 
-function BrickBlocks({ counts }: { counts: { n: number; colour: string }[] }) {
+/** The left brick's blocks are orange squares, the right brick's green circles: shape as well as colour tells them apart. */
+function BrickBlocks({ counts }: { counts: { n: number; colour: string; round?: boolean }[] }) {
   return (
     <span className="mp-blocks" aria-hidden="true">
-      {counts.flatMap(({ n, colour }, g) => Array.from({ length: n }, (_, k) => <i key={`${g}-${k}`} style={{ background: colour, borderColor: colour }} />))}
+      {counts.flatMap(({ n, colour, round }, g) => Array.from({ length: n }, (_, k) => <i key={`${g}-${k}`} className={round ? 'round' : undefined} style={{ background: colour, borderColor: colour }} />))}
     </span>
   );
 }
@@ -159,7 +160,7 @@ export function MiniPyramidInput({ puzzle, value, onChange, disabled, onSubmit, 
     field.current?.select();
   }, [disabled, verdict]);
   const [a, b] = puzzle.solution;
-  const counts = [[{ n: a, colour: ORANGE }], [{ n: b, colour: GREEN }], [{ n: a, colour: ORANGE }, { n: b, colour: GREEN }]];
+  const counts = [[{ n: a, colour: ORANGE }], [{ n: b, colour: GREEN, round: true }], [{ n: a, colour: ORANGE }, { n: b, colour: GREEN, round: true }]];
 
   const brick = (i: 0 | 1 | 2) => (
     <div key={i} className={`mp-brick${i === 2 ? ' top' : ''}${puzzle.given[i] ? ' given' : ''}`}>

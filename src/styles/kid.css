@@ -248,6 +248,10 @@ a.dock-item:focus-visible{ outline:4px solid var(--k-yellow); outline-offset:2px
 .qty{ display:inline-flex; align-items:center; gap:4px; padding:4px 12px 4px 14px; border-radius:999px; background:var(--k-soft); }
 .qty b{ font-weight:700; }
 .q-op{ color:var(--k-muted); font-weight:500; padding:0 2px; }
+/* Equations show their two sides (src/practice/Equation.tsx): each side of = is a soft group, = has its own colour */
+.q-eqn{ display:inline-flex; align-items:center; justify-content:center; flex-wrap:wrap; gap:.3em; }
+.q-side{ display:inline-flex; align-items:center; gap:.28em; padding:.06em .48em; border-radius:.5em; background:#F1EFFC; box-shadow:0 0 0 2px #E2DEF5 inset; white-space:nowrap; }
+.q-op.q-eq{ color:#F2711C; font-weight:700; padding:0 .08em; }
 .stepper{ display:flex; align-items:center; gap:12px; padding:8px; border-radius:999px; background:var(--k-soft); }
 /*
  * Input buttons (+ and −, choices) share one quiet look: white, ink text, a thin grey edge.
@@ -333,8 +337,6 @@ a.dock-item:focus-visible{ outline:4px solid var(--k-yellow); outline-offset:2px
 .rg{ height:100%; min-height:0; display:flex; flex-direction:column; align-items:center; gap:clamp(6px, 1.4vh, 14px); }
 .rg-pic{ flex:1; min-height:0; width:100%; max-width:720px; overflow:visible; }
 .rg-block{ stroke-width:2.5; transition:transform .8s cubic-bezier(.45, 0, .25, 1), fill .8s ease, stroke .8s ease; }
-.rg-block.tappable{ cursor:pointer; }
-.rg-block.tappable:hover{ filter:brightness(1.06); }
 /* the running count over the blocks, once the answer is in: 10, 20, 21 … */
 .rg-count{ flex:none; margin:0; height:clamp(34px, 5.5vh, 52px); display:flex; align-items:center; justify-content:center; font-size:clamp(28px, 5vh, 46px); font-weight:700; color:#B58900; }
 .rg-count b{ animation:pop-in .25s ease-out both; }
@@ -479,8 +481,6 @@ input.np-cell:disabled{ opacity:1; -webkit-text-fill-color:currentColor; }
 input.np-cell.right{ background:#E3F8EA; box-shadow:0 0 0 4px var(--k-green) inset; color:var(--k-green-d); }
 input.np-cell.wrong{ box-shadow:0 0 0 4px #C9C5DD inset; animation:shake .4s ease-in-out; }
 /* cutting tasks (cut a row of numbers, split or cut a tower): the pointer is a pair of scissors, its tip at the cut */
-html[data-area="learn"]{ --cursor-cut:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='32' height='32' viewBox='0 0 32 32'><g fill='none' stroke-linecap='round'><path d='M21 12.5 3 19.5M21 19.5 3 12.5' stroke='white' stroke-width='5'/><circle cx='25' cy='10.5' r='4' stroke='white' stroke-width='5'/><circle cx='25' cy='21.5' r='4' stroke='white' stroke-width='5'/><path d='M21 12.5 3 19.5M21 19.5 3 12.5' stroke='%232B2A4C' stroke-width='2.4'/><circle cx='25' cy='10.5' r='4' stroke='%23D21F39' stroke-width='2.6'/><circle cx='25' cy='21.5' r='4' stroke='%23D21F39' stroke-width='2.6'/><circle cx='12.6' cy='16' r='1.3' fill='%232B2A4C' stroke='none'/></g></svg>") 4 16, pointer; }
-.sm .sm-box.cut, .tw-pic.cut .tw-block.tappable{ cursor:var(--cursor-cut); }
 /* make the hundred square: cut a track into rows, walk a counter on the square */
 .ex-answer:has(.sm){ align-self:stretch; flex:1; min-width:0; }
 .sm{ height:100%; min-height:0; width:100%; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:clamp(6px, 1.4vh, 14px); }
@@ -492,8 +492,8 @@ html[data-area="learn"]{ --cursor-cut:url("data:image/svg+xml,<svg xmlns='http:/
 .sm text{ font:700 17px var(--k-font); fill:var(--k-ink); pointer-events:none; }
 .sm rect{ fill:var(--k-white); stroke:#C9C5DD; stroke-width:2; transition:fill .3s ease, stroke .3s ease; }
 .sm-box{ transition:transform .8s cubic-bezier(.45, 0, .25, 1); }
-.sm-box.tappable{ cursor:pointer; }
-.sm-box.tappable:hover rect{ fill:var(--k-soft); }
+.sm-box.grabbable{ cursor:grab; touch-action:pan-x; } /* a sideways swipe still scrolls the long row on a phone; dragging down moves the boxes */
+.sm-box.grabbable:hover rect{ fill:var(--k-soft); }
 .sm rect.end{ stroke:var(--k-ink); stroke-width:3; }
 .sm rect.mark{ fill:var(--k-yellow); stroke:#B58900; stroke-width:3; }
 .sm rect.ask{ fill:#FFF6DA; stroke:#B58900; stroke-width:3; stroke-dasharray:6 5; }
@@ -519,8 +519,6 @@ html[data-area="learn"]{ --cursor-cut:url("data:image/svg+xml,<svg xmlns='http:/
 .tw .tw-pic{ flex:1; }
 .tw-pic{ display:block; min-height:0; width:auto; height:auto; max-width:100%; max-height:100%; overflow:visible; }
 .tw-block{ stroke-width:3; transition:transform .8s cubic-bezier(.45, 0, .25, 1), fill .8s ease, stroke .8s ease, opacity .6s ease; }
-.tw-block.tappable{ cursor:pointer; }
-.tw-block.tappable:hover{ filter:brightness(1.06); }
 .tw-label{ font:700 44px var(--k-font); fill:var(--k-ink); transition:transform .8s cubic-bezier(.45, 0, .25, 1), opacity .6s ease; }
 .tw-sum{ flex:none; margin:0; min-height:1.3em; display:flex; align-items:center; gap:8px; font-size:clamp(24px, 4vh, 40px); font-weight:600; }
 .tw.right .tw-sum{ color:var(--k-green-d); }
@@ -686,6 +684,10 @@ input.pyr-cell.wrong{ box-shadow:0 0 0 4px #C9C5DD inset; animation:shake .4s ea
 .parent-kid ul{ margin:4px 0 8px; padding-left:18px; color:var(--k-muted); }
 .parent-confirm{ margin:6px 0 0; color:var(--k-muted); }
 /* the table of contents at the top: sections, then each topic with its levels */
+.parent-top{ position:fixed; right:max(20px, env(safe-area-inset-right)); bottom:max(20px, env(safe-area-inset-bottom)); z-index:20; width:56px; height:56px;
+  background:var(--k-white); color:var(--k-ink); box-shadow:0 0 0 2px var(--k-line) inset, 0 4px 0 var(--k-line), 0 6px 18px rgba(43, 42, 76, .14); }
+.parent-top .up{ transform:rotate(-90deg); }
+.parent-top:focus-visible{ outline:4px solid var(--k-yellow); outline-offset:3px; }
 .parent-contents ol{ list-style:none; margin:0; padding:0; }
 .parent-contents a{ color:var(--k-ink); text-decoration:none; border-radius:6px; }
 .parent-contents a:hover{ text-decoration:underline; }
@@ -724,6 +726,7 @@ input.pyr-cell.wrong{ box-shadow:0 0 0 4px #C9C5DD inset; animation:shake .4s ea
 .parent-solution > *{ zoom:.55; }
 .parent-solution svg{ max-height:none; }
 .parent-solution .build{ height:320px; }
+.parent-solution .sc-side{ font-size:32px; }
 .parent-say, .parent-explain{ margin:0; display:flex; gap:8px; align-items:flex-start; }
 .parent-say .kround, .parent-explain .kround{ flex:none; }
 .parent-say span{ font-style:italic; }
@@ -831,3 +834,84 @@ input.trail-node.wrong, .trail-opfield.wrong{ box-shadow:0 0 0 4px #C9C5DD inset
 .trail-op{ display:flex; align-items:center; gap:2px; font:700 calc(var(--tr) * .34)/1 var(--k-font); color:var(--k-ink); }
 .trail-opfield{ width:1.7em; height:1.3em; padding:0; border:0; border-radius:10px; text-align:center; font:inherit; color:var(--k-ink); background:var(--k-white); box-shadow:0 0 0 3px var(--k-line) inset; }
 .trail-arrow{ width:calc(var(--tr) * .7); height:calc(var(--tr) * .24); stroke:#8F8AB5; }
+
+/* ---------- dragging blocks (src/kid/drag.ts) ---------- */
+/* A block that can be picked up shows a hand; while held it follows the pointer exactly (no transition), lifted a little.
+   On letting go the transition is back, so it glides to its new place or back. */
+.tw-block.grabbable, .rg-block.grabbable{ cursor:grab; touch-action:none; }
+.tw-block.grabbable:hover, .rg-block.grabbable:hover{ filter:brightness(1.06); }
+.tw-block.held, .rg-block.held, .sm-box.held{ transition:none !important; cursor:grabbing; filter:drop-shadow(0 6px 6px rgba(43, 42, 76, .28)); }
+/* the hidden original of a carried block (its copy is drawn on top) */
+.tw-block.hidden, .rg-block.hidden{ visibility:hidden; }
+html[data-area="learn"]:has(.held){ cursor:grabbing; user-select:none; -webkit-user-select:none; }
+
+/* ---------- Star numbers: a number we don't know (src/kid/Star.tsx; colours are on the SVG) ---------- */
+.star-sym{ display:inline-block; vertical-align:-0.12em; overflow:visible; }
+/* picture rules such as `.parent-pic svg{ width:auto }` would shrink the star to nothing */
+.parent-pic svg.star-sym, .ex-visual svg.star-sym, .sc-pic svg.star-sym{ width:1em; height:1em; max-width:none; max-height:none; flex:none; }
+
+/* ---------- logic puzzles (docs/design-decisions.md, "Logic puzzles") ---------- */
+/* a logic level's badge: a lightbulb beside its number */
+.lbadge-bulb{ position:absolute; top:-5px; right:-6px; width:26px; height:26px; border-radius:50%; background:#FFF6DA; display:flex; align-items:center; justify-content:center;
+  box-shadow:0 0 0 3px var(--k-white); }
+.lbadge.lb-big .lbadge-bulb{ width:42px; height:42px; top:0; right:0; }
+.lbadge.locked .lbadge-bulb{ filter:grayscale(1); }
+
+/* pieces dragged into places (src/kid/Places.tsx): seesaws and ten lines */
+.ex-answer:has(.ss), .ex-answer:has(.tl){ align-self:stretch; flex:1; min-width:0; }
+.ss, .tl{ height:100%; min-height:0; width:100%; display:flex; align-items:center; justify-content:center; }
+.pl{ display:block; min-height:0; width:auto; height:auto; max-width:100%; max-height:100%; overflow:visible; }
+.ss.wrong .pl, .tl.wrong .pl{ animation:shake .4s ease-in-out; }
+.pl-piece{ transition:transform .8s cubic-bezier(.45, 0, .25, 1); }
+.pl-piece.grabbable{ cursor:grab; touch-action:none; }
+.pl-piece.grabbable:hover{ filter:brightness(1.05); }
+.pl-piece.held{ transition:none !important; cursor:grabbing; filter:drop-shadow(0 8px 8px rgba(43, 42, 76, .28)); }
+.pl-piece.hidden{ visibility:hidden; }
+@media (prefers-reduced-motion: reduce){ .pl-piece{ transition:none; } }
+
+/* seesaws: the heavier side goes down; a staircase from the lightest to the heaviest */
+.ss-stand{ fill:#C9C5DD; stroke:#B9B5D2; stroke-width:4; stroke-linejoin:round; }
+.ss-plank{ stroke:#8F8AB5; stroke-width:12; stroke-linecap:round; }
+.ss-step{ fill:var(--k-soft); stroke:#C9C5DD; stroke-width:4; }
+.ss.right .ss-step{ fill:#E3F8EA; stroke:var(--k-green); }
+
+/* cup balances: level scales with cups and blocks */
+.bl-beam, .bl-post{ stroke:#8F8AB5; stroke-width:10; stroke-linecap:round; fill:none; }
+.bl-foot{ stroke:#8F8AB5; stroke-width:12; stroke-linecap:round; }
+.bl-pivot{ fill:#fff; stroke:#8F8AB5; stroke-width:5; }
+.bl-pointer{ stroke:var(--k-green); stroke-width:7; stroke-linecap:round; }
+.bl-string{ stroke:#B9B5D2; stroke-width:3; fill:none; }
+.bl-pan{ fill:#E8E4F7; stroke:#B9B5D2; stroke-width:4; stroke-linejoin:round; }
+.bl-mark{ display:inline-block; vertical-align:-0.25em; overflow:visible; }
+
+/* ten lines: circles on lines, a ten frame per line, number cards in a tray */
+.tl-line{ fill:none; stroke:#D7D3E8; stroke-width:12; stroke-linecap:round; stroke-linejoin:round; }
+.tl-place{ fill:var(--k-white); stroke:#C9C5DD; stroke-width:4; stroke-dasharray:10 8; }
+.tl-card{ fill:var(--k-white); stroke:#8F8AB5; stroke-width:4; }
+.tl-card.given{ fill:#FFF6DA; stroke:#FBE3A2; }
+.tl-num{ font:700 44px var(--k-font); fill:var(--k-ink); pointer-events:none; }
+.tl-tray{ fill:var(--k-soft); }
+.tl-frame-box{ fill:var(--k-white); stroke:#C9C5DD; stroke-width:3; }
+.tl-slot{ fill:none; stroke:#DCD9EA; stroke-width:2; stroke-dasharray:4 3; }
+.tl.right .tl-card{ stroke:var(--k-green); }
+.tl.right .tl-frame-box{ stroke:var(--k-green); }
+
+/* pattern trains: wagons of tens and ones, one of them empty */
+.tr-rail{ stroke:#C9C5DD; stroke-width:6; stroke-linecap:round; }
+.tr-wagon{ fill:var(--k-soft); stroke:#C9C5DD; stroke-width:4; }
+.tr-wagon.ask{ fill:#FFF6DA; stroke:var(--k-yellow); stroke-dasharray:12 8; }
+.tr-link{ stroke:#8F8AB5; stroke-width:6; stroke-linecap:round; }
+.tr-wheel{ fill:#8F8AB5; stroke:#fff; stroke-width:4; }
+.tr-body{ fill:#C4D8FF; stroke:#7EA2E8; stroke-width:4; }
+.tr-window{ fill:#fff; stroke:#7EA2E8; stroke-width:3; }
+.tr-num{ font:700 44px var(--k-font); fill:var(--k-ink); }
+.tr-num.ask{ font-size:70px; fill:#B58900; }
+.ss-tray{ fill:var(--k-soft); }
+/* on phones a wide picture (scales, a train) goes above the answer field, so it can use the whole width */
+@media (max-width: 560px){ .ex-work:has(.bl), .ex-work:has(.tr){ flex-direction:column; align-items:center; } .ex-visual:has(.bl), .ex-visual:has(.tr){ width:100%; flex:1; } }
+/* the feather (lightest) and the dumbbell (heaviest) beside the staircase */
+.ss-feather-vane{ fill:#E9F6FF; stroke:#8CC8FF; stroke-width:4; stroke-linejoin:round; }
+.ss-feather-shaft{ fill:none; stroke:#5A9BD5; stroke-width:4; stroke-linecap:round; }
+.ss-db-bar{ fill:#A6A9A9; }
+.ss-db-plate{ fill:#4A4E69; }
+.mp-blocks i.round{ border-radius:50%; }

@@ -32,8 +32,19 @@ export interface CustomAnswer<V = unknown> {
 export type Answer = NumberAnswer | ChoiceAnswer | CustomAnswer<any>;
 
 export interface Question {
-  /** Identifies the question, so a round never repeats one. */
+  /**
+   * Identifies the question, so a round never repeats one. Put the question's numbers in it and nothing else that's a
+   * number (no level index, no constants such as a 10 that every question of the kind has, no random digits): the
+   * numbers in the key are the question's example (see `example`).
+   */
   key: string;
+  /**
+   * The numbers the question is about, so two tasks in a row never work on the same example (8 + 5 = 10 + ?, then
+   * 8 + 5 = ?). Left out, it's the numbers in `key`. See exampleOf in ExerciseRunner.tsx.
+   */
+  example?: string;
+  /** The question is about the same example as the task before it, on purpose: the second task of a pair (pairs.ts). */
+  follows?: boolean;
   /**
    * Short, and mostly pictures: icons and numbers rather than sentences. Left out (null) when the picture to work on is
    * the whole task, as in the interactive levels: the screen shows as little as it can.
@@ -58,6 +69,8 @@ export interface ExerciseBlock {
   thumb: ReactNode;
   /** The last block of a concept: intentionally harder, with questions that try to trip you up. */
   stretch?: boolean;
+  /** A logic puzzle level (docs/design-decisions.md, "Logic puzzles"); the same flag as in the registry. */
+  logic?: boolean;
   /** Makes question number `i` of a round. Called until it returns a question whose key isn't used yet in the round. */
   generate: (i: number) => Question;
 }

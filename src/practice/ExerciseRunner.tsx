@@ -2,33 +2,18 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { confetti } from '../awards/confetti';
 import type { Concept } from '../concepts/registry';
 import { ArrowIcon, BulbIcon, CheckIcon, RetryIcon, SpeakerIcon, StarIcon } from '../kid/icons';
-import { prepare, sfx, speak } from '../kid/sound';
+import { prepare, sfx, speak, speakOnOpen } from '../kid/sound';
 import { ROUND_SIZE, blockProgress, canReview, isComplete, unsolved, type RoundOutcome } from '../progress/mastery';
 import { useProgress } from '../progress/ProgressContext';
 import type { Award } from '../awards/awards';
 import UserIcon from '../users/UserIcon';
 import AnswerArea, { initialValue, isCorrect, isReady, solutionValue, type AnswerValue } from './AnswerArea';
 import RoundSummary, { type SlotResult } from './RoundSummary';
-import type { ExerciseBlock, Question } from './types';
+import { exampleOf, makeTasks } from './round';
+import type { ExerciseBlock } from './types';
 
 const PRAISE = ['Yes!', 'Great!', 'Super!', 'Brilliant!', 'Well done!', 'Wow!'];
 const ALL_SLOTS = Array.from({ length: ROUND_SIZE }, (_, i) => i);
-
-/**
- * Fresh tasks for the given slots. The whole round is made in order (slot 0 to 4) and only the slots asked for are
- * kept, so paired tasks (src/practice/pairs.ts) still get matching numbers; tasks already seen in this sitting are
- * skipped, so a retake never repeats one.
- */
-function makeTasks(block: ExerciseBlock, slots: number[], seen: Set<string>): { slot: number; q: Question }[] {
-  const all = ALL_SLOTS.map((i) => {
-    for (let tries = 0; tries < 40; tries++) {
-      const q = block.generate(i);
-      if (!seen.has(q.key)) return q;
-    }
-    return block.generate(i);
-  });
-  return slots.map((slot) => { seen.add(all[slot].key); return { slot, q: all[slot] }; });
-}
 
 type Status = 'answering' | 'right' | 'wrong' | 'revealed';
 
@@ -61,7 +46,13 @@ export default function ExerciseRunner({ concept, block, nextHref }: Props) {
   const seen = useRef(new Set<string>());
   const [slots, setSlots] = useState<number[]>(() => (isComplete(start) ? ALL_SLOTS : unsolved(start)));
   const [roundId, setRoundId] = useState(0);
-  const round = useMemo(() => makeTasks(block, slots, seen.current), [block, slots, roundId]);
+  /** The example of the last task of the previous round, so a retake doesn't start on the same numbers. */
+  const lastExample = useRef<string | null>(null);
+  const round = useMemo(() => {
+    const r = makeTasks(block, slots, seen.current, lastExample.current);
+    if (r.length) lastExample.current = exampleOf(r[r.length - 1].q);
+    return r;
+  }, [block, slots, roundId]);
 
   const [index, setIndex] = useState(0);
   const [results, setResults] = useState<Record<number, 'right' | 'missed'>>({});
@@ -77,12 +68,13 @@ export default function ExerciseRunner({ concept, block, nextHref }: Props) {
   const now = blockProgress(progress, concept.name, block.id);
   const checking = review && canReview(now);
 
-  // Read each new question aloud, then get its explanation ready in case it's needed.
+  // Read a question aloud when it has just been opened in the window the child is using (not when the page comes
+  // back later: see speakOnOpen), then get its explanation ready in case it's needed.
   useEffect(() => {
     if (!q) return;
-    if (!outcome) speak(q.say);
+    if (!outcome) speakOnOpen(`${concept.name}/${block.id}/${roundId}:${index}/${q.key}`, q.say);
     prepare([q.explanation]);
-  }, [q, outcome]);
+  }, [q, outcome]); // eslint-disable-line react-hooks/exhaustive-deps
   // Make the whole round's narration while the child works, so each question is read without a wait.
   useEffect(() => { prepare(round.map((x) => x.q.say)); }, [round]);
   // Every task was already solved (the child left before the end of the last round): finish straight away, once.

@@ -4,9 +4,13 @@ import { pairs } from '../../practice/pairs';
 import { int, pick, shuffle } from '../../practice/random';
 import { signQuestion } from '../../practice/SignChoice';
 import type { ExerciseBlock, Question } from '../../practice/types';
-import { MiniTowers, TowersPicture } from '../part-whole/Towers';
+import { Star } from '../../kid/Star';
+import { MiniTowers, StarCupPicture, TowersPicture } from '../part-whole/Towers';
 import { BackToTen, FillTen, MiniTen, NearDouble, TeenPicture, TenFramePicture, type Cut, type Moved } from './Ten';
 import { TrailIcon, TrailInput, makeTrail, trailInitial, trailSolution, type Trail } from './Trail';
+import { Eqn, Op } from '../../practice/Equation';
+import { TenLinesIcon, TenLinesInput, linesRight, linesSolution, makeLines, type LinesKind, type LinesPuzzle } from './TenLines';
+import type { Placed } from '../../kid/Places';
 
 /*
  * "Crossing ten: adding and subtracting within 20" (docs/curriculum.md, P1.4). Adding past ten by filling up a ten
@@ -20,11 +24,16 @@ import { TrailIcon, TrailInput, makeTrail, trailInitial, trailSolution, type Tra
  *   - a near double is a double and one more          → One more than a double, then Doubles and near doubles
  * Adding three numbers in any order isn't new (turning parts around is Part-whole), so it has no interactive level.
  *
+ * Two strategies also ask for a pattern on both sides of = (8 + 5 = 8 + 2 + ?, 13 − 5 = 13 − 3 − ?). The pattern and
+ * the sums past ten are two new things at once, so each pattern first gets a star level, where a star stands for a
+ * number we don't know and then easy numbers stand in for it (see "Pattern before numbers"):
+ *   - adding a number in two steps    → Star sums,        before Make ten
+ *   - taking away a number in two steps → Star take-aways, before Back to ten
+ *
  * Every number stays within 20. Spoken lines leave out the numbers when they're on screen, so the number of
  * recordings stays small; explanations give the rule.
  */
 
-const Op = ({ children }: { children: ReactNode }) => <span className="q-op">{children}</span>;
 type Verdict = 'right' | 'wrong' | null;
 type InputProps<V> = { value: V; onChange: (v: V) => void; disabled: boolean; onSubmit?: () => void; verdict?: Verdict };
 
@@ -40,9 +49,9 @@ function crossTake(maxN = 18): { n: number; t: number } {
   return { n, t: int(n - 9, 9) };
 }
 
-/** A sum or difference as a picture equation: numbers and signs, '?' for a blank. */
+/** A sum or difference as a picture equation: numbers and signs, '?' for a blank, '★' for a number we don't know. */
 const Sum = ({ parts }: { parts: (number | string)[] }) => (
-  <>{parts.map((p, k) => (['+', '−', '='].includes(String(p)) ? <Op key={k}>{p}</Op> : <b key={k}>{p}</b>)).flatMap((el, k) => (k ? [' ', el] : [el]))}</>
+  <Eqn>{parts.map((p, k) => (['+', '−', '='].includes(String(p)) ? <Op key={k}>{p}</Op> : <b key={k}>{p === '★' ? <Star /> : p}</b>)).flatMap((el, k) => (k ? [' ', el] : [el]))}</Eqn>
 );
 
 const SAY_GET = 'What number do you get?';
@@ -51,15 +60,15 @@ const SAY_MISSING = 'What number is missing?';
 /* ---------- level 1: fill the ten (interactive) ---------- */
 
 /*
- * One action per task, so the level comes in pairs (src/practice/pairs.ts). First: tap the second tower to fill up
- * the first number's ten frame; when it's full, "8 + 5 = 10 + 3" is written. Then, on the same blocks: how many in all?
+ * One action per task, so the level comes in pairs (src/practice/pairs.ts). First: drag blocks of the second tower
+ * into the first number's ten frame; when it's full, "8 + 5 = 10 + 3" is written. Then, on the same blocks: how many in all?
  */
 type AddTask = { a: number; b: number };
 
 const fill: ExerciseBlock = {
   id: 'fill',
   title: 'Fill the ten',
-  goal: 'Move blocks from the second number into the first number’s ten frame until it is full; in the next task, say how many there are in all: 8 + 5 = 10 + 3 = 13.',
+  goal: 'Drag blocks from the second number into the first number’s ten frame until it is full; in the next task, say how many there are in all: 8 + 5 = 10 + 3 = 13.',
   thumb: <MiniTen unit={4} />,
   generate: pairs<AddTask>(
     (i) => { const a = i < 2 ? pick([8, 9]) : int(6, 9); return { a, b: int(11 - a, 9) }; },
@@ -67,7 +76,7 @@ const fill: ExerciseBlock = {
       return {
         key: `fill-${a}-${b}`,
         prompt: null, // the blocks and their sentence are the whole task
-        say: 'Tap the blocks to fill up the ten.',
+        say: 'Drag blocks into the ten to fill it up.',
         answer: {
           kind: 'custom', initial: { n: 0, typed: '' } as Moved,
           Input: (q: InputProps<Moved>) => <FillTen a={a} b={b} ask={false} {...q} />,
@@ -75,7 +84,7 @@ const fill: ExerciseBlock = {
           check: (v: Moved) => v.n === 10 - a,
           solution: { n: 10 - a, typed: '' } as Moved,
         },
-        explanation: 'Tap the tower beside the ten until every empty place is filled. Each tap moves one block.',
+        explanation: 'Drag blocks from the tower beside the ten until every empty place is filled.',
       };
     },
     ({ a, b }) => {
@@ -96,6 +105,105 @@ const fill: ExerciseBlock = {
   ),
 };
 
+/* ---------- star levels: the pattern before the numbers ---------- */
+
+/*
+ * "Pattern before numbers" (docs/design-decisions.md): before a level asks for a pattern on both sides of = with sums
+ * past ten, a star level asks for the same pattern with a star for a number we don't know, so there is nothing to
+ * work out but the pattern; then with easy numbers the child already knows (within 10, or ten and a few more).
+ *   1. a star against a star, with a picture: ★ + 5 ○ ★ + 4 (a cup with a star on it hides the star's blocks);
+ *   2. the pattern as a comparison: ★ + 2 + 3 ○ ★ + 5 (equal, or one off);
+ *   3. the pattern with a blank: ★ + 5 = ★ + 2 + ?;
+ *   4. and 5. the same with easy numbers: 10 + 5 = 10 + 2 + ?, 4 + 5 = 4 + 2 + ?.
+ */
+const STAR_SIGN = 'The star is a number we don’t know. Which sign goes in the circle?';
+const STAR_MISSING = 'The star is a number we don’t know. What number is missing?';
+
+/** A number b (3 to 9) split into p + q, both at least 1. */
+function split(maxB = 9) {
+  const b = int(3, maxB), p = int(1, b - 1);
+  return { b, p, q: b - p };
+}
+
+/** Two different numbers from 2 to 9. */
+function twoDifferent() {
+  const b = int(2, 9);
+  let c = int(2, 9);
+  while (c === b) c = int(2, 9);
+  return { b, c };
+}
+
+function starLevel(op: '+' | '−'): ExerciseBlock['generate'] {
+  const add = op === '+';
+  const word = add ? 'add' : 'take away';
+  const MORE = add
+    ? 'Both sides start with the same star. The side that adds more is more. You don’t need to know the star!'
+    : 'Both sides start with the same star. The side that takes away more has less left. You don’t need to know the star!';
+  const SAME = `Doing it in two steps is the same as doing it all at once. Check whether the two numbers on one side make the number on the other side.`;
+  const PATTERN = `The two numbers you ${word} on the right make the number you ${word} on the left.`;
+  const tag = add ? 'sa' : 'st';
+  return (i) => {
+    switch (i) {
+      case 0: {
+        const { b, c } = twoDifferent();
+        const cmp = add ? Math.sign(b - c) : Math.sign(c - b);
+        return signQuestion({
+          key: `${tag}-more-${b}-${c}`, say: STAR_SIGN,
+          left: { body: <span className="sc-expr"><Sum parts={['★', op, b]} /></span>, pic: <StarCupPicture n={b} take={!add} /> },
+          right: { body: <span className="sc-expr"><Sum parts={['★', op, c]} /></span>, pic: <StarCupPicture n={c} take={!add} /> },
+          correct: cmp + 1, explanation: MORE,
+        });
+      }
+      case 1: {
+        // The two steps make the number (equal), or one more or one less than it.
+        const { b, p, q } = split();
+        const q2 = q + pick(q > 1 ? [0, 0, 1, -1] : [0, 0, 1]);
+        const steps = p + q2;
+        const cmp = add ? Math.sign(steps - b) : Math.sign(b - steps);
+        const flip = Math.random() < 0.5;
+        const two = <span className="sc-expr"><Sum parts={['★', op, p, op, q2]} /></span>;
+        const one = <span className="sc-expr"><Sum parts={['★', op, b]} /></span>;
+        return signQuestion({
+          key: `${tag}-same-${p}-${q2}-${b}-${flip ? 'r' : 'l'}`, say: STAR_SIGN,
+          left: { body: flip ? one : two }, right: { body: flip ? two : one },
+          correct: (flip ? -cmp : cmp) + 1, explanation: SAME,
+        });
+      }
+      case 2: {
+        const { b, p, q } = split();
+        return { key: `${tag}-split-${b}-${p}`, prompt: <Sum parts={['★', op, b, '=', '★', op, p, op, '?']} />, say: STAR_MISSING, answer: { kind: 'number', value: q }, explanation: PATTERN };
+      }
+      case 3: {
+        // Ten and a few more (or ten take away a few) is already known from Place value and Part-whole.
+        const { b, p, q } = split(add ? 9 : 8);
+        return { key: `${tag}-ten-${b}-${p}`, prompt: <Sum parts={[10, op, b, '=', 10, op, p, op, '?']} />, say: SAY_MISSING, answer: { kind: 'number', value: q }, explanation: PATTERN };
+      }
+      default: {
+        // Easy numbers: a sum within 10, or taking away from a number up to 10, no crossing.
+        const { b, p, q } = split(add ? 7 : 8);
+        const a = add ? int(1, 10 - b) : int(b + 1, 9);
+        return { key: `${tag}-easy-${a}-${b}-${p}`, prompt: <Sum parts={[a, op, b, '=', a, op, p, op, '?']} />, say: SAY_MISSING, answer: { kind: 'number', value: q }, explanation: PATTERN };
+      }
+    }
+  };
+}
+
+const starAdd: ExerciseBlock = {
+  id: 'star-add',
+  title: 'Star sums',
+  goal: 'The pattern before the numbers: with a star for a number we don’t know, adding 5 is adding 2 and then 3 (★ + 5 = ★ + 2 + 3); then the same with easy numbers (10 + 5 = 10 + 2 + ?).',
+  thumb: <span className="thumb-q"><Star />+5</span>,
+  generate: starLevel('+'),
+};
+
+const starTake: ExerciseBlock = {
+  id: 'star-take',
+  title: 'Star take-aways',
+  goal: 'The pattern before the numbers: with a star for a number we don’t know, taking away 5 is taking away 4 and then 1 (★ − 5 = ★ − 4 − 1); then the same with easy numbers (10 − 4 = 10 − 3 − ?).',
+  thumb: <span className="thumb-q"><Star />−5</span>,
+  generate: starLevel('−'),
+};
+
 /* ---------- level 2: make ten ---------- */
 
 const MAKE_TEN = 'Fill up the ten first. Split the second number into the part that makes ten and the part that is left.';
@@ -109,7 +217,7 @@ const makeTen: ExerciseBlock = {
     switch (i) {
       case 0: {
         const { a, b } = crossAdd(7);
-        return { key: `mt-10-${a}-${b}`, prompt: <Sum parts={[a, '+', b, '=', 10, '+', '?']} />, say: SAY_MISSING, visual: <TenFramePicture a={a} b={b} filled />, answer: { kind: 'number', value: a + b - 10 }, explanation: MAKE_TEN };
+        return { key: `mt-ten-${a}-${b}`, prompt: <Sum parts={[a, '+', b, '=', 10, '+', '?']} />, say: SAY_MISSING, visual: <TenFramePicture a={a} b={b} filled />, answer: { kind: 'number', value: a + b - 10 }, explanation: MAKE_TEN };
       }
       case 1: {
         const { a, b } = crossAdd(7);
@@ -142,7 +250,7 @@ const makeTen: ExerciseBlock = {
 /* ---------- level 3: take it back to ten (interactive) ---------- */
 
 /*
- * One action per task. First: take blocks away from a teen number, one tap for each; the ones go first, so the
+ * One action per task. First: drag blocks away from a teen number; the ones go first, so the
  * child sees the number go back to ten before blocks leave the ten. Then: "13 − 5 = 10 − 2 = ?", how many are left?
  */
 type TakeTask = { n: number; t: number };
@@ -150,14 +258,14 @@ type TakeTask = { n: number; t: number };
 const back: ExerciseBlock = {
   id: 'back',
   title: 'Take it back to ten',
-  goal: 'Take blocks away from a teen number, one tap each: the ones go first, back to ten, then blocks of the ten; in the next task, say how many are left: 13 − 5 = 10 − 2 = 8.',
+  goal: 'Drag blocks away from a teen number: the ones go first, back to ten, then blocks of the ten; in the next task, say how many are left: 13 − 5 = 10 − 2 = 8.',
   thumb: <MiniTowers ns={[10, 3]} unit={4} />,
   generate: pairs<TakeTask>(
     (i) => crossTake(i < 2 ? 14 : 18),
     ({ n, t }) => ({
       key: `back-${n}-${t}`,
       prompt: null,
-      say: `Take away ${t} blocks, one tap for each.`,
+      say: `Drag ${t} blocks away.`,
       answer: {
         kind: 'custom', initial: { n: 0, typed: '' } as Moved,
         Input: (q: InputProps<Moved>) => <BackToTen n={n} take={t} ask={false} {...q} />,
@@ -165,7 +273,7 @@ const back: ExerciseBlock = {
         check: (v: Moved) => v.n === t,
         solution: { n: t, typed: '' } as Moved,
       },
-      explanation: 'Tap the ones first, one block at a time. When they are all gone, take the rest from the ten.',
+      explanation: 'Drag the ones away first. When they are all gone, drag the rest away from the ten.',
     }),
     ({ n, t }) => ({
       key: `back-ask-${n}-${t}`,
@@ -196,7 +304,7 @@ const take: ExerciseBlock = {
     switch (i) {
       case 0: {
         const { n, t } = crossTake(15);
-        return { key: `bt-10-${n}-${t}`, prompt: <Sum parts={[n, '−', t, '=', 10, '−', '?']} />, say: SAY_MISSING, visual: <TeenPicture n={n} />, answer: { kind: 'number', value: t - (n - 10) }, explanation: BACK_RULE };
+        return { key: `bt-ten-${n}-${t}`, prompt: <Sum parts={[n, '−', t, '=', 10, '−', '?']} />, say: SAY_MISSING, visual: <TeenPicture n={n} />, answer: { kind: 'number', value: t - (n - 10) }, explanation: BACK_RULE };
       }
       case 1: {
         const { n, t } = crossTake(15);
@@ -227,18 +335,18 @@ const take: ExerciseBlock = {
 
 /* ---------- level 5: one more than a double (interactive) ---------- */
 
-/* One action per task: first cut the block that sticks out off the taller tower; then, on the same towers, how many in all? */
+/* One action per task: first drag the block that sticks out off the taller tower; then, on the same towers, how many in all? */
 const near: ExerciseBlock = {
   id: 'near',
   title: 'One more than a double',
-  goal: 'Two towers, one a block taller: cut off the block that sticks out, so the towers are a double; in the next task, say how many there are in all: 6 + 7 = 6 + 6 + 1 = 13.',
+  goal: 'Two towers, one a block taller: drag the block that sticks out to the side, so the towers are a double; in the next task, say how many there are in all: 6 + 7 = 6 + 6 + 1 = 13.',
   thumb: <MiniTowers ns={[6, 7]} unit={5} />,
   generate: pairs<number>(
     (i) => (i < 2 ? int(5, 7) : int(4, 9)),
     (s) => ({
       key: `near-${s}`,
       prompt: null,
-      say: 'Tap the block that sticks out.',
+      say: 'Drag the block that sticks out to the side.',
       answer: {
         kind: 'custom', initial: { at: null, typed: '' } as Cut,
         Input: (q: InputProps<Cut>) => <NearDouble s={s} ask={false} {...q} />,
@@ -246,7 +354,7 @@ const near: ExerciseBlock = {
         check: (v: Cut) => v.at === s,
         solution: { at: s, typed: '' } as Cut,
       },
-      explanation: 'Tap the top block of the taller tower. Then the two towers are the same.',
+      explanation: 'Drag the top block of the taller tower to the side. Then the two towers are the same.',
     }),
     (s) => ({
       key: `near-ask-${s}`,
@@ -287,7 +395,8 @@ const doubles: ExerciseBlock = {
         return { key: `dbl-${s}`, prompt: <Sum parts={[s, '+', s, '=', '?']} />, say: SAY_GET, answer: { kind: 'number', value: 2 * s }, explanation: 'Two numbers that are the same make a double.' };
       }
       case 2: {
-        const s = int(5, 9);
+        // The pattern with easy numbers first (3 + 4 = 3 + 3 + ?): the answer is always one, so the sum isn't the point.
+        const s = int(2, 4);
         return { key: `nd-split-${s}`, prompt: <Sum parts={[s, '+', s + 1, '=', s, '+', s, '+', '?']} />, say: SAY_MISSING, answer: { kind: 'number', value: 1 }, explanation: NEAR_RULE };
       }
       case 3: {
@@ -337,7 +446,7 @@ const three: ExerciseBlock = {
       };
     }
     return {
-      key: `three-${i}-${order.join('-')}`, prompt: sum, say: SAY_GET,
+      key: `three-${'abcde'[i]}-${order.join('-')}`, prompt: sum, say: SAY_GET,
       visual: i === 0 ? <TowersPicture ns={order} /> : undefined,
       answer: { kind: 'number', value: x + y + z },
       explanation: THREE_RULE,
@@ -403,7 +512,7 @@ function trailQuestion(trail: Trail, say: string, explanation: string): Question
   const solution = trailSolution(trail);
   const initial = trailInitial(trail);
   return {
-    key: `trail-${trail.nodes.join('.')}-${trail.givenNodes.map(Number).join('')}${trail.givenOps.map(Number).join('')}`,
+    key: `trail-${trail.nodes.join('.')}-${trail.givenNodes.map((g) => (g ? 'g' : 'o')).join('')}${trail.givenOps.map((g) => (g ? 'g' : 'o')).join('')}`,
     prompt: null,
     say,
     answer: {
@@ -539,7 +648,63 @@ const stretch: ExerciseBlock = {
   generate: () => pick(stretchQuestions)(),
 };
 
-export const blocks: ExerciseBlock[] = [fill, makeTen, back, take, near, doubles, three, more, trailStart, trail, stretch];
+/* ---------- logic puzzles: ten lines ---------- */
+
+/*
+ * Ten lines (magic lines; see "Logic puzzles" in docs/design-decisions.md): drag number cards into circles so that
+ * every line makes ten. Each line has a ten frame that fills with its numbers' blocks. The logic is the new thing (a
+ * circle where lines meet counts in both), so the maths is the simplest of this Concept: three numbers that make ten,
+ * without crossing it. The starters (one line, then two lines sharing a corner) come after *Make ten*; the puzzles
+ * (an X, a V, the triangle) after *Add three numbers*.
+ */
+const LINES_SAY = 'Drag cards into the circles, so that every line makes ten.';
+const LINES_RULE: Record<'row' | 'two' | 'tri', string> = {
+  row: 'Each ten frame shows how many blocks its line still needs to make ten.',
+  two: 'The circle where the lines meet is on both lines, so its number counts in both. Find the number that leaves the right pairs for both lines.',
+  tri: 'Each corner is on two lines. Put one, three and five in the corners, and then fill the middles.',
+};
+
+function linesQuestion(kind: LinesKind): Question {
+  const puzzle: LinesPuzzle = makeLines(kind);
+  const code: Record<LinesKind, string> = { row1: 'ra', row2: 'rb', 'v-ends': 've', 'v-mid': 'vm', x: 'x', v: 'v', 'tri-c': 'tc', 'tri-1': 'to', tri: 't' };
+  const open = puzzle.given.filter((g) => !g).length;
+  return {
+    key: `tl-${code[kind]}-${puzzle.solution.join('-')}-${puzzle.given.map((g) => (g ? 'g' : 'o')).join('')}`,
+    // Every triangle uses the numbers 1 to 6, so its example is the numbers in their places, not just which numbers.
+    example: `${code[kind]}:${puzzle.solution.join('')}`,
+    prompt: null, // the lines are the whole task
+    say: LINES_SAY,
+    answer: {
+      kind: 'custom',
+      initial: Array(open).fill(null) as Placed,
+      Input: (p: { value: Placed; onChange: (v: Placed) => void; disabled: boolean; onSubmit?: () => void; verdict?: 'right' | 'wrong' | null }) => <TenLinesInput puzzle={puzzle} {...p} />,
+      ready: (v: Placed) => v.every((x) => x !== null),
+      check: (v: Placed) => linesRight(puzzle, v),
+      solution: linesSolution(puzzle),
+    },
+    explanation: LINES_RULE[kind.startsWith('row') || kind === 'v-ends' ? 'row' : kind.startsWith('tri') ? 'tri' : 'two'],
+  };
+}
+
+const linesStart: ExerciseBlock = {
+  id: 'lines-start',
+  title: 'Ten line starters',
+  goal: 'Logic: drag number cards into circles so every line makes ten; each line’s ten frame fills with its blocks. One line first, then two lines sharing a corner.',
+  logic: true,
+  thumb: <TenLinesIcon size={36} />,
+  generate: (i) => linesQuestion((['row1', 'row1', 'row2', 'v-ends', 'v-mid'] as const)[i]),
+};
+
+const lines: ExerciseBlock = {
+  id: 'lines',
+  title: 'Ten lines',
+  goal: 'Logic: magic lines where every line makes ten. A circle where lines meet counts on both: an X and a V with all their cards to place, then the magic triangle.',
+  logic: true,
+  thumb: <TenLinesIcon size={36} />,
+  generate: (i) => linesQuestion((['x', 'v', 'tri-c', 'tri-1', 'tri'] as const)[i]),
+};
+
+export const blocks: ExerciseBlock[] = [fill, starAdd, makeTen, linesStart, back, starTake, take, near, doubles, three, lines, more, trailStart, trail, stretch];
 
 /** The playground's picture in the dock. */
 export const playThumb = (

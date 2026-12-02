@@ -1,9 +1,10 @@
 import { Component, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { AWARDS, topicProgress } from '../awards/awards';
 import { concepts, type Concept } from '../concepts/registry';
-import { SpeakerIcon } from '../kid/icons';
+import { ArrowIcon, SpeakerIcon } from '../kid/icons';
 import { speak } from '../kid/sound';
 import type { ConceptModule, ExerciseBlock, Question } from '../practice/types';
+import { makeTasks } from '../practice/round';
 import { ROUND_SIZE } from '../progress/mastery';
 import { useProgress } from '../progress/ProgressContext';
 import { loadProgress } from '../progress/storage';
@@ -106,7 +107,35 @@ export default function ParentPage() {
           ))}
         </section>
       </div>
+      <ToTop />
     </section>
+  );
+}
+
+/*
+ * "To top": a round button in the bottom corner, shown once the page has scrolled down, that jumps straight back to
+ * the top (instantly, not a slow scroll through every level). Wide screens scroll the main area, narrow ones the
+ * window, so it watches and resets both.
+ */
+function ToTop() {
+  const [shown, setShown] = useState(false);
+  useEffect(() => {
+    const main = document.querySelector<HTMLElement>('main.demos');
+    const check = () => setShown((main?.scrollTop ?? 0) > 400 || window.scrollY > 400);
+    check();
+    main?.addEventListener('scroll', check, { passive: true });
+    window.addEventListener('scroll', check, { passive: true });
+    return () => { main?.removeEventListener('scroll', check); window.removeEventListener('scroll', check); };
+  }, []);
+  const top = () => {
+    document.querySelector<HTMLElement>('main.demos')?.scrollTo({ top: 0, behavior: 'instant' });
+    window.scrollTo({ top: 0, behavior: 'instant' });
+  };
+  if (!shown) return null;
+  return (
+    <button className="kround parent-top" onClick={top} title="To top" aria-label="To top">
+      <ArrowIcon size={26} className="up" />
+    </button>
   );
 }
 
@@ -182,7 +211,8 @@ function ChildProgress({ user, topics }: { user: User; topics: Concept[] }) {
 /** One level: its goal, and one fresh example of each of its tasks (made in order, so paired tasks match). */
 function LevelReview({ concept, block, index }: { concept: Concept; block: ExerciseBlock; index: number }) {
   const [seed, setSeed] = useState(0);
-  const tasks = useMemo(() => Array.from({ length: ROUND_SIZE }, (_, i) => block.generate(i)), [block, seed]);
+  // Made like a round (src/practice/round.ts): in order, so paired tasks match, and no two tasks in a row on the same numbers.
+  const tasks = useMemo(() => makeTasks(block, Array.from({ length: ROUND_SIZE }, (_, i) => i), new Set(), null).map((t) => t.q), [block, seed]);
   return (
     <article id={levelId(concept, block.id)} className="parent-level">
       <header>

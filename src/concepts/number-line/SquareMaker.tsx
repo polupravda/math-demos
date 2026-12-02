@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'react';
+import { range, useDrag } from '../../kid/drag';
 
 /*
  * Make the hundred square: two interactive pictures for the change the hundred square makes to counting.
@@ -6,8 +7,9 @@ import { useEffect, useRef } from 'react';
  * ten and stacks the pieces, so one step down is suddenly 10 more. Before any question asks that in numbers, the
  * child makes the square and walks on it (see "Show it before you change it" in docs/design-decisions.md).
  *
- *   TrackCutter  a number track of two or three tens in one long row. Tapping a box cuts the row after it, and the
- *                rest slides down into a new row under the first; tapping the end of a row again joins it back.
+ *   TrackCutter  a number track of two or three tens in one long row. Picking up a box picks up the rest of its
+ *                row with it; dragging that down makes it a new row under the first (it glides into place when let
+ *                go). Dragging the start of a lower row back up joins it to the row above.
  *                Cut after every ten and the columns line up: 34, 44 and 54 stand on top of each other. Then the
  *                child says which number has landed under a yellow box (it shows "?").
  *   SquareWalk   the whole hundred square with a counter. The arrows move it one box at a time; going right past
@@ -40,8 +42,7 @@ export interface Cuts {
 }
 
 /**
- * Two tasks, one action each. "Cut" (asking false): tap the box where a row ends, and the rest of the row slides down
- * under it. "Ask" (asking true): the rows are already cut; one box of the first row is yellow and the box under it
+ * Two tasks, one action each. "Cut" (asking false): drag the numbers after a ten down into a new row. "Ask" (asking true): the rows are already cut; one box of the first row is yellow and the box under it
  * shows "?", and the child says which number it is: ten steps along the row is one step down.
  */
 export function TrackCutter({ from, count, mark, asking, value, onChange, disabled, onSubmit, verdict }: {
@@ -59,23 +60,37 @@ export function TrackCutter({ from, count, mark, asking, value, onChange, disabl
     if (done && !disabled && !verdict) { field.current?.focus({ preventScroll: true }); field.current?.select(); }
   }, [done, disabled, verdict]);
 
-  const tap = (i: number) => {
-    if (disabled || asking) return;
-    if (value.at.includes(i)) onChange({ at: value.at.filter((c) => c !== i), typed: '' }); // join the rows back
-    else if (i < count - 1 && value.at.length < maxCuts) onChange({ at: [...value.at, i].sort((a, b) => a - b), typed: '' });
+  // A box picks up the rest of its row. The first box of a lower row can go back up (join); any other box, except
+  // in the first column, can go down (a new row), while there are rows to spare.
+  const rowEnd = (i: number) => { let j = i; while (j + 1 < count && at[j + 1].row === at[i].row) j++; return j; };
+  const grab = (i: number) => {
+    if (disabled || asking) return null;
+    if (at[i].col === 0) return at[i].row > 0 ? range(i, rowEnd(i) + 1) : null;
+    return value.at.length < maxCuts ? range(i, rowEnd(i) + 1) : null;
   };
+  const half = (C + ROW_GAP) / 2;
+  const { start, offset } = useDrag((ids, _p, moved) => {
+    const i = ids[0];
+    if (at[i].col === 0) { if (moved.dy < -half) onChange({ at: value.at.filter((c) => c !== i - 1), typed: '' }); }
+    else if (moved.dy > half) onChange({ at: [...value.at, i - 1].sort((a, b) => a - b), typed: '' });
+  });
 
   return (
     <div className={`sm${verdict ? ` ${verdict}` : ''}${finished ? ' finished' : ''}`}>
       {/* Boxes stay big enough to tap: on a narrow screen the long row scrolls sideways instead of shrinking. */}
       <div className="sm-scroll">
         <svg className="sm-pic sm-track" style={{ ['--n' as string]: count }} viewBox={`-3 -3 ${W + 6} ${H + 6}`} role="img" aria-label={`The numbers ${from} to ${from + count - 1} in ${value.at.length + 1} rows`}>
-          {at.map((p, i) => (
-            <g key={i} className={`sm-box${asking ? '' : ' tappable cut'}`} style={{ transform: `translate(${p.col * C}px, ${p.row * (C + ROW_GAP)}px)` }} onClick={() => tap(i)}>
-              <rect width={C - 4} height={C - 4} x={2} y={2} rx={7} className={asking && i === mark ? 'mark' : asking && i === hidden ? 'ask' : !asking && value.at.includes(i) ? 'end' : ''} />
-              <text x={C / 2} y={C / 2 + 7} textAnchor="middle">{asking && i === hidden && !finished ? '?' : from + i}</text>
-            </g>
-          ))}
+          {at.map((p, i) => {
+            const g = grab(i);
+            const o = offset(i);
+            return (
+              <g key={i} className={`sm-box${g ? ' grabbable' : ''}${o.held ? ' held' : ''}`} style={{ transform: `translate(${p.col * C + o.dx}px, ${p.row * (C + ROW_GAP) + o.dy}px)` }}
+                onPointerDown={g ? (e) => start(e, g) : undefined}>
+                <rect width={C - 4} height={C - 4} x={2} y={2} rx={7} className={asking && i === mark ? 'mark' : asking && i === hidden ? 'ask' : !asking && value.at.includes(i) ? 'end' : ''} />
+                <text x={C / 2} y={C / 2 + 7} textAnchor="middle">{asking && i === hidden && !finished ? '?' : from + i}</text>
+              </g>
+            );
+          })}
         </svg>
       </div>
       <p className={`sm-sum rg-after${done ? ' shown' : ''}`}>
@@ -171,7 +186,7 @@ export function SquareWalk({ value, onChange, disabled, onSubmit, verdict }: {
       </svg>
       <p className="sm-sum" aria-live="polite">
         <b>{start}</b>
-        {d !== 0 && <><span className="q-op">{d > 0 ? '+' : '−'}</span><b>{Math.abs(d)}</b><span className="q-op">=</span><b className="sm-at">{value.at}</b></>}
+        {d !== 0 && <><span className="q-op">{d > 0 ? '+' : '−'}</span><b>{Math.abs(d)}</b><span className="q-op q-eq">=</span><b className="sm-at">{value.at}</b></>}
       </p>
       <div className="sm-arrows">
         {ARROWS.map((a) => (

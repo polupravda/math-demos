@@ -1,5 +1,8 @@
 import { useEffect, useRef, type ReactNode } from 'react';
-import { TEN_WHITE, darken, onesColumnColour } from '../../characters/palette';
+import { TEN_WHITE, UNIT, darken, onesColumnColour } from '../../characters/palette';
+import { range, useDrag } from '../../kid/drag';
+import { STAR_FILL, STAR_STROKE, starPath } from '../../kid/Star';
+import { Eq, Op, Side } from '../../practice/Equation';
 
 /*
  * Towers of blocks for "Part-whole and fact families", and the three interactive pictures built from them.
@@ -11,12 +14,15 @@ import { TEN_WHITE, darken, onesColumnColour } from '../../characters/palette';
  *
  * Every block is its own element with a stable key, so CSS transitions slide it from its old place to its new one.
  *
- *   SplitTower    tap the last block of the first part (counting up from the bottom): the blocks above it step
- *                 out as a second part. "7 = 3 + 4".
- *   FamilyTowers  two parts side by side under "3 + 4 = 7". Turn them around, or tap one to take it away; then say the
- *                 missing number of the new fact (4 + 3 = ?, 7 − 3 = ?).
- *   CompareCut    two towers; tap a block of the taller one to cut it down to the other's height. The piece cut off
- *                 is how many more: "9 = 5 + 4".
+ *   SplitTower    drag the blocks above the first part (counting up from the bottom) off to the side: they
+ *                 become a second part. "7 = 3 + 4".
+ *   FamilyTowers  two parts side by side under "3 + 4 = 7". Drag one onto the other's place to turn them around, or
+ *                 drag one away; then say the missing number of the new fact (4 + 3 = ?, 7 − 3 = ?).
+ *   CompareCut    two towers; drag the top of the taller one off until it's as tall as the other. The piece taken
+ *                 off is how many more: "9 = 5 + 4".
+ *
+ * Everything moves by dragging (src/kid/drag.ts): a block picked up takes the blocks above it along, follows the
+ * pointer, and glides to its new place (or back) when it's let go. Nothing moves by itself.
  */
 
 type Verdict = 'right' | 'wrong' | null | undefined;
@@ -32,6 +38,13 @@ export function towerColour(n: number, k: number) {
   const fill = onesColumnColour(n, k);
   return { fill, border: darken(fill) };
 }
+
+/**
+ * A plain unit block, all alike: for pictures where blocks must read as interchangeable units, such as weights on a
+ * scale or a seesaw. Character colours would make blocks of different numbers look like different materials. (See
+ * "Same look, same thing" in docs/design-decisions.md.) It's One's red, the app's picture for "a one".
+ */
+export const UNIT_BLOCK = { fill: UNIT[1], border: darken(UNIT[1]) };
 
 export interface Brick {
   id: number;
@@ -49,32 +62,54 @@ export interface Label { id: string; x: number; text: string; o: number }
 export const tower = (n: number, x: number, id0: number, y0 = 0, o = 1): Brick[] =>
   Array.from({ length: n }, (_, k) => ({ id: id0 + k, x, y: y0 + k, o, ...towerColour(n, k) }));
 
+/** Where a drop happened, in blocks: x from the left edge of column 0, y up from the ground; and how far it moved. */
+export type BrickDrop = (ids: number[], at: { x: number; y: number }, moved: { dx: number; dy: number }) => void;
+
+/** How far (in blocks) a drag has to go before it counts as taking blocks somewhere. */
+export const FAR = 0.6;
+export const far = (m: { dx: number; dy: number }) => Math.hypot(m.dx, m.dy) > FAR;
+
 /**
  * Draws bricks on the ground, with a number label under a column. `size` is the room (in blocks) kept for the
  * picture, so it never changes size while blocks move.
+ *
+ * `grab(id)` says which blocks come along when block `id` is picked up (null: it can't be). `onDrop` gets them and
+ * where they were let go; the picture then gives the blocks their new places, and they glide there.
  */
-export function BrickPicture({ bricks, labels = [], slots = [], size, onTap, tappable, className = '', title }: {
-  bricks: Brick[]; labels?: Label[]; size: { w: number; h: number }; onTap?: (id: number) => void; tappable?: (id: number) => boolean; className?: string; title: string;
+export function BrickPicture({ bricks, labels = [], slots = [], size, grab, onDrop, className = '', title }: {
+  bricks: Brick[]; labels?: Label[]; size: { w: number; h: number }; grab?: (id: number) => number[] | null; onDrop?: BrickDrop; className?: string; title: string;
   /** Empty places drawn behind the blocks (dashed), such as the places of a ten frame; `o` fades them. */
   slots?: { x: number; y: number; o?: number }[];
 }) {
   const W = size.w * U, H = size.h * U, G = H; // the ground
-  const sorted = [...bricks].sort((a, b) => a.id - b.id); // the same order every time, so React keeps each block's element
+  const { drag, start, offset } = useDrag((ids, at, moved) => onDrop?.(ids, { x: at.x / U, y: (G - at.y) / U }, { dx: moved.dx / U, dy: -moved.dy / U }));
+  // The same order every time, so React keeps each block's element (moving an element would stop its glide).
+  const sorted = [...bricks].sort((a, b) => a.id - b.id);
   return (
     <svg className={`tw-pic ${className}`} width={W + 12} height={H + LABEL * U + 12} viewBox={`-6 -6 ${W + 12} ${H + LABEL * U + 12}`} role="img" aria-label={title}>
       {slots.map((s, k) => (
         <rect key={`slot${k}`} className="tw-slot" x={s.x * U + 4} y={G - (s.y + 1) * U + 4} width={U - 8} height={U - 8} rx={6} style={{ opacity: s.o ?? 1 }} />
       ))}
-      {sorted.map((b) => (
-        <rect
-          key={b.id}
-          className={`tw-block${tappable?.(b.id) ? ' tappable' : ''}`}
-          width={U - 4}
-          height={U - 4}
-          rx={7}
-          style={{ transform: `translate(${b.x * U + 2}px, ${G - (b.y + 1) * U + 2}px)`, fill: b.fill, stroke: b.border, opacity: b.o ?? 1 }}
-          onClick={() => onTap?.(b.id)}
-        />
+      {sorted.map((b) => {
+        const g = grab?.(b.id) ?? null;
+        const o = offset(b.id);
+        // While held, a block moves with the pointer but is hidden: its copy in the top layer (below) is what shows,
+        // so it's never drawn behind other blocks. When it's let go it shows again and glides from where it was dropped.
+        return (
+          <rect
+            key={b.id}
+            className={`tw-block${g ? ' grabbable' : ''}${o.held ? ' held hidden' : ''}`}
+            width={U - 4}
+            height={U - 4}
+            rx={7}
+            style={{ transform: `translate(${b.x * U + 2 + o.dx}px, ${G - (b.y + 1) * U + 2 + o.dy}px)`, fill: b.fill, stroke: b.border, opacity: o.held ? 1 : b.o ?? 1 }}
+            onPointerDown={g ? (e) => start(e, g) : undefined}
+          />
+        );
+      })}
+      {drag && sorted.filter((b) => drag.ids.includes(b.id)).map((b) => (
+        <rect key={`held${b.id}`} className="tw-block held" width={U - 4} height={U - 4} rx={7} aria-hidden="true"
+          style={{ transform: `translate(${b.x * U + 2 + drag.dx}px, ${G - (b.y + 1) * U + 2 + drag.dy}px)`, fill: b.fill, stroke: b.border }} />
       ))}
       {labels.map((l) => (
         <text key={l.id} className="tw-label" textAnchor="middle" style={{ transform: `translate(${l.x * U}px, ${G + LABEL * U * 0.72}px)`, opacity: l.o }}>{l.text}</text>
@@ -83,8 +118,29 @@ export function BrickPicture({ bricks, labels = [], slots = [], size, onTap, tap
   );
 }
 
+/**
+ * Taking the top of a tower off to the side, and putting it back: the tower's blocks are ids `id0` … `id0 + n − 1`
+ * from the bottom, and `keep` is how many stay (null while it's whole). Picking up a block takes the blocks above it
+ * along; dropping them anywhere far enough away puts them beside the tower. Picking up the piece and dropping it
+ * back on the tower (left of `pieceX`) joins it again.
+ */
+export function topOff({ n, keep, id0 = 0, pieceX, enabled, set }: {
+  n: number; keep: number | null; id0?: number; pieceX: number; enabled: boolean; set: (keep: number | null) => void;
+}) {
+  const grab = (id: number) => {
+    const k = id - id0;
+    if (!enabled || k < 0 || k >= n) return null;
+    if (keep === null) return k > 0 ? range(id, id0 + n) : null; // the bottom block can't go: nothing would be left
+    return k >= keep ? range(id0 + keep, id0 + n) : null;
+  };
+  const onDrop: BrickDrop = (ids, at, moved) => {
+    if (keep === null) { if (far(moved)) set(ids[0] - id0); }
+    else if (at.x < pieceX - 0.2) set(null);
+  };
+  return { grab, onDrop };
+}
+
 const Sentence = ({ children }: { children: ReactNode }) => <p className="tw-sum" aria-live="polite">{children}</p>;
-const Op = ({ children }: { children: ReactNode }) => <span className="q-op">{children}</span>;
 
 /** What the child did with the towers, and the number they say comes of it. */
 export interface Acted<V> { at: V; typed: string }
@@ -113,7 +169,7 @@ function Blank({ value, onChange, open, disabled, onSubmit, verdict, finished }:
 
 /**
  * `at` is the size of the bottom part once the tower is split, or null while it's whole. The child counts up from the
- * bottom and taps the last block of the first part: the blocks above it step out to the right as the second part.
+ * bottom to the end of the first part and drags the blocks above it off to the right: they become the second part.
  * Then "7 = 4 + ?" appears, in the same order as the towers (the part on the left first), and the child counts the
  * part on the right. Its number shows under it only after checking.
  */
@@ -132,20 +188,15 @@ export function SplitTower({ n, ask, value, onChange, disabled, onSubmit, verdic
     { id: 'a', x: 0.5, text: b === null ? '' : String(b), o: b === null ? 0 : 1 },
     { id: 'b', x: right + 0.5, text: b === null ? '' : String(n - b), o: finished ? 1 : 0 },
   ];
-  // The top block can't end the first part: nothing would be left to step out.
-  const tap = (k: number) => {
-    if (disabled || ask) return;
-    if (b !== null) onChange({ at: null, typed: '' });
-    else if (k < n - 1) onChange({ at: k + 1, typed: '' });
-  };
+  const drag = topOff({ n, keep: b, pieceX: right, enabled: !disabled && !ask, set: (at) => onChange({ at, typed: '' }) });
   return (
     <div className={`tw${verdict ? ` ${verdict}` : ''}${finished ? ' finished' : ''}`}>
-      <BrickPicture className={!ask && b === null ? 'cut' : ''} bricks={bricks} labels={labels} size={{ w: right + 1, h: n }} onTap={tap} tappable={(k) => !disabled && !ask && (b !== null || k < n - 1)}
+      <BrickPicture bricks={bricks} labels={labels} size={{ w: right + 1, h: n }} {...drag}
         title={b === null ? `A tower of ${n}` : `${n} split into two parts`} />
       <Sentence>
         <span className={`rg-after${ask && b !== null ? ' shown' : ''}`}>
-          <b className="rg-n">{n}</b> <Op>=</Op> <b>{b ?? ''}</b> <Op>+</Op>{' '}
-          <Blank value={value.typed} onChange={(t) => onChange({ ...value, typed: t })} open={ask && b !== null} disabled={disabled} onSubmit={onSubmit} verdict={verdict} finished={finished} />
+          <Side><b className="rg-n">{n}</b></Side> <Eq /> <Side><b>{b ?? ''}</b> <Op>+</Op>{' '}
+          <Blank value={value.typed} onChange={(t) => onChange({ ...value, typed: t })} open={ask && b !== null} disabled={disabled} onSubmit={onSubmit} verdict={verdict} finished={finished} /></Side>
         </span>
       </Sentence>
     </div>
@@ -200,12 +251,21 @@ export function FamilyTowers({ parts, mode, ask, value, onChange, disabled, onSu
   }, [done, disabled, verdict]);
 
   const set = (f: Family) => onChange({ ...f, typed: '' });
-  // No buttons: in a "turn" task a tap on either tower turns them around; otherwise a tap takes that part away.
-  const tap = (id: number) => {
-    if (disabled || ask) return;
-    if (mode === 'turn') { set({ turned: !value.turned, away: null }); return; }
-    const p = id < 100 ? 0 : 1;
-    set({ turned: value.turned, away: value.away === p ? null : p });
+  // No buttons. A tower is picked up whole. In a "turn" task, dropping it nearer the other tower's place swaps them;
+  // otherwise dragging a tower away takes it away, and dragging a part that's been taken away brings it back.
+  const partOf = (id: number): 0 | 1 => (id < 100 ? 0 : 1);
+  const grab = (id: number) => {
+    if (disabled || ask) return null;
+    const p = partOf(id);
+    if (mode === 'away' && value.away !== null && value.away !== p) return null;
+    return range(p * 100, p * 100 + parts[p]);
+  };
+  const onDrop: BrickDrop = (ids, at, moved) => {
+    const p = partOf(ids[0]);
+    if (mode === 'turn') {
+      const mine = xOf(p) + 0.5, other = xOf((1 - p) as 0 | 1) + 0.5;
+      if (Math.abs(at.x - other) < Math.abs(at.x - mine)) set({ turned: !value.turned, away: null });
+    } else if (far(moved)) set({ turned: value.turned, away: value.away === p ? null : p });
   };
   const shown = `rg-after${done ? ' shown' : ''}`;
   // The whole lines up under the whole: in "4 + 3 = 7" it's the last number, in "7 − 3 = 4" the first.
@@ -225,14 +285,14 @@ export function FamilyTowers({ parts, mode, ask, value, onChange, disabled, onSu
 
   return (
     <div className={`tw${verdict ? ` ${verdict}` : ''}${finished ? ' finished' : ''}`}>
-      <BrickPicture bricks={bricks} labels={labels} size={{ w: right + 1, h }} onTap={tap} tappable={() => !disabled && !ask}
+      <BrickPicture bricks={bricks} labels={labels} size={{ w: right + 1, h }} grab={grab} onDrop={onDrop}
         title={`Two parts, ${parts[0]} and ${parts[1]}`} />
       <div className="rg-lines">
-        <b>{parts[0]}</b><Op>+</Op><b>{parts[1]}</b><Op>=</Op><b className="rg-n">{parts[0] + parts[1]}</b>
+        <b>{parts[0]}</b><Op>+</Op><b>{parts[1]}</b><Eq /><b className="rg-n">{parts[0] + parts[1]}</b>
         <span className={shown}>{cell(0)}</span>
         <span className={shown}><Op>{after[1]}</Op></span>
         <span className={shown}>{cell(2)}</span>
-        <span className={shown}><Op>=</Op></span>
+        <span className={shown}><Eq /></span>
         <span className={shown}>{cell(3)}</span>
       </div>
     </div>
@@ -242,8 +302,9 @@ export function FamilyTowers({ parts, mode, ask, value, onChange, disabled, onSu
 /* ---------- cut the taller tower down to the other's height ---------- */
 
 /**
- * `at` is how many blocks the taller tower keeps after the cut, or null before cutting. Once it's cut, "9 = 5 + ?"
- * appears and the child counts the piece cut off: that's how many more. Its number shows only after checking.
+ * `at` is how many blocks the taller tower keeps, or null before any are taken off. The child drags the top of the
+ * taller tower off (the block picked up brings the ones above it). Then "9 = 5 + ?" appears and the child counts the
+ * piece taken off: that's how many more. Its number shows only after checking.
  */
 export function CompareCut({ tall, short, ask, value, onChange, disabled, onSubmit, verdict }: {
   tall: number; short: number; ask: boolean; value: Acted<number | null>; onChange: (v: Acted<number | null>) => void; disabled: boolean; onSubmit?: () => void; verdict?: Verdict;
@@ -263,19 +324,15 @@ export function CompareCut({ tall, short, ask, value, onChange, disabled, onSubm
     { id: 't', x: xt + 0.5, text: String(keep ?? tall), o: 1 },
     { id: 'c', x: xc + 0.5, text: keep === null ? '' : `+${tall - keep}`, o: finished ? 1 : 0 },
   ];
-  const tap = (id: number) => {
-    if (disabled || ask || id >= 100) return;
-    if (keep !== null) onChange({ at: null, typed: '' });
-    else if (id > 0) onChange({ at: id, typed: '' });
-  };
+  const drag = topOff({ n: tall, keep, pieceX: xc, enabled: !disabled && !ask, set: (at) => onChange({ at, typed: '' }) });
   return (
     <div className={`tw${verdict ? ` ${verdict}` : ''}${finished ? ' finished' : ''}`}>
-      <BrickPicture className={!ask && keep === null ? 'cut' : ''} bricks={bricks} labels={labels} size={{ w: xc + 1, h: tall }} onTap={tap} tappable={(id) => !disabled && !ask && id < 100 && (keep !== null || id > 0)}
+      <BrickPicture bricks={bricks} labels={labels} size={{ w: xc + 1, h: tall }} {...drag}
         title={`A tower of ${short} and a tower of ${tall}`} />
       <Sentence>
         <span className={`rg-after${ask && keep !== null ? ' shown' : ''}`}>
-          <b className="rg-n">{tall}</b> <Op>=</Op> <b>{keep ?? ''}</b> <Op>+</Op>{' '}
-          <Blank value={value.typed} onChange={(t) => onChange({ ...value, typed: t })} open={ask && keep !== null} disabled={disabled} onSubmit={onSubmit} verdict={verdict} finished={finished} />
+          <Side><b className="rg-n">{tall}</b></Side> <Eq /> <Side><b>{keep ?? ''}</b> <Op>+</Op>{' '}
+          <Blank value={value.typed} onChange={(t) => onChange({ ...value, typed: t })} open={ask && keep !== null} disabled={disabled} onSubmit={onSubmit} verdict={verdict} finished={finished} /></Side>
         </span>
       </Sentence>
     </div>
@@ -310,6 +367,30 @@ export function CupPicture({ total, shown }: { total: number; shown: number }) {
       {/* the number in all, over a bracket spanning the blocks and the cup */}
       <path className="tw-bracket" d={`M4 ${1.3 * U} V${0.9 * U} H${W - 4} V${1.3 * U}`} />
       <text className="tw-total" x={W / 2} y={0.62 * U} textAnchor="middle">{total}</text>
+    </svg>
+  );
+}
+
+/**
+ * A star number: a cup with a star on it hides a number of blocks we don't know, and `n` blocks are added beside it
+ * or, with `take`, lifted off it (faded, as taken blocks are elsewhere). Every picture is the same height, so two of
+ * them side by side are drawn at the same scale.
+ */
+export function StarCupPicture({ n, take = false }: { n: number; take?: boolean }) {
+  const cupW = 2.2, cupH = 4.2, lift = take ? 1.4 : 0, h = 10.4;
+  const W = (cupW + GAP + 1) * U, H = h * U, G = H;
+  const x = (cupW + GAP) * U;
+  return (
+    <svg className="tw-pic" width={W + 12} height={H + 12} viewBox={`-6 -6 ${W + 12} ${H + 12}`} role="img"
+      aria-label={take ? `A star number of blocks under a cup, and ${n} blocks taken off` : `A star number of blocks under a cup, and ${n} blocks more`}>
+      <path className="tw-cup" d={`M${0.22 * U} ${G - cupH * U} H${(cupW - 0.22) * U} L${cupW * U} ${G} H0 Z`} />
+      <path className="tw-cup-rim" d={`M-4 ${G - 4} H${cupW * U + 4}`} />
+      <path d={starPath(0.62 * U, (cupW / 2) * U, G - cupH * U * 0.48)} fill={STAR_FILL} stroke={STAR_STROKE} strokeWidth={5} strokeLinejoin="round" />
+      {Array.from({ length: n }, (_, k) => {
+        const c = towerColour(n, k);
+        return <rect key={k} className="tw-block" x={x + 2} y={G - (k + 1 + lift) * U + 2} width={U - 4} height={U - 4} rx={7}
+          style={{ fill: c.fill, stroke: c.border, opacity: take ? 0.25 : 1 }} />;
+      })}
     </svg>
   );
 }

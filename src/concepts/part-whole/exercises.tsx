@@ -5,6 +5,8 @@ import { int, pick, shuffle } from '../../practice/random';
 import type { ExerciseBlock, Question } from '../../practice/types';
 import { signQuestion } from '../../practice/SignChoice';
 import { MiniPyramidInput, PyramidInput, makePyramid, noCross, type MiniPyramid, type PyramidPuzzle } from './Pyramid';
+import { Eqn, Op } from '../../practice/Equation';
+import { BalanceIcon, Balances, CUPS, type CupColour, type Pan, type Scale } from './Balance';
 import {
   Bond, CompareBars, CompareCut, CupIcon, CupPicture, FamilyTowers, MiniTowers, SplitTower, TowersPicture, familySentence, type Acted, type Family, type FamilyAnswer,
 } from './Towers';
@@ -25,7 +27,6 @@ import {
  * recordings stays small; explanations give the rule.
  */
 
-const Op = ({ children }: { children: ReactNode }) => <span className="q-op">{children}</span>;
 type Verdict = 'right' | 'wrong' | null;
 
 /** A whole and two parts. Within 10: any split. Within 20: parts that add up without crossing a ten. */
@@ -40,7 +41,7 @@ function split(max: 10 | 20, minWhole = 3): { n: number; a: number; b: number } 
 
 /** "7 = 3 + 4" as a picture equation; any of the numbers can be '?'. */
 const Fact = ({ x, op, y, z }: { x: number | string; op: '+' | '−'; y: number | string; z: number | string }) => (
-  <span className="pw-fact"><b>{x}</b> <Op>{op}</Op> <b>{y}</b> <Op>=</Op> <b>{z}</b></span>
+  <span className="pw-fact"><Eqn><b>{x}</b> <Op>{op}</Op> <b>{y}</b> <Op>=</Op> <b>{z}</b></Eqn></span>
 );
 
 const MISSING_PART = 'The two parts make the whole. Count on from the part you know up to the whole.';
@@ -59,14 +60,14 @@ type ActedInput = (q: { value: Acted<number | null>; onChange: (v: Acted<number 
 const split1: ExerciseBlock = {
   id: 'split',
   title: 'Split the tower',
-  goal: 'Count up a tower and tap to split it, so the first part is the number shown; in the next task, count the other part. The parts make the whole.',
+  goal: 'Count up a tower and drag the blocks above the first part to the side, so the first part is the number shown; in the next task, count the other part. The parts make the whole.',
   thumb: <MiniTowers ns={[3, 4]} unit={7} />,
   generate: pairs<SplitTask>(
     (i) => { const n = i < 2 ? int(4, 7) : int(6, 10); return { n, p: int(1, n - 1) }; },
     ({ n, p }) => ({
       key: `split-${n}-${p}`,
-      prompt: <><b>{n}</b> <Op>=</Op> <b>{p}</b> <Op>+</Op> ?</>,
-      say: `Count up from the bottom to ${p}, and tap that block.`,
+      prompt: <Eqn><b>{n}</b> <Op>=</Op> <b>{p}</b> <Op>+</Op> ?</Eqn>,
+      say: `Keep ${p} blocks, and drag the rest to the side.`,
       answer: {
         kind: 'custom', initial: { at: null, typed: '' } as Acted<number | null>,
         Input: ((q) => <SplitTower n={n} ask={false} {...q} />) as ActedInput,
@@ -74,7 +75,7 @@ const split1: ExerciseBlock = {
         check: (v: Acted<number | null>) => v.at === p,
         solution: { at: p, typed: '' } as Acted<number | null>,
       },
-      explanation: 'Count up from the bottom and tap the last block of the first part: the blocks above it step out.',
+      explanation: 'Count up from the bottom to the end of the first part. Then drag the blocks above it to the side.',
     }),
     ({ n, p }) => ({
       key: `split-ask-${n}-${p}`,
@@ -105,7 +106,7 @@ const missing: ExerciseBlock = {
       if (i === 2) {
         return {
           key: `whole-${a}-${b}`,
-          prompt: <><b>{a}</b> <Op>+</Op> <b>{b}</b> <Op>=</Op> ?</>,
+          prompt: <Eqn><b>{a}</b> <Op>+</Op> <b>{b}</b> <Op>=</Op> ?</Eqn>,
           say: 'What is the whole?',
           visual: <Bond whole="?" a={a} b={b} />,
           answer: { kind: 'number', value: n },
@@ -114,7 +115,7 @@ const missing: ExerciseBlock = {
       }
       return {
         key: `part-${n}-${a}`,
-        prompt: <><b>{n}</b> <Op>=</Op> <b>{a}</b> <Op>+</Op> ?</>,
+        prompt: <Eqn><b>{n}</b> <Op>=</Op> <b>{a}</b> <Op>+</Op> ?</Eqn>,
         say: 'What is the missing part?',
         visual: <Bond whole={n} a={a} b="?" />,
         answer: { kind: 'number', value: b },
@@ -123,9 +124,9 @@ const missing: ExerciseBlock = {
     }
     const { n, a, b } = split(20);
     if (i === 3) {
-      return { key: `part20-${n}-${a}`, prompt: <><b>{n}</b> <Op>=</Op> <b>{a}</b> <Op>+</Op> ?</>, say: 'What is the missing part?', answer: { kind: 'number', value: b }, explanation: MISSING_PART };
+      return { key: `part20-${n}-${a}`, prompt: <Eqn><b>{n}</b> <Op>=</Op> <b>{a}</b> <Op>+</Op> ?</Eqn>, say: 'What is the missing part?', answer: { kind: 'number', value: b }, explanation: MISSING_PART };
     }
-    return { key: `part20b-${n}-${b}`, prompt: <>? <Op>+</Op> <b>{b}</b> <Op>=</Op> <b>{n}</b></>, say: 'What number is missing?', answer: { kind: 'number', value: a }, explanation: MISSING_PART };
+    return { key: `part20b-${n}-${b}`, prompt: <Eqn>? <Op>+</Op> <b>{b}</b> <Op>=</Op> <b>{n}</b></Eqn>, say: 'What number is missing?', answer: { kind: 'number', value: a }, explanation: MISSING_PART };
   },
 };
 
@@ -136,7 +137,7 @@ type FamilyTask = { goal: FamilyGoal; a: number; b: number };
 
 /*
  * One action per task, so the level comes in pairs (src/practice/pairs.ts). The towers stand over "3 + 4 = 7". First:
- * tap them to turn them around, or take a part away. Then, on the same towers: the new fact is written under the old
+ * drag one onto the other's place to turn them around, or drag a part away. Then, on the same towers: the new fact is written under the old
  * one with its answer blank (4 + 3 = ?, 7 − 3 = ?), and the child types it.
  */
 function familyTask(goal: FamilyGoal): FamilyTask {
@@ -160,14 +161,14 @@ function familyAct(task: FamilyTask): Question {
   return {
     key: `hands-${task.goal}-${task.a}-${task.b}`,
     prompt: task.goal === 'turn' ? null : <><Op>−</Op> <b>{gone}</b></>,
-    say: task.goal === 'turn' ? 'Tap the towers to turn them around.' : `Tap the ${gone} to take it away.`,
+    say: task.goal === 'turn' ? 'Drag one tower to the other’s place to turn them around.' : `Drag the ${gone} away.`,
     answer: {
       kind: 'custom', initial: { turned: false, away: null, typed: '' } as FamilyAnswer, Input: input(false),
       ready: (v: FamilyAnswer) => v.turned || v.away !== null,
       check: same,
       solution: { ...target, typed: '' } as FamilyAnswer,
     },
-    explanation: task.goal === 'turn' ? 'Tap a tower, and the two towers swap places.' : `Tap the tower with ${parts[target.away ?? 0]} blocks.`,
+    explanation: task.goal === 'turn' ? 'Drag one tower over to the other, and the two towers swap places.' : `Drag away the tower with ${parts[target.away ?? 0]} blocks.`,
   };
 }
 
@@ -214,7 +215,7 @@ function blankFact(n: number, a: number, b: number) {
   const at = int(0, 2);
   const vals = [x, y, z];
   const shown = vals.map((v, k) => (k === at ? '?' : v));
-  return { fact: <Fact x={shown[0]} op={op} y={shown[1]} z={shown[2]} />, value: vals[at], key: `${x}${op}${y}=${z}@${at}` };
+  return { fact: <Fact x={shown[0]} op={op} y={shown[1]} z={shown[2]} />, value: vals[at], key: `${x}${op}${y}=${z}@${'abc'[at]}` };
 }
 
 const family: ExerciseBlock = {
@@ -249,7 +250,7 @@ const family: ExerciseBlock = {
         const order = shuffle([0, 1, 2]);
         const options = [wrong, ...right];
         return {
-          key: `odd-${n}-${a}-${Math.random().toString(36).slice(2, 6)}`,
+          key: `odd-${n}-${a}-${Math.random().toString(36).replace(/[^a-z]/g, '').slice(0, 4)}`,
           prompt: null,
           say: 'Which fact is not in this family?',
           visual: <Bond whole={n} a={a} b={b} />,
@@ -274,20 +275,20 @@ const family: ExerciseBlock = {
 
 /* ---------- level 5: cut it to size (interactive) ---------- */
 
-/* One action per task: first cut the taller tower down to size; then, on the same towers, count the piece cut off. */
+/* One action per task: first drag the top of the taller tower off, down to size; then, on the same towers, count the blocks taken off. */
 type CutTask = { tall: number; short: number };
 
 const cut: ExerciseBlock = {
   id: 'cut',
   title: 'Cut it to size',
-  goal: 'Tap a block of the taller tower to cut it down to the height of the other tower; in the next task, count the piece cut off: that is how many more.',
+  goal: 'Drag blocks off the taller tower until it is as tall as the other tower; in the next task, count the blocks taken off: that is how many more.',
   thumb: <MiniTowers ns={[3, 5]} unit={7} />,
   generate: pairs<CutTask>(
     (i) => { const tall = i < 2 ? int(4, 7) : int(6, 10); return { tall, short: int(1, tall - 1) }; },
     ({ tall, short }) => ({
       key: `cut-${tall}-${short}`,
       prompt: null, // the towers are the whole task
-      say: 'Cut the taller tower down to the height of the other one.',
+      say: 'Drag blocks off the taller tower until it is as tall as the other one.',
       answer: {
         kind: 'custom', initial: { at: null, typed: '' } as Acted<number | null>,
         Input: ((q) => <CompareCut tall={tall} short={short} ask={false} {...q} />) as ActedInput,
@@ -295,12 +296,12 @@ const cut: ExerciseBlock = {
         check: (v: Acted<number | null>) => v.at === short,
         solution: { at: short, typed: '' } as Acted<number | null>,
       },
-      explanation: 'Tap the first block that sticks out above the shorter tower. It is cut off with every block above it.',
+      explanation: 'Pick up the first block that sticks out above the shorter tower, and drag it to the side. The blocks above it come too.',
     }),
     ({ tall, short }) => ({
       key: `cut-ask-${tall}-${short}`,
       prompt: null,
-      say: 'How many blocks were cut off?',
+      say: 'How many blocks were taken off?',
       answer: {
         kind: 'custom', initial: { at: short, typed: '' } as Acted<number | null>,
         Input: ((q) => <CompareCut tall={tall} short={short} ask {...q} />) as ActedInput,
@@ -328,7 +329,7 @@ const more: ExerciseBlock = {
       const tall = int(3, 10), short = int(1, tall - 1);
       return {
         key: `more-towers-${tall}-${short}`,
-        prompt: <><b>{tall}</b> <Op>=</Op> <b>{short}</b> <Op>+</Op> ?</>,
+        prompt: <Eqn><b>{tall}</b> <Op>=</Op> <b>{short}</b> <Op>+</Op> ?</Eqn>,
         say: 'How many more blocks are in the taller tower?',
         visual: <TowersPicture ns={[short, tall]} />,
         answer: { kind: 'number', value: tall - short },
@@ -339,7 +340,7 @@ const more: ExerciseBlock = {
     const ask = k <= 2 ? 'diff' : k === 3 ? 'big' : 'small';
     return {
       key: `bars-${ask}-${big}-${small}`,
-      prompt: ask === 'diff' ? <><b>{big}</b> <Op>=</Op> <b>{small}</b> <Op>+</Op> ?</> : ask === 'big' ? <><b>{small}</b> <Op>+</Op> <b>{diff}</b> <Op>=</Op> ?</> : <><b>{big}</b> <Op>−</Op> <b>{diff}</b> <Op>=</Op> ?</>,
+      prompt: ask === 'diff' ? <Eqn><b>{big}</b> <Op>=</Op> <b>{small}</b> <Op>+</Op> ?</Eqn> : ask === 'big' ? <Eqn><b>{small}</b> <Op>+</Op> <b>{diff}</b> <Op>=</Op> ?</Eqn> : <Eqn><b>{big}</b> <Op>−</Op> <b>{diff}</b> <Op>=</Op> ?</Eqn>,
       say: ask === 'diff' ? 'How much longer is the top bar?' : ask === 'big' ? 'How long is the top bar?' : 'How long is the bottom bar?',
       visual: <CompareBars big={big} small={small} ask={ask} />,
       answer: { kind: 'number', value: ask === 'diff' ? diff : ask === 'big' ? big : small },
@@ -422,7 +423,7 @@ function pyramidQuestion(puzzle: PyramidPuzzle, stumper = false): Question {
   const solution = puzzle.solution.map(String);
   const initial = puzzle.solution.map((n, k) => (puzzle.given[k] ? String(n) : ''));
   return {
-    key: `pyr-${solution.join('.')}-${puzzle.given.map(Number).join('')}`,
+    key: `pyr-${solution.join('.')}-${puzzle.given.map((g) => (g ? 'g' : 'o')).join('')}`,
     prompt: null,
     say: stumper ? 'A tricky pyramid! Each brick is the two bricks under it added together.' : 'Fill in the number pyramid. Each brick is the two bricks under it added together.',
     answer: {
@@ -455,7 +456,7 @@ function miniQuestion(i: number): Question {
   const puzzle: MiniPyramid = { solution: [a, b, total], given: [missing !== 0, missing !== 1, missing !== 2], blocks };
   const solution = puzzle.solution.map(String);
   return {
-    key: `mini-${i}-${a}-${b}-${missing}`,
+    key: `mini-${'abcde'[i]}-${a}-${b}-${'lrt'[missing]}`,
     prompt: null,
     say: missing === 2 ? 'Which number goes in the top brick?' : 'Which number goes in the empty brick?',
     answer: {
@@ -505,7 +506,7 @@ const stretchQuestions: (() => Question)[] = [
     while (c === a || c === b) c = int(1, n - 1);
     return {
       key: `balance-${a}-${b}-${c}`,
-      prompt: <><b>{a}</b> <Op>+</Op> <b>{b}</b> <Op>=</Op> <b>{c}</b> <Op>+</Op> ?</>,
+      prompt: <Eqn><b>{a}</b> <Op>+</Op> <b>{b}</b> <Op>=</Op> <b>{c}</b> <Op>+</Op> ?</Eqn>,
       say: 'What number makes both sides the same? Careful!',
       answer: { kind: 'number', value: n - c },
       explanation: 'The equals sign means both sides make the same number. Work out the left side first, then find the missing part on the right.',
@@ -516,7 +517,7 @@ const stretchQuestions: (() => Question)[] = [
     const { n, a } = split(10, 3);
     return {
       key: `tens-${n}-${a}`,
-      prompt: <><b>{n * 10}</b> <Op>=</Op> <b>{a * 10}</b> <Op>+</Op> ?</>,
+      prompt: <Eqn><b>{n * 10}</b> <Op>=</Op> <b>{a * 10}</b> <Op>+</Op> ?</Eqn>,
       say: 'What is the missing part?',
       answer: { kind: 'number', value: (n - a) * 10 },
       explanation: 'Think in tens: the whole and the parts are all tens, so it works just like the ones.',
@@ -526,8 +527,8 @@ const stretchQuestions: (() => Question)[] = [
   () => {
     const t = int(2, 9), o = int(1, 9), n = t * 10 + o;
     return Math.random() < 0.5
-      ? { key: `pv-o-${n}`, prompt: <><b>{n}</b> <Op>=</Op> <b>{t * 10}</b> <Op>+</Op> ?</>, say: 'What is the missing part?', answer: { kind: 'number', value: o }, explanation: 'A number is made of its tens and its ones.' }
-      : { key: `pv-t-${n}`, prompt: <><b>{n}</b> <Op>=</Op> ? <Op>+</Op> <b>{o}</b></>, say: 'What number is missing?', answer: { kind: 'number', value: t * 10 }, explanation: 'A number is made of its tens and its ones.' };
+      ? { key: `pv-o-${n}`, prompt: <Eqn><b>{n}</b> <Op>=</Op> <b>{t * 10}</b> <Op>+</Op> ?</Eqn>, say: 'What is the missing part?', answer: { kind: 'number', value: o }, explanation: 'A number is made of its tens and its ones.' }
+      : { key: `pv-t-${n}`, prompt: <Eqn><b>{n}</b> <Op>=</Op> ? <Op>+</Op> <b>{o}</b></Eqn>, say: 'What number is missing?', answer: { kind: 'number', value: t * 10 }, explanation: 'A number is made of its tens and its ones.' };
   },
   // Three parts.
   () => {
@@ -535,7 +536,7 @@ const stretchQuestions: (() => Question)[] = [
     const n = a + b + c;
     return {
       key: `three-${a}-${b}-${c}`,
-      prompt: <><b>{n}</b> <Op>=</Op> <b>{a}</b> <Op>+</Op> <b>{b}</b> <Op>+</Op> ?</>,
+      prompt: <Eqn><b>{n}</b> <Op>=</Op> <b>{a}</b> <Op>+</Op> <b>{b}</b> <Op>+</Op> ?</Eqn>,
       say: 'What is the missing part?',
       answer: { kind: 'number', value: c },
       explanation: 'Add the parts you know first. Then find what’s missing to make the whole.',
@@ -565,7 +566,96 @@ const stretch: ExerciseBlock = {
   generate: () => pick(stretchQuestions)(),
 };
 
-export const blocks: ExerciseBlock[] = [split1, missing, turn, family, cut, more, cup, pyramidStart, pyramid, stretch];
+/* ---------- logic puzzles: cup balances ---------- */
+
+/*
+ * Cup balances (see "Logic puzzles" in docs/design-decisions.md): level scales, with cups that hide blocks. Cups of
+ * the same colour always hide the same number. Using what one scale tells on another is the new thing, so the maths
+ * is this Concept's simplest: parts and wholes within 10, with every block in view. The starters come after *Missing
+ * part* (one scale: the cup is the missing part; then two cups of a colour share the blocks); the puzzles, with two
+ * scales to put together, after *Fact families*.
+ */
+type BalanceKind = 'one' | 'plus' | 'two' | 'two-plus' | 'chain' | 'share-chain' | 'extra' | 'swap' | 'cup-plus' | 'bigger';
+
+const BALANCE_RULE: Record<BalanceKind, string> = {
+  one: 'The scales are level, so both sides weigh the same. The cup hides as many blocks as the other side has.',
+  plus: 'Both sides weigh the same. Take the blocks next to the cup away from the other side: the rest are under the cup.',
+  two: 'Cups of the same colour hide the same number of blocks. Share the blocks on the other side equally between the two cups.',
+  'two-plus': 'Take away the blocks next to the cups first. Then share what is left equally between the two cups of the same colour.',
+  chain: 'Find what the first cup hides on the scales where it is alone. Then use it on the other scales.',
+  'share-chain': 'Two cups of the same colour share their blocks equally. Then use that cup on the other scales.',
+  extra: 'The second scales have one cup more than the first. That cup makes the difference.',
+  swap: 'The cup on its own balances some blocks, so it hides that many. The two cups of the same colour share them.',
+  'cup-plus': 'Find what the cup on its own hides first. The other cup hides that many and the blocks next to it.',
+  bigger: 'One cup is as heavy as the other cup and some blocks. Take those blocks away, and two cups of the same colour are left to share the rest.',
+};
+
+const pan = (cups: CupColour[], blocks = 0): Pan => ({ cups, blocks });
+
+/** The scales of a kind, the cup asked about and its number. `x` and `y` are the two cup colours. */
+function balancePuzzle(kind: BalanceKind): { scales: Scale[]; ask: CupColour; value: number; nums: number[] } {
+  const [x, y] = shuffle(['o', 'b', 'g'] as CupColour[]);
+  for (;;) {
+    const k = int(1, 6), m = int(1, 6), a = int(1, 5);
+    switch (kind) {
+      case 'one': if (k < 2) continue; return { scales: [{ left: pan([x]), right: pan([], k) }], ask: x, value: k, nums: [k] };
+      case 'plus': if (k + a > 10) continue; return { scales: [{ left: pan([x], a), right: pan([], k + a) }], ask: x, value: k, nums: [a, k + a] };
+      case 'two': if (k > 5) continue; return { scales: [{ left: pan([x, x]), right: pan([], 2 * k) }], ask: x, value: k, nums: [2 * k] };
+      case 'two-plus': if (2 * k + a > 10) continue; return { scales: [{ left: pan([x, x], a), right: pan([], 2 * k + a) }], ask: x, value: k, nums: [a, 2 * k + a] };
+      case 'chain':
+        if (k === m || k + m > 10) continue;
+        return { scales: [{ left: pan([x]), right: pan([], k) }, { left: pan([x, y]), right: pan([], k + m) }], ask: y, value: m, nums: [k, k + m] };
+      case 'share-chain':
+        if (k === m || k > 5 || k + m > 10) continue;
+        return { scales: [{ left: pan([x, x]), right: pan([], 2 * k) }, { left: pan([x, y]), right: pan([], k + m) }], ask: y, value: m, nums: [2 * k, k + m] };
+      case 'extra':
+        if (k === m || k + 2 * m > 10) continue;
+        return { scales: [{ left: pan([x, y]), right: pan([], k + m) }, { left: pan([x, y, y]), right: pan([], k + 2 * m) }], ask: y, value: m, nums: [k + m, k + 2 * m] };
+      case 'swap':
+        if (k > 5) continue;
+        return { scales: [{ left: pan([x, x]), right: pan([y]) }, { left: pan([y]), right: pan([], 2 * k) }], ask: x, value: k, nums: [2 * k] };
+      case 'cup-plus':
+        if (m + a > 10) continue;
+        return { scales: [{ left: pan([x]), right: pan([y], a) }, { left: pan([y]), right: pan([], m) }], ask: x, value: m + a, nums: [a, m] };
+      default: // bigger: x is y and a blocks; x and y together balance 2m + a
+        if (2 * m + a > 10) continue;
+        return { scales: [{ left: pan([x, y]), right: pan([], 2 * m + a) }, { left: pan([x]), right: pan([y], a) }], ask: y, value: m, nums: [2 * m + a, a] };
+    }
+  }
+}
+
+function balanceQuestion(kind: BalanceKind): Question {
+  const { scales, ask, value, nums } = balancePuzzle(kind);
+  const letters: Record<BalanceKind, string> = { one: 'a', plus: 'b', two: 'c', 'two-plus': 'd', chain: 'e', 'share-chain': 'f', extra: 'g', swap: 'h', 'cup-plus': 'i', bigger: 'j' };
+  return {
+    key: `bal-${letters[kind]}-${nums.join('-')}`,
+    prompt: null, // the scales are the whole task
+    say: `How many blocks are under the ${CUPS[ask].name} cup?`,
+    visual: <Balances scales={scales} />,
+    answer: { kind: 'number', value },
+    explanation: BALANCE_RULE[kind],
+  };
+}
+
+const balanceStart: ExerciseBlock = {
+  id: 'bal-start',
+  title: 'Balance starters',
+  goal: 'Logic: level scales weigh the same on both sides, and cups of the same colour hide the same number of blocks. How many are under a cup? One scale, then two.',
+  logic: true,
+  thumb: <BalanceIcon size={42} />,
+  generate: (i) => balanceQuestion((['one', 'plus', 'two', 'two-plus', 'chain'] as const)[i]),
+};
+
+const balance: ExerciseBlock = {
+  id: 'balance',
+  title: 'Cup balances',
+  goal: 'Logic: put two scales together: share between cups of a colour, find the cup that makes the difference, put a cup in place of the blocks it balances.',
+  logic: true,
+  thumb: <BalanceIcon size={42} />,
+  generate: (i) => balanceQuestion((['share-chain', 'extra', 'swap', 'cup-plus', 'bigger'] as const)[i]),
+};
+
+export const blocks: ExerciseBlock[] = [split1, missing, balanceStart, turn, family, balance, cut, more, cup, pyramidStart, pyramid, stretch];
 
 /** The playground's picture in the dock. */
 export const playThumb = (

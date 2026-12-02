@@ -1,17 +1,23 @@
 import { useEffect, useRef, type ReactNode } from 'react';
 import { darken, TEN_WHITE, UNIT } from '../../characters/palette';
-import { BrickPicture, tower, towerColour, type Brick, type Label } from '../part-whole/Towers';
+import { range } from '../../kid/drag';
+import { BrickPicture, far, topOff, tower, towerColour, type Brick, type BrickDrop, type Label } from '../part-whole/Towers';
+import { Eq, Op, Side } from '../../practice/Equation';
 
 /*
  * Pictures for "Crossing ten", built from the towers of Part-whole (a number up to 10 stands as one tower in its
  * character's colours; a part that steps out takes its own colours).
  *
- *   FillTen     the first number stands in a ten frame (a column of ten places), the second beside it. Tap the
- *               second tower and its blocks hop into the empty places, one per tap; when the ten is full it turns
- *               into Ten (white with a red outline) and "8 + 5 = 10 + 3" is written. Then: how many in all?
- *   BackToTen   a teen number as a ten and its ones. Each tap takes one block away: the ones first, then blocks of
- *               the ten (the ten can't be touched while there are ones). Then: "13 − 5 = 10 − 2 = ?"
- *   NearDouble  two towers, one a block taller. Tap the block that sticks out and it steps aside: "6 + 7 = 6 + 6 + 1".
+ *   FillTen     the first number stands in a ten frame (a column of ten places), the second beside it. Drag blocks
+ *               from the second tower into the frame (a block picked up brings the ones above it; only as many as
+ *               fit go in, the rest glide back); when the ten is full it turns into Ten (white with a red outline)
+ *               and "8 + 5 = 10 + 3" is written. Then: how many in all?
+ *   BackToTen   a teen number as a ten and its ones. Drag blocks away: the ones first, then blocks of the ten (the
+ *               ten can't be picked up while there are ones). Then: "13 − 5 = 10 − 2 = ?"
+ *   NearDouble  two towers, one a block taller. Drag the block that sticks out to the side: "6 + 7 = 6 + 6 + 1".
+ *
+ * Everything moves by dragging (src/kid/drag.ts), and blocks glide to their places when they're let go; nothing moves
+ * by itself. Blocks can always be dragged back.
  *
  * Every task has one action, so each picture has two modes (src/practice/pairs.ts): `ask: false` the child changes
  * the blocks; `ask: true` the blocks stand as they were left and the child types what came of it.
@@ -28,7 +34,6 @@ export interface Cut { at: number | null; typed: string }
 
 interface Props<V> { value: V; onChange: (v: V) => void; disabled: boolean; onSubmit?: () => void; verdict?: Verdict }
 
-const Op = ({ children }: { children: ReactNode }) => <span className="q-op">{children}</span>;
 /** A part of the sentence that appears once it's true. */
 const Later = ({ when, children }: { when: boolean; children: ReactNode }) => <span className={`ct-later rg-after${when ? ' shown' : ''}`}>{children}</span>;
 
@@ -76,22 +81,27 @@ export function FillTen({ a, b, ask, value, onChange, disabled, onSubmit, verdic
     { id: 'a', x: 0.5, text: String(a + m), o: 1 },
     { id: 'b', x: COL + 0.5, text: String(left), o: left > 0 ? 1 : 0 },
   ];
-  const hopped = (id: number) => id >= 100 && b - 1 - (id - 100) < m;
-  // A tap on the second tower hops its top block into the ten; a tap on a block that hopped sends the last one back.
-  const tap = (id: number) => {
-    if (disabled || ask || id < 100) return;
-    if (hopped(id)) onChange({ n: m - 1, typed: '' });
-    else if (!full) onChange({ n: m + 1, typed: '' });
+  // Block 100 + k of the second tower is the (b − 1 − k)th to go in: the top one first, at the bottom of the gap.
+  const hop = (id: number) => b - 1 - (id - 100);
+  const grab = (id: number) => {
+    if (disabled || ask || id < 100) return null;
+    if (hop(id) < m) return range(100 + b - m, id + 1); // in the frame: it and the blocks that went in after it (above it)
+    return range(id, 100 + b - m); // in the tower: it and the blocks above it
+  };
+  const onDrop: BrickDrop = (ids, at) => {
+    const overFrame = at.x < (1 + COL) / 2;
+    if (hop(ids[0]) < m) { if (!overFrame) onChange({ n: m - ids.length, typed: '' }); }
+    else if (overFrame) onChange({ n: m + Math.min(ids.length, 10 - a - m), typed: '' });
   };
   return (
     <div className={`tw${verdict ? ` ${verdict}` : ''}${finished ? ' finished' : ''}`}>
-      <BrickPicture bricks={fillBricks(a, b, m)} labels={labels} slots={tenSlots(full ? 0 : 1)} size={{ w: COL + 1, h: 10 }} onTap={tap}
-        tappable={(id) => !disabled && !ask && id >= 100 && (hopped(id) || !full)} title={`${a} in a ten frame and ${b} beside it`} />
+      <BrickPicture bricks={fillBricks(a, b, m)} labels={labels} slots={tenSlots(full ? 0 : 1)} size={{ w: COL + 1, h: 10 }} grab={grab} onDrop={onDrop}
+        title={`${a} in a ten frame and ${b} beside it`} />
       <p className="tw-sum ct-sum" aria-live="polite">
-        <b>{a}</b> <Op>+</Op> <b>{b}</b>
-        <Later when={full}><Op>=</Op> <b className="rg-n">10</b> <Op>+</Op> <b>{left}</b></Later>
+        <Side><b>{a}</b> <Op>+</Op> <b>{b}</b></Side>
+        <Later when={full}><Eq /> <Side><b className="rg-n">10</b> <Op>+</Op> <b>{left}</b></Side></Later>
         <Later when={ask && full}>
-          <Op>=</Op> <Field value={value.typed} onChange={(t) => onChange({ ...value, typed: t })} open={ask && full} disabled={disabled} onSubmit={onSubmit} verdict={verdict} finished={finished} />
+          <Eq /> <Field value={value.typed} onChange={(t) => onChange({ ...value, typed: t })} open={ask && full} disabled={disabled} onSubmit={onSubmit} verdict={verdict} finished={finished} />
         </Later>
       </p>
     </div>
@@ -121,23 +131,32 @@ export function BackToTen({ n, take, ask, value, onChange, disabled, onSubmit, v
     { id: 'ten', x: 0.5, text: String(10 - t2), o: 1 },
     { id: 'ones', x: COL + 0.5, text: String(o - t1), o: o - t1 > 0 ? 1 : 0 },
   ];
-  const gone = (id: number) => (id >= 100 ? id - 100 >= o - t1 : id >= 10 - t2);
-  // The ones go first; only when they're all gone can blocks of the ten be taken. A tap on a block taken away puts the last one back.
-  const canTake = (id: number) => !gone(id) && t < n - 1 && (id >= 100 ? t1 < o : t1 === o);
-  const tap = (id: number) => {
-    if (disabled || ask) return;
-    if (gone(id)) onChange({ n: t - 1, typed: '' });
-    else if (canTake(id)) onChange({ n: t + 1, typed: '' });
+  // The order blocks go in: the ones from the top down, then the ten from the top down. The first t are gone.
+  const idx = (id: number) => (id >= 100 ? o - 1 - (id - 100) : o + 9 - id);
+  const idOf = (j: number) => (j < o ? 100 + o - 1 - j : 9 - (j - o));
+  // The ones go first: blocks of the ten can only be picked up once the ones are all gone. A block taken away can be
+  // dragged back, and brings back the blocks taken after it.
+  const grab = (id: number) => {
+    if (disabled || ask) return null;
+    const j = idx(id);
+    if (j < t) return range(j, t).map(idOf);
+    if (id >= 100 ? t1 < o : t1 === o) return range(t, j + 1).map(idOf); // it and the blocks above it
+    return null;
+  };
+  const onDrop: BrickDrop = (ids, _at, moved) => {
+    if (!far(moved)) return;
+    const j = idx(ids[0]);
+    onChange({ n: j < t ? j : t + ids.length, typed: '' });
   };
   return (
     <div className={`tw${verdict ? ` ${verdict}` : ''}${finished ? ' finished' : ''}`}>
-      <BrickPicture bricks={backBricks(n, t)} labels={labels} size={{ w: COL + 1, h: 10 + LIFT }} onTap={tap}
-        tappable={(id) => !disabled && !ask && (gone(id) || canTake(id))} title={`${n}: a ten and ${o} ones`} />
+      <BrickPicture bricks={backBricks(n, t)} labels={labels} size={{ w: COL + 1, h: 10 + LIFT }} grab={grab} onDrop={onDrop}
+        title={`${n}: a ten and ${o} ones`} />
       <p className="tw-sum ct-sum" aria-live="polite">
-        <b className="rg-n">{n}</b> <Op>−</Op> <b>{take}</b>
-        <Later when={ask}><Op>=</Op> <b>10</b> <Op>−</Op> <b>{take - o}</b> <Op>=</Op></Later>
+        <Side><b className="rg-n">{n}</b> <Op>−</Op> <b>{take}</b></Side>
+        <Later when={ask}><Eq /> <Side><b>10</b> <Op>−</Op> <b>{take - o}</b></Side></Later>
         <Later when={ask}>
-          <Field value={value.typed} onChange={(v) => onChange({ ...value, typed: v })} open={ask} disabled={disabled} onSubmit={onSubmit} verdict={verdict} finished={finished} />
+          <Eq /> <Field value={value.typed} onChange={(v) => onChange({ ...value, typed: v })} open={ask} disabled={disabled} onSubmit={onSubmit} verdict={verdict} finished={finished} />
         </Later>
       </p>
     </div>
@@ -162,20 +181,16 @@ export function NearDouble({ s, ask, value, onChange, disabled, onSubmit, verdic
     { id: 't', x: xt + 0.5, text: String(keep ?? tall), o: 1 },
     { id: 'c', x: xc + 0.5, text: keep === null ? '' : String(tall - keep), o: keep === null ? 0 : 1 },
   ];
-  const tap = (id: number) => {
-    if (disabled || ask || id >= 100) return;
-    if (keep !== null) onChange({ at: null, typed: '' });
-    else if (id > 0) onChange({ at: id, typed: '' });
-  };
+  const drag = topOff({ n: tall, keep, pieceX: xc, enabled: !disabled && !ask, set: (at) => onChange({ at, typed: '' }) });
   return (
     <div className={`tw${verdict ? ` ${verdict}` : ''}${finished ? ' finished' : ''}`}>
-      <BrickPicture className={!ask && keep === null ? 'cut' : ''} bricks={bricks} labels={labels} size={{ w: xc + 1, h: tall }} onTap={tap}
-        tappable={(id) => !disabled && !ask && id < 100 && (keep !== null || id > 0)} title={`Towers of ${s} and ${tall}`} />
+      <BrickPicture bricks={bricks} labels={labels} size={{ w: xc + 1, h: tall }} {...drag}
+        title={`Towers of ${s} and ${tall}`} />
       <p className="tw-sum ct-sum" aria-live="polite">
-        <b>{s}</b> <Op>+</Op> <b>{tall}</b>
-        <Later when={keep !== null}><Op>=</Op> <b>{s}</b> <Op>+</Op> <b>{keep ?? ''}</b> <Op>+</Op> <b>{keep === null ? '' : tall - keep}</b></Later>
+        <Side><b>{s}</b> <Op>+</Op> <b>{tall}</b></Side>
+        <Later when={keep !== null}><Eq /> <Side><b>{s}</b> <Op>+</Op> <b>{keep ?? ''}</b> <Op>+</Op> <b>{keep === null ? '' : tall - keep}</b></Side></Later>
         <Later when={ask && keep !== null}>
-          <Op>=</Op> <Field value={value.typed} onChange={(v) => onChange({ ...value, typed: v })} open={ask && keep !== null} disabled={disabled} onSubmit={onSubmit} verdict={verdict} finished={finished} />
+          <Eq /> <Field value={value.typed} onChange={(v) => onChange({ ...value, typed: v })} open={ask && keep !== null} disabled={disabled} onSubmit={onSubmit} verdict={verdict} finished={finished} />
         </Later>
       </p>
     </div>
