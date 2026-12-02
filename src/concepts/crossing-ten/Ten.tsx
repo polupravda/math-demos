@@ -57,7 +57,16 @@ function Field({ value, onChange, open, disabled, onSubmit, verdict, finished }:
   );
 }
 
-const tenSlots = (o: number) => Array.from({ length: 10 }, (_, k) => ({ x: 0, y: k, o }));
+const tenSlots = (o: number, x = 0) => Array.from({ length: 10 }, (_, k) => ({ x, y: k, o }));
+
+/**
+ * Whole tens standing on the left of a picture (P1.5: 38 + 5 is three tens, then 8 in a ten frame and 5 beside it).
+ * They're plain tens, all alike (white with Ten's red outline), since every ten is worth the same ("Same look, same
+ * thing" in docs/design-decisions.md), and they can't be picked up. Their ids start at 300.
+ */
+const wholeTens = (tens: number): Brick[] =>
+  Array.from({ length: tens * 10 }, (_, k): Brick => ({ id: 300 + k, x: Math.floor(k / 10) * COL, y: k % 10, ...towerColour(10, k % 10) }));
+const shift = (bricks: Brick[], dx: number) => bricks.map((b) => ({ ...b, x: b.x + dx }));
 
 /* ---------- fill the ten ---------- */
 
@@ -74,32 +83,34 @@ function fillBricks(a: number, b: number, m: number): Brick[] {
   ];
 }
 
-export function FillTen({ a, b, ask, value, onChange, disabled, onSubmit, verdict }: { a: number; b: number; ask: boolean } & Props<Moved>) {
+export function FillTen({ a, b, tens = 0, ask, value, onChange, disabled, onSubmit, verdict }: { a: number; b: number; tens?: number; ask: boolean } & Props<Moved>) {
   const m = value.n, full = a + m === 10, left = b - m;
-  const finished = disabled && ask && value.typed === String(a + b);
+  const dx = tens * COL; // room for whole tens on the left
+  const finished = disabled && ask && value.typed === String(tens * 10 + a + b);
   const labels: Label[] = [
-    { id: 'a', x: 0.5, text: String(a + m), o: 1 },
-    { id: 'b', x: COL + 0.5, text: String(left), o: left > 0 ? 1 : 0 },
+    ...(tens ? [{ id: 't', x: (tens * COL - (COL - 1)) / 2, text: String(tens * 10), o: 1 }] : []),
+    { id: 'a', x: dx + 0.5, text: String(a + m), o: 1 },
+    { id: 'b', x: dx + COL + 0.5, text: String(left), o: left > 0 ? 1 : 0 },
   ];
   // Block 100 + k of the second tower is the (b − 1 − k)th to go in: the top one first, at the bottom of the gap.
   const hop = (id: number) => b - 1 - (id - 100);
   const grab = (id: number) => {
-    if (disabled || ask || id < 100) return null;
+    if (disabled || ask || id < 100 || id >= 300) return null;
     if (hop(id) < m) return range(100 + b - m, id + 1); // in the frame: it and the blocks that went in after it (above it)
     return range(id, 100 + b - m); // in the tower: it and the blocks above it
   };
   const onDrop: BrickDrop = (ids, at) => {
-    const overFrame = at.x < (1 + COL) / 2;
+    const overFrame = at.x < dx + (1 + COL) / 2 && at.x > dx - 0.5;
     if (hop(ids[0]) < m) { if (!overFrame) onChange({ n: m - ids.length, typed: '' }); }
     else if (overFrame) onChange({ n: m + Math.min(ids.length, 10 - a - m), typed: '' });
   };
   return (
     <div className={`tw${verdict ? ` ${verdict}` : ''}${finished ? ' finished' : ''}`}>
-      <BrickPicture bricks={fillBricks(a, b, m)} labels={labels} slots={tenSlots(full ? 0 : 1)} size={{ w: COL + 1, h: 10 }} grab={grab} onDrop={onDrop}
-        title={`${a} in a ten frame and ${b} beside it`} />
+      <BrickPicture bricks={[...wholeTens(tens), ...shift(fillBricks(a, b, m), dx)]} labels={labels} slots={tenSlots(full ? 0 : 1, dx)} size={{ w: dx + COL + 1, h: 10 }} grab={grab} onDrop={onDrop}
+        title={`${tens ? `${tens} tens, ` : ''}${a} in a ten frame and ${b} beside it`} />
       <p className="tw-sum ct-sum" aria-live="polite">
-        <Side><b>{a}</b> <Op>+</Op> <b>{b}</b></Side>
-        <Later when={full}><Eq /> <Side><b className="rg-n">10</b> <Op>+</Op> <b>{left}</b></Side></Later>
+        <Side><b>{tens * 10 + a}</b> <Op>+</Op> <b>{b}</b></Side>
+        <Later when={full}><Eq /> <Side><b className="rg-n">{tens * 10 + 10}</b> <Op>+</Op> <b>{left}</b></Side></Later>
         <Later when={ask && full}>
           <Eq /> <Field value={value.typed} onChange={(t) => onChange({ ...value, typed: t })} open={ask && full} disabled={disabled} onSubmit={onSubmit} verdict={verdict} finished={finished} />
         </Later>
@@ -123,13 +134,15 @@ function backBricks(n: number, t: number): Brick[] {
   ];
 }
 
-export function BackToTen({ n, take, ask, value, onChange, disabled, onSubmit, verdict }: { n: number; take: number; ask: boolean } & Props<Moved>) {
+export function BackToTen({ n, take, tens = 0, ask, value, onChange, disabled, onSubmit, verdict }: { n: number; take: number; tens?: number; ask: boolean } & Props<Moved>) {
   const o = n - 10, t = value.n;
   const t1 = Math.min(t, o), t2 = Math.max(0, t - o);
-  const finished = disabled && ask && value.typed === String(n - take);
+  const dx = tens * COL, whole = tens * 10 + n; // whole tens stand on the left (P1.5: 43 − 5)
+  const finished = disabled && ask && value.typed === String(whole - take);
   const labels: Label[] = [
-    { id: 'ten', x: 0.5, text: String(10 - t2), o: 1 },
-    { id: 'ones', x: COL + 0.5, text: String(o - t1), o: o - t1 > 0 ? 1 : 0 },
+    ...(tens ? [{ id: 't', x: (tens * COL - (COL - 1)) / 2, text: String(tens * 10), o: 1 }] : []),
+    { id: 'ten', x: dx + 0.5, text: String(10 - t2), o: 1 },
+    { id: 'ones', x: dx + COL + 0.5, text: String(o - t1), o: o - t1 > 0 ? 1 : 0 },
   ];
   // The order blocks go in: the ones from the top down, then the ten from the top down. The first t are gone.
   const idx = (id: number) => (id >= 100 ? o - 1 - (id - 100) : o + 9 - id);
@@ -137,7 +150,7 @@ export function BackToTen({ n, take, ask, value, onChange, disabled, onSubmit, v
   // The ones go first: blocks of the ten can only be picked up once the ones are all gone. A block taken away can be
   // dragged back, and brings back the blocks taken after it.
   const grab = (id: number) => {
-    if (disabled || ask) return null;
+    if (disabled || ask || id >= 300) return null;
     const j = idx(id);
     if (j < t) return range(j, t).map(idOf);
     if (id >= 100 ? t1 < o : t1 === o) return range(t, j + 1).map(idOf); // it and the blocks above it
@@ -150,11 +163,11 @@ export function BackToTen({ n, take, ask, value, onChange, disabled, onSubmit, v
   };
   return (
     <div className={`tw${verdict ? ` ${verdict}` : ''}${finished ? ' finished' : ''}`}>
-      <BrickPicture bricks={backBricks(n, t)} labels={labels} size={{ w: COL + 1, h: 10 + LIFT }} grab={grab} onDrop={onDrop}
-        title={`${n}: a ten and ${o} ones`} />
+      <BrickPicture bricks={[...wholeTens(tens), ...shift(backBricks(n, t), dx)]} labels={labels} size={{ w: dx + COL + 1, h: 10 + LIFT }} grab={grab} onDrop={onDrop}
+        title={`${whole}: ${tens ? `${tens + 1} tens` : 'a ten'} and ${o} ones`} />
       <p className="tw-sum ct-sum" aria-live="polite">
-        <Side><b className="rg-n">{n}</b> <Op>−</Op> <b>{take}</b></Side>
-        <Later when={ask}><Eq /> <Side><b>10</b> <Op>−</Op> <b>{take - o}</b></Side></Later>
+        <Side><b className="rg-n">{whole}</b> <Op>−</Op> <b>{take}</b></Side>
+        <Later when={ask}><Eq /> <Side><b>{tens * 10 + 10}</b> <Op>−</Op> <b>{take - o}</b></Side></Later>
         <Later when={ask}>
           <Eq /> <Field value={value.typed} onChange={(v) => onChange({ ...value, typed: v })} open={ask} disabled={disabled} onSubmit={onSubmit} verdict={verdict} finished={finished} />
         </Later>

@@ -1043,3 +1043,26 @@ html[data-area="learn"]:has(.held){ cursor:grabbing; user-select:none; -webkit-u
 .dock{ justify-content:flex-start; }
 .dock > :first-child{ margin-left:auto; }
 .dock > :last-child{ margin-right:auto; }
+
+/* ---------- adding and subtracting within 100 ---------- */
+/* number machines (logic): numbers going in and coming out of a machine */
+.mc{ display:block; }
+/* a sum in columns: sign | tens | ones, the carry box above the tens, a line, the answer boxes */
+.ex-answer:has(.cs){ align-self:center; }
+.cs{ --cs:clamp(52px, min(9vh, 12vw), 84px); display:grid; grid-template-columns:repeat(3, var(--cs)); gap:6px 8px; align-items:center; justify-items:center;
+  font:700 calc(var(--cs) * .62)/1 var(--k-font); color:var(--k-ink); }
+.cs-head{ height:calc(var(--cs) * .6); display:flex; align-items:flex-end; }
+.cs-cell{ width:var(--cs); height:var(--cs); display:flex; align-items:center; justify-content:center; }
+.cs-op{ font-size:calc(var(--cs) * .6); color:var(--k-muted); }
+.cs-line{ grid-column:1 / -1; justify-self:stretch; height:5px; border-radius:3px; background:var(--k-ink); }
+.cs-box{ width:var(--cs); height:var(--cs); padding:0; border:0; border-radius:16px; text-align:center; font:inherit; color:var(--k-ink); background:var(--k-white);
+  box-shadow:0 0 0 3px var(--k-line) inset; caret-color:var(--k-ink); }
+.cs-box.carry{ width:calc(var(--cs) * .6); height:calc(var(--cs) * .6); border-radius:12px; font-size:calc(var(--cs) * .4); align-self:end; }
+.cs-box::placeholder{ color:#C9C5DD; }
+span.cs-box{ display:flex; align-items:center; justify-content:center; background:#FFF6DA; box-shadow:0 0 0 3px #FBE3A2 inset; }
+input.cs-box:focus{ outline:none; box-shadow:0 0 0 4px var(--k-ink) inset; }
+input.cs-box:disabled{ opacity:1; -webkit-text-fill-color:currentColor; }
+input.cs-box.right{ background:#E3F8EA; box-shadow:0 0 0 4px var(--k-green) inset; color:var(--k-green-d); }
+input.cs-box.wrong{ box-shadow:0 0 0 4px #C9C5DD inset; animation:shake .4s ease-in-out; }
+/* without a carried ten, the empty carry row stays small */
+.cs-cell:empty{ height:calc(var(--cs) * .25); }

@@ -10,4 +10,6 @@ export const COVERS: Record<string, ReactNode> = {
   'number-line': <MiniSquare size={150} />,
   'part-whole': <MiniTowers ns={[3, 4, 7]} unit={18} />,
   'crossing-ten': <MiniTen unit={15} />,
+  'mixed-1': <MiniTowers ns={[10, 3]} unit={12} />,
+  'within-100': <MiniTowers ns={[10, 10, 10, 8, 5]} unit={11} />,
 };

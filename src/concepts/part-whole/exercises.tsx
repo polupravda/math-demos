@@ -419,7 +419,7 @@ const PyramidIcon = ({ size = 34 }: { size?: number }) => (
   </svg>
 );
 
-function pyramidQuestion(puzzle: PyramidPuzzle, stumper = false): Question {
+export function pyramidQuestion(puzzle: PyramidPuzzle, stumper = false): Question {
   const solution = puzzle.solution.map(String);
   const initial = puzzle.solution.map((n, k) => (puzzle.given[k] ? String(n) : ''));
   return {
@@ -575,7 +575,7 @@ const stretch: ExerciseBlock = {
  * part* (one scale: the cup is the missing part; then two cups of a colour share the blocks); the puzzles, with two
  * scales to put together, after *Fact families*.
  */
-type BalanceKind = 'one' | 'plus' | 'two' | 'two-plus' | 'chain' | 'share-chain' | 'extra' | 'swap' | 'cup-plus' | 'bigger';
+export type BalanceKind = 'one' | 'plus' | 'two' | 'two-plus' | 'chain' | 'share-chain' | 'extra' | 'swap' | 'cup-plus' | 'bigger';
 
 const BALANCE_RULE: Record<BalanceKind, string> = {
   one: 'The scales are level, so both sides weigh the same. The cup hides as many blocks as the other side has.',
@@ -592,40 +592,50 @@ const BALANCE_RULE: Record<BalanceKind, string> = {
 
 const pan = (cups: CupColour[], blocks = 0): Pan => ({ cups, blocks });
 
-/** The scales of a kind, the cup asked about and its number. `x` and `y` are the two cup colours. */
-function balancePuzzle(kind: BalanceKind): { scales: Scale[]; ask: CupColour; value: number; nums: number[] } {
+/**
+ * The scales of a kind, the cup asked about and its number. `x` and `y` are the two cup colours. `max` is the most
+ * blocks on a pan: 10 here; 20 when the puzzle comes back with crossing ten in the mixed chapter (P1.M1), where the
+ * biggest pan always has more than ten blocks.
+ */
+function balancePuzzle(kind: BalanceKind, max: 10 | 20 = 10): { scales: Scale[]; ask: CupColour; value: number; nums: number[] } {
   const [x, y] = shuffle(['o', 'b', 'g'] as CupColour[]);
   for (;;) {
-    const k = int(1, 6), m = int(1, 6), a = int(1, 5);
-    switch (kind) {
-      case 'one': if (k < 2) continue; return { scales: [{ left: pan([x]), right: pan([], k) }], ask: x, value: k, nums: [k] };
-      case 'plus': if (k + a > 10) continue; return { scales: [{ left: pan([x], a), right: pan([], k + a) }], ask: x, value: k, nums: [a, k + a] };
-      case 'two': if (k > 5) continue; return { scales: [{ left: pan([x, x]), right: pan([], 2 * k) }], ask: x, value: k, nums: [2 * k] };
-      case 'two-plus': if (2 * k + a > 10) continue; return { scales: [{ left: pan([x, x], a), right: pan([], 2 * k + a) }], ask: x, value: k, nums: [a, 2 * k + a] };
-      case 'chain':
-        if (k === m || k + m > 10) continue;
-        return { scales: [{ left: pan([x]), right: pan([], k) }, { left: pan([x, y]), right: pan([], k + m) }], ask: y, value: m, nums: [k, k + m] };
-      case 'share-chain':
-        if (k === m || k > 5 || k + m > 10) continue;
-        return { scales: [{ left: pan([x, x]), right: pan([], 2 * k) }, { left: pan([x, y]), right: pan([], k + m) }], ask: y, value: m, nums: [2 * k, k + m] };
-      case 'extra':
-        if (k === m || k + 2 * m > 10) continue;
-        return { scales: [{ left: pan([x, y]), right: pan([], k + m) }, { left: pan([x, y, y]), right: pan([], k + 2 * m) }], ask: y, value: m, nums: [k + m, k + 2 * m] };
-      case 'swap':
-        if (k > 5) continue;
-        return { scales: [{ left: pan([x, x]), right: pan([y]) }, { left: pan([y]), right: pan([], 2 * k) }], ask: x, value: k, nums: [2 * k] };
-      case 'cup-plus':
-        if (m + a > 10) continue;
-        return { scales: [{ left: pan([x]), right: pan([y], a) }, { left: pan([y]), right: pan([], m) }], ask: x, value: m + a, nums: [a, m] };
-      default: // bigger: x is y and a blocks; x and y together balance 2m + a
-        if (2 * m + a > 10) continue;
-        return { scales: [{ left: pan([x, y]), right: pan([], 2 * m + a) }, { left: pan([x]), right: pan([y], a) }], ask: y, value: m, nums: [2 * m + a, a] };
-    }
+    const big = max === 20;
+    const k = big ? int(3, 9) : int(1, 6), m = big ? int(3, 9) : int(1, 6), a = big ? int(2, 8) : int(1, 5);
+    const r = balanceAttempt(kind, x, y, k, m, a, max);
+    if (r && (!big || Math.max(...r.nums) > 10)) return r;
   }
 }
 
-function balanceQuestion(kind: BalanceKind): Question {
-  const { scales, ask, value, nums } = balancePuzzle(kind);
+function balanceAttempt(kind: BalanceKind, x: CupColour, y: CupColour, k: number, m: number, a: number, max: number): { scales: Scale[]; ask: CupColour; value: number; nums: number[] } | null {
+  switch (kind) {
+    case 'one': if (k < 2) return null; return { scales: [{ left: pan([x]), right: pan([], k) }], ask: x, value: k, nums: [k] };
+    case 'plus': if (k + a > max) return null; return { scales: [{ left: pan([x], a), right: pan([], k + a) }], ask: x, value: k, nums: [a, k + a] };
+    case 'two': if (2 * k > max) return null; return { scales: [{ left: pan([x, x]), right: pan([], 2 * k) }], ask: x, value: k, nums: [2 * k] };
+    case 'two-plus': if (2 * k + a > max) return null; return { scales: [{ left: pan([x, x], a), right: pan([], 2 * k + a) }], ask: x, value: k, nums: [a, 2 * k + a] };
+    case 'chain':
+      if (k === m || k + m > max) return null;
+      return { scales: [{ left: pan([x]), right: pan([], k) }, { left: pan([x, y]), right: pan([], k + m) }], ask: y, value: m, nums: [k, k + m] };
+    case 'share-chain':
+      if (k === m || 2 * k > max || k + m > max) return null;
+      return { scales: [{ left: pan([x, x]), right: pan([], 2 * k) }, { left: pan([x, y]), right: pan([], k + m) }], ask: y, value: m, nums: [2 * k, k + m] };
+    case 'extra':
+      if (k === m || k + 2 * m > max) return null;
+      return { scales: [{ left: pan([x, y]), right: pan([], k + m) }, { left: pan([x, y, y]), right: pan([], k + 2 * m) }], ask: y, value: m, nums: [k + m, k + 2 * m] };
+    case 'swap':
+      if (2 * k > max) return null;
+      return { scales: [{ left: pan([x, x]), right: pan([y]) }, { left: pan([y]), right: pan([], 2 * k) }], ask: x, value: k, nums: [2 * k] };
+    case 'cup-plus':
+      if (m + a > max) return null;
+      return { scales: [{ left: pan([x]), right: pan([y], a) }, { left: pan([y]), right: pan([], m) }], ask: x, value: m + a, nums: [a, m] };
+    default: // bigger: x is y and a blocks; x and y together balance 2m + a
+      if (2 * m + a > max) return null;
+      return { scales: [{ left: pan([x, y]), right: pan([], 2 * m + a) }, { left: pan([x]), right: pan([y], a) }], ask: y, value: m, nums: [2 * m + a, a] };
+  }
+}
+
+export function balanceQuestion(kind: BalanceKind, max: 10 | 20 = 10): Question {
+  const { scales, ask, value, nums } = balancePuzzle(kind, max);
   const letters: Record<BalanceKind, string> = { one: 'a', plus: 'b', two: 'c', 'two-plus': 'd', chain: 'e', 'share-chain': 'f', extra: 'g', swap: 'h', 'cup-plus': 'i', bigger: 'j' };
   return {
     key: `bal-${letters[kind]}-${nums.join('-')}`,

@@ -44,13 +44,15 @@ for (let a = 0; a < 6; a++) for (let b = a + 1; b < 6; b++) for (let c = b + 1; 
 /**
  * A pyramid whose given bricks need `subtractions` subtraction steps to fill in (0: only adding up from the bottom;
  * 2 or more: working down). `stumper`: the two bottom corners and the top, which plain steps can't solve (the middle
- * bottom brick counts twice in the top).
+ * bottom brick counts twice in the top). `big`: two-digit numbers, up to 100 at the top (Adding and subtracting within
+ * 100).
  */
-export function makePyramid(subtractions: number, stumper = false): PyramidPuzzle {
+export function makePyramid(subtractions: number, stumper = false, big = false): PyramidPuzzle {
   for (;;) {
-    const [b0, b1, b2] = [int(1, 6), int(1, 6), int(1, 6)];
+    // big (P1.5): two-digit bricks up to 100 at the top, crossing tens allowed
+    const [b0, b1, b2] = big ? [int(8, 30), int(8, 30), int(8, 30)] : [int(1, 6), int(1, 6), int(1, 6)];
     const m0 = b0 + b1, m1 = b1 + b2, t = m0 + m1;
-    if (m0 > 10 || m1 > 10 || !noCross(m0, m1) || t > 20) continue;
+    if (big ? t > 100 : m0 > 10 || m1 > 10 || !noCross(m0, m1) || t > 20) continue;
     const solution = [b0, b1, b2, m0, m1, t];
     let set: number[];
     if (stumper) set = [0, 2, 5];
@@ -108,12 +110,12 @@ export function PyramidInput({ puzzle, value, onChange, disabled, onSubmit, verd
               inputMode="numeric"
               pattern="[0-9]*"
               autoComplete="off"
-              maxLength={2}
+              maxLength={3}
               aria-label={`Row ${r + 1}, brick ${k + 1}`}
               value={value[i]}
               disabled={disabled}
               onFocus={(e) => e.target.select()}
-              onChange={(e) => { const v = [...value]; v[i] = e.target.value.replace(/\D/g, '').slice(0, 2); onChange(v); }}
+              onChange={(e) => { const v = [...value]; v[i] = e.target.value.replace(/\D/g, '').slice(0, 3); onChange(v); }}
               onKeyDown={onKey(i)}
             />
           );

@@ -43,19 +43,19 @@ export function Cup({ c, w = CUP_W, h = CUP_H }: { c: CupColour; w?: number; h?:
   );
 }
 
-/** How wide the things on a pan are: cups side by side, then the blocks as a tower (two columns past 6). */
-const cols = (n: number) => (n === 0 ? 0 : n > 6 ? 2 : 1);
+/** How wide the things on a pan are: cups side by side, then the blocks as a tower, or past 6 in rows of five like a ten frame. */
+const cols = (n: number) => (n === 0 ? 0 : n > 6 ? 5 : 1);
 const panWidth = (p: Pan) => Math.max(120, p.cups.length * (CUP_W + GAP) + cols(p.blocks) * U + 2 * PAN_PAD - (p.blocks ? 0 : GAP));
 
 function PanThings({ p, cx, y }: { p: Pan; cx: number; y: number }) {
   const w = p.cups.length * (CUP_W + GAP) + cols(p.blocks) * U - (p.blocks ? 0 : GAP);
   const x0 = cx - w / 2;
-  const per = p.blocks > 6 ? Math.ceil(p.blocks / 2) : p.blocks;
   return (
     <g>
       {p.cups.map((c, k) => <g key={k} transform={`translate(${x0 + k * (CUP_W + GAP) + CUP_W / 2}, ${y})`}><Cup c={c} /></g>)}
       {Array.from({ length: p.blocks }, (_, k) => {
-        const col = Math.floor(k / per), row = k % per;
+        // up to 6: one tower; more: rows of five from the bottom, so ten is two full rows
+        const col = p.blocks > 6 ? k % 5 : 0, row = p.blocks > 6 ? Math.floor(k / 5) : k;
         const x = x0 + p.cups.length * (CUP_W + GAP) + col * U;
         return <rect key={k} x={x + 1.5} y={y - (row + 1) * U + 1.5} width={U - 3} height={U - 3} rx={5} fill={UNIT_BLOCK.fill} stroke={UNIT_BLOCK.border} strokeWidth={2.5} />;
       })}
