@@ -332,7 +332,7 @@ Self-explanatory things are shown, not read: praise ("Yes!"), "Not yet", the end
   - A message can be played as a sequence of lines, with a short breath between them.
   - Screens fetch the recordings they'll need next (`prepare`): a round's questions as soon as it starts, and each question's explanation while it's on screen.
 
-**No fallback voice.** At the owner's request there is no fallback to the browser's built-in speech. If the recordings can't load, or a line has no recording (wording changed without running `npm run voice`), an error message appears ("Reading aloud isn't working right now.", plus the reason) with a **Try again** button.
+**No fallback voice.** At the owner's request there is no fallback to the browser's built-in speech. Offline, the recordings come from the copies saved on the device (see "Working offline" in §10). If the recordings can't load, or a line has no recording (wording changed without running `npm run voice`), an error message appears ("Reading aloud isn't working right now.", plus the reason) with a **Try again** button.
 
 **Sound effects** are synthesised with Web Audio (tap, right, wrong, level up, badge), so there are no audio files.
 
@@ -344,6 +344,15 @@ Self-explanatory things are shown, not read: praise ("Yes!"), "Not yet", the end
 - **Explorations** are the original plain-JavaScript demos, moved unchanged into `src/explorations/NAME/` (`markup.html` + `demo.js`). Each is loaded on first visit and kept mounted, hidden, so it keeps its state.
 - **Concepts** are lazy-loaded modules (`src/concepts/NAME/index.ts`) exporting `{ Playground, narration, playThumb, blocks }`. Each block has `id`, `title`, `goal`, `thumb` and `generate(i)`, and questions carry `prompt`, `say`, `answer` and `explanation`. Block ids and titles are also listed in `src/concepts/registry.ts`, so progress and awards work without loading the concept.
 - **Deploy:** GitHub Actions builds and publishes to GitHub Pages on every push to `main`.
+- **Working offline (2026-12-02).** At the owner's request the published app works without internet. A service worker (`scripts/sw-template.js`, written to `dist/sw.js` by the build's `offline` step in `vite.config.ts`, registered by `src/offline.ts`) keeps copies on the device:
+  - **the app itself** (the page, every chapter's code, styles, icons and the recordings' `manifest.json`) is saved when the worker installs, in a cache named after the build's version (a hash of every file, the recordings' names and the worker itself), so a new release replaces it and the old copy is deleted;
+  - **the fonts** (Google Fonts' stylesheet and its font files) are saved at install too, so the app looks the same offline;
+  - **the voice recordings** (about 2,650 files, 81 MB) are saved in the background after the first visit, four at a time, skipping the ones already saved, in a cache that lasts from one release to the next (recordings no longer used are deleted). With "save data" on, they're only saved one by one as they're played. The app asks the browser to keep its saved files (`navigator.storage.persist`).
+  - Pages come from the network first, so a new release shows when online, and from the saved copy offline; everything else comes from the saved copy first.
+  - The parent overview's "For grown-ups" card says whether the recordings are all saved ("Offline use: ready …") or how many so far.
+  - There is no service worker while developing (`npm run dev`), so nothing goes stale there. Checked with the built app served locally: load it once, wait for the recordings, go offline (Chrome's own cache cleared): the app opens, chapters load, recordings play and the font is right.
+  - The app can also be added to a home screen (`public/manifest.webmanifest`) and then opens on its own like an app.
+  - Limits: the first visit has to be online, and the recordings take a while to save on a slow connection; some browsers (Safari, low storage) may limit or clear what a website saves.
 - **Testing:** there's no unit-test framework yet. Changes have been checked by driving headless Chrome over the DevTools protocol: playing whole rounds, screenshots at desktop and phone widths, in light and dark system themes. In development only, `window.__mm` exposes the current question's answer, so automated tests can play through.
 
 ## 11. Open questions

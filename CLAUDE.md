@@ -30,4 +30,6 @@ Rules that are easy to break:
 - **German realia.** Money is euros and cents written the German way (3,45 €, 45 ct), times have no am/pm (24-hour digital times from P2; never "half three"), decimals use a comma, and word problems use names common in Germany. See "Realia" in `docs/curriculum.md`.
 - **Number characters** come from `src/characters/`. After changing them, run `npm run docs:characters`.
 
-Commands: `npm run dev`, `npm run build` (type-checks first), `npm run voice` (records narration), `npm run docs:characters`.
+Offline: the build writes a service worker (`dist/sw.js`, from `scripts/sw-template.js`) that saves the app, fonts and every recording; new files are picked up automatically, nothing to list by hand. There's none in `npm run dev`.
+
+Commands: `npm run dev`, `npm run build` (type-checks first, then writes the service worker), `npm run voice` (records narration), `npm run docs:characters`.

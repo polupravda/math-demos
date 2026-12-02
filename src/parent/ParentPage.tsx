@@ -2,6 +2,7 @@ import { Component, Fragment, useEffect, useMemo, useRef, useState, type ReactNo
 import { AWARDS, topicProgress } from '../awards/awards';
 import { concepts, type Concept } from '../concepts/registry';
 import { PLAN } from '../concepts/plan';
+import { useOfflineStatus } from '../offline';
 import { ArrowIcon, BulbIcon, SpeakerIcon } from '../kid/icons';
 import { speak } from '../kid/sound';
 import type { ConceptModule, ExerciseBlock, Question } from '../practice/types';
@@ -86,6 +87,7 @@ export default function ParentPage() {
           <h2 id="links-title">For grown-ups</h2>
           <ul className="parent-links">
             <li><a href="#reference">The number characters</a>: how every number from 1 to 100 is drawn, and where the designs come from.</li>
+            <li><OfflineLine /></li>
           </ul>
         </section>
 
@@ -264,6 +266,14 @@ function Contents({ topics, mods }: { topics: Concept[]; mods: Record<string, Co
 }
 
 const levelId = (c: Concept, block: string) => `level-${c.name}-${block}`;
+
+/** Whether the app works offline on this device, and how many voice recordings are saved for it. */
+function OfflineLine() {
+  const s = useOfflineStatus();
+  if (s.state === 'off') return <><b>Offline use</b>: set up in the published app (not while developing, or not in this browser).</>;
+  if (s.state === 'ready') return <><b>Offline use</b>: ready. The app and all {s.total} voice recordings are saved on this device, so it works without internet.</>;
+  return <><b>Offline use</b>: saving the voice recordings for offline use, {s.saved} of {s.total}. Keep the app open on Wi-Fi until it's done.</>;
+}
 
 /** The mark of an explainer in the chapter list: a small play button in the topic's colour. */
 const PlayMark = () => <span className="parent-contents-play" role="img" aria-label="explainer" />;

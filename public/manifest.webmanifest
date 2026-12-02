@@ -1,0 +1,14 @@
+{
+  "name": "Moving Maths",
+  "short_name": "Moving Maths",
+  "description": "Maths you can move: concepts for young children, and visual explorations.",
+  "start_url": "./#learn",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#FFFFFF",
+  "theme_color": "#FFFFFF",
+  "icons": [
+    { "src": "apple-touch-icon.png", "sizes": "180x180", "type": "image/png" },
+    { "src": "favicon.svg", "sizes": "any", "type": "image/svg+xml" }
+  ]
+}
