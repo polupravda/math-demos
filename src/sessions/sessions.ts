@@ -4,6 +4,8 @@ import type { ExerciseBlock } from '../practice/types';
 import { blockProgress, isComplete } from '../progress/mastery';
 import type { UserProgress } from '../progress/types';
 import { SESSIONS, type Session, type SessionItem } from './plan';
+import { concepts } from '../concepts/registry';
+import { isOpen } from '../progress/unlock';
 
 /*
  * Sessions (learning days): the same explainers and levels as the topics, grouped by duration points into days, with a
@@ -47,27 +49,50 @@ export function itemDone(p: UserProgress, it: DayItem) {
   return isComplete(blockProgress(p, it.concept, it.id));
 }
 
-/** Levels that hold the way on: not logic levels and not stretches (as in the topics). */
-const holds = (it: DayItem, logic: (it: DayItem) => boolean) => it.kind === 'review' || (it.kind === 'level' && !logic(it) && it.id !== 'stretch');
+/** Levels that hold the way on: not logic levels and not stretches (as in the topics). Reviews never do. */
+const holds = (it: DayItem, logic: (it: DayItem) => boolean) => it.kind === 'level' && !logic(it) && it.id !== 'stretch';
 
-/** How far a session has got: its review and levels complete, out of all of them. */
+/*
+ * Days and topics map one to one (2026-12-03): a day is only another way of grouping the topics' levels, so a level is
+ * open in a day exactly when it's open in its topic (src/progress/unlock.ts), and done when it's done there. A child
+ * who has done whole topics out of the days' order (Number line before Place value) sees that work in the days too.
+ */
+function levelOpen(p: UserProgress, conceptName: string, id: string) {
+  const c = concepts.find((x) => x.name === conceptName);
+  const i = c ? c.blocks.findIndex((b) => b.id === id) : -1;
+  return !!c && i >= 0 && isOpen(c, p, i);
+}
+/** The level an explainer leads to: the next level in the day, else its topic's first level. */
+function levelAfter(s: Session, index: number): { concept: string; id: string } | null {
+  const items = dayItems(s);
+  for (let i = index + 1; i < items.length; i++) { const it = items[i]; if (it.kind === 'level') return it; }
+  const it = items[index];
+  const c = concepts.find((x) => x.name === it.concept);
+  return c ? { concept: c.name, id: c.blocks[0].id } : null;
+}
+
+/** How far a session has got: its levels complete, out of all of them (the review is extra practice, not counted). */
 export function dayProgress(p: UserProgress, s: Session) {
-  const counted = dayItems(s).filter((it) => it.kind !== 'explainer');
+  const counted = dayItems(s).filter((it) => it.kind === 'level');
   return { done: counted.filter((it) => itemDone(p, it)).length, total: counted.length };
 }
 
-/** A session is done when its review and every level that holds the way on are complete. */
+/** A session is done when every level that holds the way on is complete (the review is extra practice). */
 export const dayDone = (p: UserProgress, s: Session, logic: (it: DayItem) => boolean) =>
   dayItems(s).filter((it) => holds(it, logic)).every((it) => itemDone(p, it));
 
-/** Sessions open one after another; in the parent's mode every one is open. */
-export const dayOpen = (p: UserProgress, n: number, logic: (it: DayItem) => boolean, all = false) =>
-  all || n === 1 || dayDone(p, SESSIONS[n - 2], logic);
+/** A day is open when any of its levels is open in its topic; in the parent's mode every day is open. */
+export const dayOpen = (p: UserProgress, n: number, _logic?: (it: DayItem) => boolean, all = false) =>
+  all || n === 1 || SESSIONS[n - 1].items.some((it) => it.kind === 'level' && levelOpen(p, it.concept, it.id));
 
-/** Inside an open session, an item opens when every item before it that holds the way on is complete. */
-export function itemOpen(p: UserProgress, s: Session, index: number, logic: (it: DayItem) => boolean, all = false) {
+/** An item is open as in its topic: a level when its topic opens it, an explainer with the level it leads to, the review with the day. */
+export function itemOpen(p: UserProgress, s: Session, index: number, _logic?: (it: DayItem) => boolean, all = false) {
   if (all) return true;
-  return dayItems(s).slice(0, index).filter((it) => holds(it, logic)).every((it) => itemDone(p, it));
+  const it = dayItems(s)[index];
+  if (it.kind === 'review') return dayOpen(p, s.n);
+  if (it.kind === 'level') return levelOpen(p, it.concept, it.id);
+  const next = levelAfter(s, index);
+  return !!next && levelOpen(p, next.concept, next.id);
 }
 
 /**

@@ -13,6 +13,7 @@ import { makeTasks } from '../practice/round';
 import { ROUND_SIZE } from '../progress/mastery';
 import { useProgress } from '../progress/ProgressContext';
 import { loadProgress } from '../progress/storage';
+import { downloadProgress, importProgress } from '../progress/transfer';
 import UserIcon from '../users/UserIcon';
 import { CHILDREN, type User } from '../users/users';
 
@@ -450,6 +451,20 @@ function ChildProgress({ user, topics }: { user: User; topics: Concept[] }) {
   const [confirming, setConfirming] = useState(false);
   const p = useMemo(() => loadProgress(user.id), [user.id, version]);
   const badges = AWARDS.filter((a) => p.awards[a.id]).length;
+  // the progress file: download after a day's practice, upload to bring it back (src/progress/transfer.ts)
+  const fileInput = useRef<HTMLInputElement>(null);
+  const [note, setNote] = useState<{ ok: boolean; text: string } | null>(null);
+  const upload = async (f: File | undefined) => {
+    if (!f) return;
+    try {
+      const r = importProgress(user, await f.text());
+      setVersion((v) => v + 1);
+      setNote({ ok: true, text: `Loaded ${r.levels} levels from the file${r.player && r.player !== user.name ? ` (saved for ${r.player})` : ''}: ${r.newlyComplete} newly complete on this device.${r.unmatched.length ? ` Not found in this version: ${r.unmatched.join(', ')}.` : ''}` });
+    } catch (e) {
+      setNote({ ok: false, text: (e as Error).message });
+    }
+    if (fileInput.current) fileInput.current.value = '';
+  };
   return (
     <div className="parent-kid">
       <span className="parent-kid-icon" style={{ background: user.colour }}><UserIcon id={user.id} size={40} /></span>
@@ -459,6 +474,12 @@ function ChildProgress({ user, topics }: { user: User; topics: Concept[] }) {
           {topics.map((c) => { const t = topicProgress(c, p); return <li key={c.name}>{c.title}: {t.done} of {t.total} levels complete</li>; })}
           <li>{badges} {badges === 1 ? 'badge' : 'badges'} and medals</li>
         </ul>
+        <div className="parent-transfer">
+          <button className="kbtn ghost small" onClick={() => downloadProgress(user)} title="Save this progress to a file on this computer">Download progress</button>
+          <button className="kbtn ghost small" onClick={() => fileInput.current?.click()} title="Load a progress file: it's added to what's already here, nothing is taken away">Upload progress</button>
+          <input ref={fileInput} type="file" accept="application/json,.json" hidden onChange={(e) => upload(e.target.files?.[0])} />
+        </div>
+        {note && <p className={`parent-transfer-note${note.ok ? '' : ' error'}`} role="status">{note.text}</p>}
         {confirming ? (
           <p className="parent-confirm">
             Delete all of {user.name}’s progress and badges on this device?{' '}

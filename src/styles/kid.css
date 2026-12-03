@@ -1119,3 +1119,7 @@ input.cs-box.wrong{ box-shadow:0 0 0 4px #C9C5DD inset; animation:shake .4s ease
 .parent-view{ margin:0 0 16px; }
 .parent-dayhead{ display:flex; align-items:center; gap:10px; }
 .parent-dayhead .alien{ flex:none; }
+/* the parent overview: a child's progress file, down and up */
+.parent-transfer{ display:flex; flex-wrap:wrap; gap:8px; margin:8px 0 6px; }
+.parent-transfer-note{ margin:4px 0 8px; font-size:14px; color:var(--k-green-d); }
+.parent-transfer-note.error{ color:#B3261E; }
