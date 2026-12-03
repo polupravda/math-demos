@@ -89,6 +89,7 @@ function buildQuestion(n: number, key: string, prompt: Question['prompt'], say: 
 
 const read: ExerciseBlock = {
   id: 'read',
+  points: [2, 2, 2, 2, 2],
   title: 'Count the tens and ones',
   goal: 'Look at the blocks and say how many tens, how many ones, and what number they make.',
   thumb: (
@@ -114,6 +115,7 @@ const read: ExerciseBlock = {
 
 const build: ExerciseBlock = {
   id: 'build',
+  points: [2, 2, 2, 2, 2],
   title: 'Build the number',
   goal: 'Make a number from tens and ones.',
   thumb: (
@@ -133,6 +135,7 @@ const build: ExerciseBlock = {
 
 const digits: ExerciseBlock = {
   id: 'digits',
+  points: [1, 1, 1, 1, 1],
   title: 'What is each digit worth?',
   goal: 'Use the digits of a number up to 99: the tens digit counts tens, the ones digit counts ones.',
   thumb: <span className="thumb-num"><Num n={47} /></span>,
@@ -248,6 +251,7 @@ function regroupAsk(task: RegroupTask): Question {
 
 const regroup: ExerciseBlock = {
   id: 'regroup',
+  points: [2, 1, 2, 1, 1],
   title: 'Break a ten, make a ten',
   goal: 'Break a ten into 10 ones, or make a ten from 10 ones; in the next task, say how many blocks there are now. The number stays the same, only the tens and ones change.',
   thumb: (
@@ -274,6 +278,7 @@ const regroup: ExerciseBlock = {
  */
 const rename: ExerciseBlock = {
   id: 'rename',
+  points: [2, 2, 2, 2, 2],
   title: 'Make it another way',
   goal: 'Rename a number: break one ten into 10 ones (64 is 5 tens and 14 ones), and back.',
   thumb: (
@@ -392,6 +397,7 @@ function riddle(): Question {
 
 const predict: ExerciseBlock = {
   id: 'predict',
+  points: [2, 2, 2, 2, 2],
   title: 'What will change?',
   goal: 'Add or take away 1 or 10 (sometimes crossing a ten), and find a number from two clues.',
   thumb: <span className="thumb-num">+1?</span>,
@@ -462,6 +468,7 @@ const EMPTIES = [1, 1, 2, 3, 4];
 
 const starter: ExerciseBlock = {
   id: 'xw-start',
+  points: [2, 2, 3, 4, 5],
   title: 'Crossword starters',
   goal: 'Small number crosswords with number clues and only some squares empty: work out how the rows and columns fit together.',
   thumb: <StarterIcon size={30} />,
@@ -494,6 +501,7 @@ const starter: ExerciseBlock = {
 
 const crossword: ExerciseBlock = {
   id: 'crossword',
+  points: [5, 5, 5, 5, 5],
   title: 'Number crossword',
   goal: 'Fill in a small number crossword from tens-and-ones clues. Where a row and a column cross, they share a square.',
   thumb: <CrosswordIcon size={30} />,
@@ -636,6 +644,7 @@ const stretchQuestions: (() => Question)[] = [
 
 const stretch: ExerciseBlock = {
   id: 'stretch',
+  points: [2, 2, 2, 2, 2],
   title: 'Stretch: tricky questions',
   goal: 'Harder and sneakier: the order is swapped, there are far too many ones, a place is empty, or you choose where the digits go.',
   stretch: true,
@@ -705,6 +714,7 @@ function trainQuestion(rule: Rule, gap: 'end' | 'middle'): Question {
 
 const trainStart: ExerciseBlock = {
   id: 'train-start',
+  points: [2, 2, 2, 2, 2],
   title: 'Train starters',
   goal: 'Logic: find the rule of a train of numbers from its pictures (one more one, one more ten, one less, two more tens) and say the next number or the missing one.',
   logic: true,
@@ -720,6 +730,7 @@ const trainStart: ExerciseBlock = {
 
 const train: ExerciseBlock = {
   id: 'train',
+  points: [3, 3, 3, 3, 3],
   title: 'Pattern trains',
   goal: 'Logic: harder train rules: tens and ones change together (+11, +9, −11), a train that crosses a ten, and steps that grow.',
   logic: true,

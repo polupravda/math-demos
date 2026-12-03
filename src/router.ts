@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { concepts } from './concepts/registry';
 import { explorations } from './explorations/registry';
+import { SESSIONS } from './sessions/plan';
 
 /**
  * Addresses live in the hash, so the site works from any folder and on GitHub Pages:
@@ -8,6 +9,8 @@ import { explorations } from './explorations/registry';
  *   #learn/NAME     one concept: its playground and its blocks of exercises
  *   #learn/NAME/ID  one block's exercises
  *   #learn/NAME/explain-ID  one of the concept's later explainers (the concept checks the id once it has loaded)
+ *   #day/N          one session (learning day): its review, explainers and levels (src/sessions/)
+ *   #day/N/ITEM     one thing in it: `review`, `l~CONCEPT~LEVEL` or `x~CONCEPT~EXPLAINER`
  *   #explore/NAME   one exploration (#explore alone opens the last one visited)
  *   #reference      the reference sheet of number characters
  *   #awards         the current player's awards
@@ -17,6 +20,7 @@ import { explorations } from './explorations/registry';
  */
 export type Route =
   | { section: 'learn'; page: string | null; block?: string }
+  | { section: 'day'; page: string; block?: string }
   | { section: 'explore'; page: string }
   | { section: 'reference' | 'awards' | 'parent'; page: null };
 
@@ -29,6 +33,11 @@ function resolve(hash: string): Route {
     if (!concept) return { section: 'learn', page: null };
     return concept.blocks.some((b) => b.id === block) || /^explain-[a-z0-9-]+$/.test(block ?? '') ? { section: 'learn', page: name, block } : { section: 'learn', page: name };
   }
+  if (section === 'day') {
+    const n = Number(name);
+    if (!Number.isInteger(n) || n < 1 || n > SESSIONS.length) return { section: 'learn', page: null };
+    return block && /^(review|[lx]~[a-z0-9-]+~[a-z0-9-]+)$/.test(block) ? { section: 'day', page: String(n), block } : { section: 'day', page: String(n) };
+  }
   if (section === 'explore') {
     const known = explorations.some((e) => e.name === name);
     return { section: 'explore', page: known ? name : lastExploration };
@@ -39,7 +48,7 @@ function resolve(hash: string): Route {
 }
 
 export const toHash = (r: Route) =>
-  '#' + (r.page ? `${r.section}/${r.page}${r.section === 'learn' && r.block ? `/${r.block}` : ''}` : r.section);
+  '#' + (r.page ? `${r.section}/${r.page}${(r.section === 'learn' || r.section === 'day') && r.block ? `/${r.block}` : ''}` : r.section);
 
 /** Where the Explorations switch goes: back to the exploration last visited. */
 export const explorationsHref = () => `#explore/${lastExploration}`;

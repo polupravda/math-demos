@@ -67,6 +67,7 @@ type AddTask = { a: number; b: number };
 
 const fill: ExerciseBlock = {
   id: 'fill',
+  points: [2, 1, 2, 1, 1],
   title: 'Fill the ten',
   goal: 'Drag blocks from the second number into the first number’s ten frame until it is full; in the next task, say how many there are in all: 8 + 5 = 10 + 3 = 13.',
   thumb: <MiniTen unit={4} />,
@@ -190,6 +191,7 @@ function starLevel(op: '+' | '−'): ExerciseBlock['generate'] {
 
 const starAdd: ExerciseBlock = {
   id: 'star-add',
+  points: [2, 2, 2, 2, 2],
   title: 'Star sums',
   goal: 'The pattern before the numbers: with a star for a number we don’t know, adding 5 is adding 2 and then 3 (★ + 5 = ★ + 2 + 3); then the same with easy numbers (10 + 5 = 10 + 2 + ?).',
   thumb: <span className="thumb-q"><Star />+5</span>,
@@ -198,6 +200,7 @@ const starAdd: ExerciseBlock = {
 
 const starTake: ExerciseBlock = {
   id: 'star-take',
+  points: [2, 2, 2, 2, 2],
   title: 'Star take-aways',
   goal: 'The pattern before the numbers: with a star for a number we don’t know, taking away 5 is taking away 4 and then 1 (★ − 5 = ★ − 4 − 1); then the same with easy numbers (10 − 4 = 10 − 3 − ?).',
   thumb: <span className="thumb-q"><Star />−5</span>,
@@ -210,6 +213,7 @@ const MAKE_TEN = 'Fill up the ten first. Split the second number into the part t
 
 const makeTen: ExerciseBlock = {
   id: 'make-ten',
+  points: [2, 2, 2, 2, 2],
   title: 'Make ten',
   goal: 'Add past ten by filling up a ten first: 8 + 5 = 10 + 3 = 13. With a ten frame first, then in numbers.',
   thumb: <span className="thumb-num">8+5</span>,
@@ -257,6 +261,7 @@ type TakeTask = { n: number; t: number };
 
 const back: ExerciseBlock = {
   id: 'back',
+  points: [2, 1, 2, 1, 1],
   title: 'Take it back to ten',
   goal: 'Drag blocks away from a teen number: the ones go first, back to ten, then blocks of the ten; in the next task, say how many are left: 13 − 5 = 10 − 2 = 8.',
   thumb: <MiniTowers ns={[10, 3]} unit={4} />,
@@ -297,6 +302,7 @@ const BACK_RULE = 'Take away the ones first, to get back to ten. Then take the r
 
 const take: ExerciseBlock = {
   id: 'take',
+  points: [2, 2, 2, 2, 2],
   title: 'Back to ten',
   goal: 'Take away past ten by going back to ten first: 13 − 5 = 13 − 3 − 2 = 10 − 2 = 8. With a picture first, then in numbers.',
   thumb: <span className="thumb-num">13−5</span>,
@@ -338,6 +344,7 @@ const take: ExerciseBlock = {
 /* One action per task: first drag the block that sticks out off the taller tower; then, on the same towers, how many in all? */
 const near: ExerciseBlock = {
   id: 'near',
+  points: [2, 1, 2, 1, 1],
   title: 'One more than a double',
   goal: 'Two towers, one a block taller: drag the block that sticks out to the side, so the towers are a double; in the next task, say how many there are in all: 6 + 7 = 6 + 6 + 1 = 13.',
   thumb: <MiniTowers ns={[6, 7]} unit={5} />,
@@ -378,6 +385,7 @@ const NEAR_RULE = 'One number is one more than the other. Double the smaller one
 
 const doubles: ExerciseBlock = {
   id: 'doubles',
+  points: [1, 2, 2, 2, 2],
   title: 'Doubles and near doubles',
   goal: 'Doubles (7 + 7), near doubles as a double and one more (7 + 8 = 7 + 7 + 1), and halves: which number doubled makes 14?',
   thumb: <span className="thumb-num">6+6</span>,
@@ -429,6 +437,7 @@ function threeNumbers() {
 
 const three: ExerciseBlock = {
   id: 'three',
+  points: [2, 2, 2, 2, 2],
   title: 'Add three numbers',
   goal: 'Add three numbers by finding two that make ten first: 4 + 7 + 6 = 10 + 7.',
   thumb: <span className="thumb-q">4+6+7</span>,
@@ -496,6 +505,7 @@ function predict(kind: 'ten' | 'swap' | 'take' | 'double'): Question {
 
 const more: ExerciseBlock = {
   id: 'predict',
+  points: [1, 1, 1, 1, 1],
   title: 'More, less or equal?',
   goal: 'Predict without working it out: does a sum go past ten, does taking away go below ten, do two sums make the same?',
   thumb: <span className="thumb-q">&lt; = &gt;</span>,
@@ -542,6 +552,7 @@ const SAY_SOME = 'Fill in the empty circles.';
 
 const trailStart: ExerciseBlock = {
   id: 'trail-start',
+  points: [2, 2, 3, 3, 4],
   title: 'Trail starters',
   goal: 'Nearly finished operation trails: work out that each arrow adds or takes away its number, first with one empty circle, then more.',
   thumb: <TrailIcon size={40} />,
@@ -564,6 +575,7 @@ function hiddenArrow(len: number): Trail {
 
 const trail: ExerciseBlock = {
   id: 'trail',
+  points: [4, 4, 5, 5, 6],
   title: 'Operation trails',
   goal: 'Follow operation trails where every step crosses ten; later find a number on an arrow, or work backwards to the start.',
   thumb: <TrailIcon size={40} />,
@@ -641,6 +653,7 @@ const stretchQuestions: (() => Question)[] = [
 
 const stretch: ExerciseBlock = {
   id: 'stretch',
+  points: [2, 2, 2, 2, 2],
   title: 'Stretch: tricky questions',
   goal: 'Harder and sneakier: nine borrowing one, missing numbers on either side, taking away nine, both sides of =, and trails to walk backwards.',
   stretch: true,
@@ -688,6 +701,7 @@ function linesQuestion(kind: LinesKind): Question {
 
 const linesStart: ExerciseBlock = {
   id: 'lines-start',
+  points: [3, 3, 4, 4, 4],
   title: 'Ten line starters',
   goal: 'Logic: drag number cards into circles so every line makes ten; each line’s ten frame fills with its blocks. One line first, then two lines sharing a corner.',
   logic: true,
@@ -697,6 +711,7 @@ const linesStart: ExerciseBlock = {
 
 const lines: ExerciseBlock = {
   id: 'lines',
+  points: [5, 5, 5, 6, 7],
   title: 'Ten lines',
   goal: 'Logic: magic lines where every line makes ten. A circle where lines meet counts on both: an X and a V with all their cards to place, then the magic triangle.',
   logic: true,

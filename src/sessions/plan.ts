@@ -1,0 +1,899 @@
+/*
+ * The plan of sessions (learning days), computed from the chapters' duration points by the planning script and kept
+ * here as data (see docs/sessions.md and "Sessions" in docs/design-decisions.md). Don't edit by hand: change a
+ * chapter's points or levels and plan again. A session is about 63 points (half of Number line and hundred square,
+ * 126 points). From the second session on, each starts with a review of two levels learnt in earlier
+ * sessions, the longest ago not yet revised first (the spiral).
+ */
+export interface SessionItem { kind: 'explainer' | 'level'; concept: string; id: string; points: number }
+export interface Session {
+  n: number;
+  /** The alien's name, shown on the session's card. */
+  name: string;
+  /** Draws the session's alien (src/sessions/Alien.tsx). */
+  seed: number;
+  points: number;
+  /** Levels learnt in earlier sessions, revised at the start of this one. */
+  review: { concept: string; id: string }[];
+  items: SessionItem[];
+  /** What the child learns in this session (its levels), for the next sessions' reviews and for grown-ups. */
+  learnt: string[];
+}
+
+export const SESSION_BUDGET = 63;
+export const REVIEW_POINTS = 8;
+
+export const SESSIONS: Session[] = [
+  {
+    "n": 1,
+    "name": "Glob",
+    "seed": 11,
+    "points": 62,
+    "review": [],
+    "items": [
+      {
+        "kind": "explainer",
+        "concept": "place-value",
+        "id": "intro",
+        "points": 8
+      },
+      {
+        "kind": "level",
+        "concept": "place-value",
+        "id": "read",
+        "points": 10
+      },
+      {
+        "kind": "level",
+        "concept": "place-value",
+        "id": "build",
+        "points": 10
+      },
+      {
+        "kind": "level",
+        "concept": "place-value",
+        "id": "digits",
+        "points": 5
+      },
+      {
+        "kind": "level",
+        "concept": "place-value",
+        "id": "train-start",
+        "points": 10
+      },
+      {
+        "kind": "explainer",
+        "concept": "place-value",
+        "id": "ten-ones",
+        "points": 2
+      },
+      {
+        "kind": "level",
+        "concept": "place-value",
+        "id": "regroup",
+        "points": 7
+      },
+      {
+        "kind": "level",
+        "concept": "place-value",
+        "id": "rename",
+        "points": 10
+      }
+    ],
+    "learnt": [
+      "Count the tens and ones",
+      "Build the number",
+      "What is each digit worth?",
+      "Train starters",
+      "Break a ten, make a ten",
+      "Make it another way"
+    ]
+  },
+  {
+    "n": 2,
+    "name": "Blip",
+    "seed": 48,
+    "points": 51,
+    "review": [
+      {
+        "concept": "place-value",
+        "id": "read"
+      },
+      {
+        "concept": "place-value",
+        "id": "build"
+      }
+    ],
+    "items": [
+      {
+        "kind": "level",
+        "concept": "place-value",
+        "id": "train",
+        "points": 15
+      },
+      {
+        "kind": "explainer",
+        "concept": "place-value",
+        "id": "one-more",
+        "points": 2
+      },
+      {
+        "kind": "level",
+        "concept": "place-value",
+        "id": "predict",
+        "points": 10
+      },
+      {
+        "kind": "level",
+        "concept": "place-value",
+        "id": "xw-start",
+        "points": 16
+      }
+    ],
+    "learnt": [
+      "Pattern trains",
+      "What will change?",
+      "Crossword starters"
+    ]
+  },
+  {
+    "n": 3,
+    "name": "Tomboo",
+    "seed": 85,
+    "points": 43,
+    "review": [
+      {
+        "concept": "place-value",
+        "id": "digits"
+      },
+      {
+        "concept": "place-value",
+        "id": "train"
+      }
+    ],
+    "items": [
+      {
+        "kind": "level",
+        "concept": "place-value",
+        "id": "crossword",
+        "points": 25
+      },
+      {
+        "kind": "level",
+        "concept": "place-value",
+        "id": "stretch",
+        "points": 10
+      }
+    ],
+    "learnt": [
+      "Number crossword",
+      "Stretch: tricky questions"
+    ]
+  },
+  {
+    "n": 4,
+    "name": "Zork",
+    "seed": 122,
+    "points": 61,
+    "review": [
+      {
+        "concept": "place-value",
+        "id": "rename"
+      },
+      {
+        "concept": "place-value",
+        "id": "predict"
+      }
+    ],
+    "items": [
+      {
+        "kind": "explainer",
+        "concept": "number-line",
+        "id": "intro",
+        "points": 6
+      },
+      {
+        "kind": "level",
+        "concept": "number-line",
+        "id": "compare",
+        "points": 5
+      },
+      {
+        "kind": "level",
+        "concept": "number-line",
+        "id": "see-start",
+        "points": 18
+      },
+      {
+        "kind": "level",
+        "concept": "number-line",
+        "id": "line",
+        "points": 6
+      },
+      {
+        "kind": "level",
+        "concept": "number-line",
+        "id": "make",
+        "points": 8
+      },
+      {
+        "kind": "level",
+        "concept": "number-line",
+        "id": "square",
+        "points": 10
+      }
+    ],
+    "learnt": [
+      "Greater or less?",
+      "Seesaw starters",
+      "Where on the line?",
+      "Make the hundred square",
+      "The hundred square"
+    ]
+  },
+  {
+    "n": 5,
+    "name": "Fizzle",
+    "seed": 159,
+    "points": 41,
+    "review": [
+      {
+        "concept": "place-value",
+        "id": "read"
+      },
+      {
+        "concept": "place-value",
+        "id": "train"
+      }
+    ],
+    "items": [
+      {
+        "kind": "level",
+        "concept": "number-line",
+        "id": "seesaw",
+        "points": 24
+      },
+      {
+        "kind": "explainer",
+        "concept": "number-line",
+        "id": "closer",
+        "points": 2
+      },
+      {
+        "kind": "level",
+        "concept": "number-line",
+        "id": "predict",
+        "points": 7
+      }
+    ],
+    "learnt": [
+      "Seesaws",
+      "Which ten is closer?"
+    ]
+  },
+  {
+    "n": 6,
+    "name": "Wobbo",
+    "seed": 196,
+    "points": 48,
+    "review": [
+      {
+        "concept": "place-value",
+        "id": "build"
+      },
+      {
+        "concept": "place-value",
+        "id": "crossword"
+      }
+    ],
+    "items": [
+      {
+        "kind": "level",
+        "concept": "number-line",
+        "id": "path",
+        "points": 30
+      },
+      {
+        "kind": "level",
+        "concept": "number-line",
+        "id": "stretch",
+        "points": 10
+      }
+    ],
+    "learnt": [
+      "Number paths",
+      "Stretch: tricky questions"
+    ]
+  },
+  {
+    "n": 7,
+    "name": "Plink",
+    "seed": 233,
+    "points": 50,
+    "review": [
+      {
+        "concept": "place-value",
+        "id": "digits"
+      },
+      {
+        "concept": "place-value",
+        "id": "predict"
+      }
+    ],
+    "items": [
+      {
+        "kind": "explainer",
+        "concept": "part-whole",
+        "id": "intro",
+        "points": 4
+      },
+      {
+        "kind": "level",
+        "concept": "part-whole",
+        "id": "split",
+        "points": 7
+      },
+      {
+        "kind": "level",
+        "concept": "part-whole",
+        "id": "missing",
+        "points": 5
+      },
+      {
+        "kind": "level",
+        "concept": "part-whole",
+        "id": "bal-start",
+        "points": 12
+      },
+      {
+        "kind": "level",
+        "concept": "part-whole",
+        "id": "turn",
+        "points": 7
+      },
+      {
+        "kind": "level",
+        "concept": "part-whole",
+        "id": "family",
+        "points": 7
+      }
+    ],
+    "learnt": [
+      "Split the tower",
+      "Missing part",
+      "Balance starters",
+      "Turn it around, take it away",
+      "Fact families"
+    ]
+  },
+  {
+    "n": 8,
+    "name": "Gloop",
+    "seed": 270,
+    "points": 60,
+    "review": [
+      {
+        "concept": "place-value",
+        "id": "rename"
+      },
+      {
+        "concept": "number-line",
+        "id": "compare"
+      }
+    ],
+    "items": [
+      {
+        "kind": "level",
+        "concept": "part-whole",
+        "id": "balance",
+        "points": 21
+      },
+      {
+        "kind": "explainer",
+        "concept": "part-whole",
+        "id": "how-many-more",
+        "points": 2
+      },
+      {
+        "kind": "level",
+        "concept": "part-whole",
+        "id": "cut",
+        "points": 7
+      },
+      {
+        "kind": "level",
+        "concept": "part-whole",
+        "id": "more",
+        "points": 5
+      },
+      {
+        "kind": "level",
+        "concept": "part-whole",
+        "id": "cup",
+        "points": 6
+      },
+      {
+        "kind": "level",
+        "concept": "part-whole",
+        "id": "pyr-start",
+        "points": 11
+      }
+    ],
+    "learnt": [
+      "Cup balances",
+      "Cut it to size",
+      "How many more?",
+      "What’s under the cup?",
+      "Pyramid starters"
+    ]
+  },
+  {
+    "n": 9,
+    "name": "Snorp",
+    "seed": 307,
+    "points": 44,
+    "review": [
+      {
+        "concept": "number-line",
+        "id": "line"
+      },
+      {
+        "concept": "place-value",
+        "id": "read"
+      }
+    ],
+    "items": [
+      {
+        "kind": "level",
+        "concept": "part-whole",
+        "id": "pyramid",
+        "points": 26
+      },
+      {
+        "kind": "level",
+        "concept": "part-whole",
+        "id": "stretch",
+        "points": 10
+      }
+    ],
+    "learnt": [
+      "Number pyramids",
+      "Stretch: tricky questions"
+    ]
+  },
+  {
+    "n": 10,
+    "name": "Quibble",
+    "seed": 344,
+    "points": 64,
+    "review": [
+      {
+        "concept": "number-line",
+        "id": "square"
+      },
+      {
+        "concept": "place-value",
+        "id": "train"
+      }
+    ],
+    "items": [
+      {
+        "kind": "explainer",
+        "concept": "crossing-ten",
+        "id": "intro",
+        "points": 4
+      },
+      {
+        "kind": "level",
+        "concept": "crossing-ten",
+        "id": "fill",
+        "points": 7
+      },
+      {
+        "kind": "level",
+        "concept": "crossing-ten",
+        "id": "star-add",
+        "points": 10
+      },
+      {
+        "kind": "level",
+        "concept": "crossing-ten",
+        "id": "make-ten",
+        "points": 10
+      },
+      {
+        "kind": "level",
+        "concept": "crossing-ten",
+        "id": "lines-start",
+        "points": 18
+      },
+      {
+        "kind": "level",
+        "concept": "crossing-ten",
+        "id": "back",
+        "points": 7
+      }
+    ],
+    "learnt": [
+      "Fill the ten",
+      "Star sums",
+      "Make ten",
+      "Ten line starters",
+      "Take it back to ten"
+    ]
+  },
+  {
+    "n": 11,
+    "name": "Bloop",
+    "seed": 381,
+    "points": 56,
+    "review": [
+      {
+        "concept": "number-line",
+        "id": "seesaw"
+      },
+      {
+        "concept": "place-value",
+        "id": "build"
+      }
+    ],
+    "items": [
+      {
+        "kind": "level",
+        "concept": "crossing-ten",
+        "id": "star-take",
+        "points": 10
+      },
+      {
+        "kind": "level",
+        "concept": "crossing-ten",
+        "id": "take",
+        "points": 10
+      },
+      {
+        "kind": "level",
+        "concept": "crossing-ten",
+        "id": "near",
+        "points": 7
+      },
+      {
+        "kind": "level",
+        "concept": "crossing-ten",
+        "id": "doubles",
+        "points": 9
+      },
+      {
+        "kind": "explainer",
+        "concept": "crossing-ten",
+        "id": "three",
+        "points": 2
+      },
+      {
+        "kind": "level",
+        "concept": "crossing-ten",
+        "id": "three",
+        "points": 10
+      }
+    ],
+    "learnt": [
+      "Star take-aways",
+      "Back to ten",
+      "One more than a double",
+      "Doubles and near doubles",
+      "Add three numbers"
+    ]
+  },
+  {
+    "n": 12,
+    "name": "Zizi",
+    "seed": 418,
+    "points": 55,
+    "review": [
+      {
+        "concept": "number-line",
+        "id": "predict"
+      },
+      {
+        "concept": "place-value",
+        "id": "crossword"
+      }
+    ],
+    "items": [
+      {
+        "kind": "level",
+        "concept": "crossing-ten",
+        "id": "lines",
+        "points": 28
+      },
+      {
+        "kind": "level",
+        "concept": "crossing-ten",
+        "id": "predict",
+        "points": 5
+      },
+      {
+        "kind": "level",
+        "concept": "crossing-ten",
+        "id": "trail-start",
+        "points": 14
+      }
+    ],
+    "learnt": [
+      "Ten lines",
+      "More, less or equal?",
+      "Trail starters"
+    ]
+  },
+  {
+    "n": 13,
+    "name": "Muffo",
+    "seed": 455,
+    "points": 42,
+    "review": [
+      {
+        "concept": "number-line",
+        "id": "path"
+      },
+      {
+        "concept": "place-value",
+        "id": "digits"
+      }
+    ],
+    "items": [
+      {
+        "kind": "level",
+        "concept": "crossing-ten",
+        "id": "trail",
+        "points": 24
+      },
+      {
+        "kind": "level",
+        "concept": "crossing-ten",
+        "id": "stretch",
+        "points": 10
+      }
+    ],
+    "learnt": [
+      "Operation trails",
+      "Stretch: tricky questions"
+    ]
+  },
+  {
+    "n": 14,
+    "name": "Trundle",
+    "seed": 492,
+    "points": 61,
+    "review": [
+      {
+        "concept": "place-value",
+        "id": "predict"
+      },
+      {
+        "concept": "part-whole",
+        "id": "missing"
+      }
+    ],
+    "items": [
+      {
+        "kind": "explainer",
+        "concept": "mixed-1",
+        "id": "intro",
+        "points": 2
+      },
+      {
+        "kind": "level",
+        "concept": "mixed-1",
+        "id": "teen",
+        "points": 5
+      },
+      {
+        "kind": "level",
+        "concept": "mixed-1",
+        "id": "line-sums",
+        "points": 9
+      },
+      {
+        "kind": "level",
+        "concept": "mixed-1",
+        "id": "parts-ten",
+        "points": 10
+      },
+      {
+        "kind": "level",
+        "concept": "mixed-1",
+        "id": "tens",
+        "points": 5
+      },
+      {
+        "kind": "level",
+        "concept": "mixed-1",
+        "id": "balance-20",
+        "points": 22
+      }
+    ],
+    "learnt": [
+      "Teen numbers are ten and some more",
+      "Sums on the number line",
+      "Missing parts across ten",
+      "Tens make tens",
+      "Cup balances to 20"
+    ]
+  },
+  {
+    "n": 15,
+    "name": "Pib",
+    "seed": 529,
+    "points": 69,
+    "review": [
+      {
+        "concept": "part-whole",
+        "id": "family"
+      },
+      {
+        "concept": "place-value",
+        "id": "rename"
+      }
+    ],
+    "items": [
+      {
+        "kind": "level",
+        "concept": "mixed-1",
+        "id": "mixed",
+        "points": 10
+      },
+      {
+        "kind": "level",
+        "concept": "mixed-1",
+        "id": "stretch",
+        "points": 10
+      },
+      {
+        "kind": "explainer",
+        "concept": "within-100",
+        "id": "intro",
+        "points": 3
+      },
+      {
+        "kind": "level",
+        "concept": "within-100",
+        "id": "ones",
+        "points": 5
+      },
+      {
+        "kind": "level",
+        "concept": "within-100",
+        "id": "tens",
+        "points": 5
+      },
+      {
+        "kind": "level",
+        "concept": "within-100",
+        "id": "mach-start",
+        "points": 11
+      },
+      {
+        "kind": "level",
+        "concept": "within-100",
+        "id": "fill",
+        "points": 7
+      },
+      {
+        "kind": "level",
+        "concept": "within-100",
+        "id": "next-ten",
+        "points": 10
+      }
+    ],
+    "learnt": [
+      "Mixed round",
+      "Stretch: tricky questions",
+      "Add and take away ones",
+      "Add and take away tens",
+      "Machine starters",
+      "Fill the next ten",
+      "To the next ten"
+    ]
+  },
+  {
+    "n": 16,
+    "name": "Yumbo",
+    "seed": 566,
+    "points": 60,
+    "review": [
+      {
+        "concept": "number-line",
+        "id": "compare"
+      },
+      {
+        "concept": "part-whole",
+        "id": "balance"
+      }
+    ],
+    "items": [
+      {
+        "kind": "level",
+        "concept": "within-100",
+        "id": "back",
+        "points": 7
+      },
+      {
+        "kind": "level",
+        "concept": "within-100",
+        "id": "back-ten",
+        "points": 10
+      },
+      {
+        "kind": "level",
+        "concept": "within-100",
+        "id": "machines",
+        "points": 17
+      },
+      {
+        "kind": "explainer",
+        "concept": "within-100",
+        "id": "columns",
+        "points": 2
+      },
+      {
+        "kind": "level",
+        "concept": "within-100",
+        "id": "col-start",
+        "points": 16
+      }
+    ],
+    "learnt": [
+      "Take it back to the ten",
+      "Back to the ten",
+      "Number machines",
+      "Column starters"
+    ]
+  },
+  {
+    "n": 17,
+    "name": "Kribbit",
+    "seed": 603,
+    "points": 77,
+    "review": [
+      {
+        "concept": "part-whole",
+        "id": "more"
+      },
+      {
+        "concept": "place-value",
+        "id": "read"
+      }
+    ],
+    "items": [
+      {
+        "kind": "level",
+        "concept": "within-100",
+        "id": "columns",
+        "points": 18
+      },
+      {
+        "kind": "level",
+        "concept": "within-100",
+        "id": "predict",
+        "points": 10
+      },
+      {
+        "kind": "level",
+        "concept": "within-100",
+        "id": "pyramids",
+        "points": 31
+      },
+      {
+        "kind": "level",
+        "concept": "within-100",
+        "id": "stretch",
+        "points": 10
+      }
+    ],
+    "learnt": [
+      "Column sums",
+      "Could that be right?",
+      "Pyramids to 100",
+      "Stretch: tricky questions"
+    ]
+  }
+];

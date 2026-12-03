@@ -6,12 +6,28 @@ import { Backdrop, Blob } from '../kid/Blob';
 import { CheckIcon, LockIcon } from '../kid/icons';
 import { useProgress } from '../progress/ProgressContext';
 import UserIcon from '../users/UserIcon';
+import { useState } from 'react';
+import { Alien } from '../sessions/Alien';
+import { SESSIONS } from '../sessions/plan';
+import { dayDone, dayOpen, dayProgress, dayTopics, type DayItem } from '../sessions/sessions';
 
 const CARD_COLOURS = ['#FFEFD2', '#D9F3FF', '#DDF7E6', '#E8E3FF', '#FFE1E6'];
 
-/** The Concepts page: a picture card per concept, with how many of its levels are complete. Hardly any words. */
+const VIEW_KEY = 'moving-maths:home-view';
+type View = 'days' | 'topics';
+const readView = (): View => { try { return localStorage.getItem(VIEW_KEY) === 'topics' ? 'topics' : 'days'; } catch { return 'days'; } };
+
+/** A level that doesn't hold the way on in a day (a logic level). */
+const isLogic = (it: DayItem) => it.kind === 'level' && !!concepts.find((c) => c.name === it.concept)?.blocks.find((b) => b.id === it.id)?.logic;
+
+/**
+ * The Concepts page. A switch under the greeting shows either the days (sessions: one learning day each, with its own
+ * alien) or the topics (a picture card per concept). Both show how much is done; hardly any words.
+ */
 export default function ConceptsHome() {
-  const { progress, user } = useProgress();
+  const { progress, user, isParent } = useProgress();
+  const [view, setView] = useState<View>(readView);
+  const choose = (v: View) => { setView(v); try { localStorage.setItem(VIEW_KEY, v); } catch { /* not remembered */ } };
 
   return (
     <section className="khome-page" aria-labelledby="khome-title">
@@ -22,6 +38,50 @@ export default function ConceptsHome() {
           <span>Hi!</span>
         </h1>
 
+        {/* days (sessions) or topics: two pictures and a word each */}
+        <div className="kview" role="tablist" aria-label="Show days or topics">
+          <button role="tab" aria-selected={view === 'days'} className={view === 'days' ? 'on' : ''} onClick={() => choose('days')}>
+            <Alien seed={11} size={34} title="" /><span>Days</span>
+          </button>
+          <button role="tab" aria-selected={view === 'topics'} className={view === 'topics' ? 'on' : ''} onClick={() => choose('topics')}>
+            <span className="kview-topics" aria-hidden="true"><i /><i /><i /><i /></span><span>Topics</span>
+          </button>
+        </div>
+
+        {view === 'days' ? (
+          <ul className="kcards kdays">
+            {SESSIONS.map((s, i) => {
+              const open = dayOpen(progress, s.n, isLogic, isParent);
+              const { done, total } = dayProgress(progress, s);
+              const finished = dayDone(progress, s, isLogic);
+              const card = (
+                <>
+                  <Blob seed={s.seed} fill={CARD_COLOURS[i % CARD_COLOURS.length]} className="kcard-art">
+                    <Alien seed={s.seed} size={150} title={s.name} />
+                  </Blob>
+                  <h2>{s.name}</h2>
+                  <span className="kday-n">Day {s.n}</span>
+                  {/* the day's topics, small: for children starting to read and for grown-ups */}
+                  <span className="kday-topics">{dayTopics(s, (c) => concepts.find((x) => x.name === c)?.title ?? c).join(' · ')}</span>
+                  {open ? (
+                    <span className="kcard-stars" aria-label={`${done} of ${total} done`}>
+                      <span className={`kcard-check${finished ? '' : ' none'}`}><CheckIcon size={18} /></span> <b>{done}</b><span>/{total}</span>
+                    </span>
+                  ) : (
+                    <span className="kcard-stars"><LockIcon size={22} /></span>
+                  )}
+                </>
+              );
+              return (
+                <li key={s.n}>
+                  {open
+                    ? <a className={`kcard kday${finished ? ' done' : ''}`} href={`#day/${s.n}`} title={`Day ${s.n}: ${s.name}`}>{card}</a>
+                    : <div className="kcard kday soon" title={`Day ${s.n}: ${s.name}. Finish the day before it first.`}>{card}</div>}
+                </li>
+              );
+            })}
+          </ul>
+        ) : (
         <ul className="kcards">
           {concepts.map((c, i) => {
             const { done, total } = topicProgress(c, progress);
@@ -57,6 +117,7 @@ export default function ConceptsHome() {
             );
           })}
         </ul>
+        )}
 
       </div>
     </section>

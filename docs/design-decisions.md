@@ -2,6 +2,55 @@
 
 This file records the decisions behind KitPeak and the reasons for them, so that anyone continuing the work (people or AI assistants) has the context. Newest decisions come first within each section. When you change one of these decisions, update this file in the same change.
 
+## 0. Start here: building a new chapter (2026-12-03)
+
+The decisions below are spread over the sections of this file, in the order they were made. This section gathers what a new chapter (Concept) has to get right, in the order it's built. P1.5 *Adding and subtracting within 100* (`src/concepts/within-100/`) is the most complete example to copy; P1.M1 (`src/concepts/mixed-1/`) is the model for a mixed chapter.
+
+### The plan
+
+1. **Find the chapter in the plan.** For Primary 1, its level-by-level contents in `docs/primary-1.md` (explainers, levels, logic and puzzle styles); its row in `docs/curriculum.md` §5 (syllabus content, explainer idea, levels, Predict and Puzzle) and its "builds on" entry (§6). Use only what the chapters it builds on taught; if a task would need a later idea, leave it out or wait. Everyday things are German (curriculum, "Realia": euros and cents with a decimal comma, 24-hour times, no am/pm, German names).
+2. **List the changes it makes to what the child knows.** Each gets an interactive level first ("Show it before you change it", §6), as a pair of tasks on the same numbers (one action per task: change it, then say what came of it).
+3. **List the patterns its tasks ask for.** Each comes first with a star or with known numbers, then with the new numbers ("Pattern before numbers", §6). If the chapter before already introduced the pattern with a star, known numbers first are enough (P1.5's *To the next ten* starts with 8 + 5 = 8 + 2 + ?).
+4. **Check that explainers cover every idea**, in time: the first explainer for what comes first, a later explainer placed `before` the level that brings a new idea (§4, "Explainers before what they explain"). Logic and puzzle levels are left to their starters.
+
+### The levels, in order
+
+Easiest first, concrete → pictorial → abstract: the plain skills; each interactive level followed by the level that asks it in numbers; then the **Predict** level; then the **Puzzle** level (with a starters level first if its rules are new; none if they're known, as P1.5's pyramids); then the **stretch** (tricky questions, stumpers, and partners or both sides of =). Two **logic levels** go in between: a starters level early and the puzzle level a few levels later (§6, "Logic puzzles"): a new logic style on the chapter's simplest maths, or, in a mixed chapter, a known style coming back with harder maths. Each level is five tasks (`generate(i)` for slot i), and each slot is its own kind of task.
+
+### The look
+
+- Pictures, not words; the task sentence (`say`) only, read aloud and written next to the speaker; a `prompt` only for what the sentence leaves out (§3).
+- Blocks move by dragging, never by a tap (§3, "Drag, don't tap"). A picture inside a box that scrolls must draw what's being dragged over the page, or it's clipped (as `SquareMaker` does).
+- "Same look, same thing" (§3): equal things look alike (tens are plain tens, weights are `UNIT_BLOCK`), different things differ by shape or mark too, never by colour alone. Number characters' colours are for a number's identity.
+- Number sentences with `Eqn`/`Side`/`Eq`; no "digit" in a task; numbers stay in the ranges the chapter's row allows.
+- Only Chomp (comparisons) and the session aliens have faces; number characters never do (§4, §5, §6a).
+
+### The code
+
+- **Files:** `src/concepts/NAME/` with `exercises.tsx` (the levels, `blocks`, `playThumb`), `Explainer.tsx` (the first explainer, usually a `BlockStory` script), `moreExplainers.tsx` (later explainers, each with `before`), `index.ts` (the `ConceptModule`).
+- **Registry** (`src/concepts/registry.ts`): name, title, blurb, colour (distinct from the other chapters' and not Next's blue), `skills` (shown to grown-ups), `buildsOn`, the levels' ids and titles in the module's order (`logic: true`, `stretch: true`), `load`. Then a cover picture in `src/concepts/covers.tsx` (it must sit inside its card's blob), and `concept` on the chapter's tile in `src/concepts/plan.ts`.
+- **Keys and examples:** a question's `key` holds its numbers and nothing else that's a number (letters for kinds); set `example` when different tasks would have the same set of numbers (every magic triangle is 1–6). Paired tasks come from `pairs()`.
+- **Reuse before you build.** Parts that already take options for a new chapter:
+  - pictures and inputs: `BlocksPicture` (tens and ones), `TeenPicture`, `TowersPicture`, `Bond`, `CupPicture`, `StarCupPicture`, `NumberLine`/`NumberLineTap`, `CompareBars`, `signQuestion` (which sign?), `FillTen` and `BackToTen` (with `tens` standing on the left), `Balances` (up to 20 blocks on a pan, in rows of five), `PyramidInput`/`makePyramid` (with `big`: two-digit numbers), `Train`, `SeesawInput`, `TenLinesInput`, `Machine`, `ColumnSum`, `PlacesBoard` (drag pieces into places), `Chomper`;
+  - question builders exported from earlier chapters: `balanceQuestion(kind, max)`, `pyramidQuestion`, and every chapter's `blocks` (a mixed round calls their generators);
+  - `BlockStory` for explainers: a script of blocks, numbers, outlines, lines and dots, no drawing code.
+- **Generators must always finish.** A `for (;;)` that tries random numbers until they fit must be able to fit: a condition that can never be met hangs the app on that level. Pick a random value once, outside a callback (`pick` inside `find` picks again on every item). Check every new level by generating it a few thousand times per slot: the "Show me" answer passes its own check, rounds build (`makeTasks`), nothing loops (run the check with a time limit, since a loop also blocks the script's own timers).
+- **A level given to `ExerciseRunner` must be the same object from one render to the next.** The runner makes its round from the level, so a level built anew on every render (as a session's review once was) makes new tasks each time the screen redraws: after a right answer a fresh task appeared still marked right, green and locked. Build such levels once and keep them (`reviews` in `SessionView.tsx`).
+- **Class names:** grep `kid.css` before using a new one; scope Concepts styles to Concepts-only classes.
+
+### Points and sessions
+
+- Give every level `points` for its five tasks, by the criteria in §6a, and every new explainer its steps.
+- Read the skills learnt so far (`docs/sessions.md`, "Learnt") and weave some of them into the new levels.
+- Run `npm run plan:sessions` after adding or changing levels, explainers or points, and check the chapter's number of sessions against its target.
+
+### Narration, checks and docs
+
+- Run `npm run voice` after any change to a `say`, an `explanation` or an explainer's lines, and commit `public/voice/`. Reuse the lines the child already knows ("What number is missing?", "How many are left?") where they fit: fewer recordings, more familiar tasks. Listen to new explainer lines once (words read two ways: *close*, *read*, *lives*).
+- `npm run build` type-checks, builds and writes the offline service worker, which picks up new files and recordings by itself.
+- Look at every new picture and every explainer step in a browser, at a laptop and a phone size, and play an interactive level through (drag, check). The parent's mode opens every level, and its "Skip →" link moves through a level quickly.
+- Update `docs/curriculum.md` (the chapter's row marked *(built)*, its levels; the status line), this file (the chapter's entry in §6, with its levels and the changes it makes; any new rule in its section), and `CLAUDE.md` if a rule is easy to break.
+
 ## 1. The product
 
 **KitPeak has two sections.**
@@ -57,7 +106,7 @@ The target user is **a primary school child who isn't good at reading yet**, pla
   - Maths content uses the **number-character palette** (§5). For example, digits in prompts and on the explainer's number cards are coloured like their place. Buttons don't use it.
 - **Drag, don't tap (2026-12-01).** At the owner's request, blocks are moved by dragging, never by a tap that makes them move by themselves: "prefer user-controlled actions to automatic". A block that can be picked up shows a hand pointer. Picking it up takes along what belongs with it (the blocks above it in a tower, a whole tower, a whole ten, ten ones, the rest of a row), and the picked-up blocks follow the finger or mouse exactly, lifted with a soft shadow and drawn on top of everything. On letting go, the picture decides what the drop means, and the blocks glide (0.8 s) from where they were dropped to their new places, or back to where they were if the drop changes nothing ("if the child drops a block, pull it in place"). Only blocks that can change can be picked up, and every move can be dragged back. Built once in `src/kid/drag.ts` (`useDrag`) and used by `BrickPicture` (`part-whole/Towers.tsx`), `Regroup.tsx` and `SquareMaker.tsx`. What each level does:
   - *Break a ten, make a ten*: drag a ten over to the ones to break it; pick up the ones (ten of them come along) and drag them over to the tens to make a ten.
-  - *Make the hundred square*: pick up a number and the rest of its row comes along; drag it down and it becomes a new row under the first; drag the start of a lower row back up to join it. On phones a sideways swipe still scrolls the long row.
+  - *Make the hundred square*: pick up a number and the rest of its row comes along; drag it down and it becomes a new row under the first; drag the start of a lower row back up to join it. On phones a sideways swipe still scrolls the long row. The long row sits in a box that scrolls sideways, and such a box clips what's outside it, so numbers being dragged above, below or past it used to vanish; while held they're now drawn in a layer over the whole page (2026-12-03), lined up with the row, and the originals wait hidden in their places.
   - *Split the tower* ("Keep 4 blocks, and drag the rest to the side."), *Cut it to size* and *One more than a double*: pick up a block and the blocks above it come along; drop them away from the tower and they stand beside it; drag them back onto the tower to join it.
   - *Turn it around*: drag one tower to the other's place and they swap. *Take it away*: drag a tower away; drag it back to undo.
   - *Fill the ten*: drag blocks (a block brings the ones above it) into the ten frame; only as many as fit go in, and the rest glide back.
@@ -265,11 +314,45 @@ Researched from Khan Academy's help centre, blog and open-source exercise code (
 - **Unlocking.** Levels open one after another: the next opens when the one before is complete. Logic levels are the exception (see "Logic puzzles"): they open with the level after them and never hold the way forward, so the stretch, which comes last, opens when every other ordinary level is complete.
 - **Why guessing fails.** Most answers are typed numbers. Multiple choice always has at least three options, and is kept for quiz questions. A retake is always a fresh question.
 
+## 6a. Sessions and duration points (2026-12-03)
+
+At the owner's request the app moves from a split by topic towards a split by **session**: one session is one learning day. The topics stay (the Concepts page has a switch between **Days** and **Topics**, Days first), and a session is made of the topics' own explainers and levels, so progress is shared: a level finished in a day is finished in its topic too.
+
+**Why.** The app teaches problem solving heuristically, inside a maths concept, not by drill, so it doesn't try to cover the hours Singapore-method courses give each topic (`docs/time-allocation.md`); but those hours guide how long each topic should take. The owner's yardsticks: *Even and odd* is one session, plus a review in the next one; *Adding and subtracting within 100* is eight sessions.
+
+**Duration points.** Every task carries points for how much work it is (`points` on each level, five numbers, one per task; the parent overview shows them on every task and the level's total). The criteria:
+
+| Criterion | Points |
+| --- | --- |
+| One plain action on a kind of task the child knows (read or listen, one typed number or one choice) | 1, the base |
+| Each further answer to give or piece to place (a pyramid's three empty bricks, the boxes of a column sum, the cards of a ten line, the bags of a seesaw) | +1 each |
+| Dragging blocks to make a change (the first task of a hands-on pair; the second, saying what came of it, is the base) | +1 |
+| Several steps of mental work (crossing a ten, renaming, two scales together, both sides of =) | +1 |
+| A rule or pattern to work out (starters, star patterns, Predict) | +1 |
+| A puzzle whose rule is worked out and applied over several steps (logic puzzles, puzzles) | +2 instead |
+| A big picture to count (thirty blocks or more) | +1 |
+| An explainer | one point per three steps, at least 2 |
+| A review level | about 8 (five tasks from earlier levels) |
+
+So a plain level is about 5 points, a hands-on level about 7, a starters level about 10–15, a puzzle level 20–30 (*Number paths*: six numbers to place in each of five paths, 30). Points are a planning measure, not a score: the child never sees them.
+
+**A session is half of *Number line and hundred square*.** The owner set that chapter as the yardstick for two sessions: 126 points, so a session is about **63 points**. `npm run plan:sessions` (`scripts/plan-sessions.mjs`) fills the sessions in teaching order: an explainer stays with the level after it; a session closes when the next thing would take it past the budget (by more than a tenth) and it's at least half full; a new chapter starts on a new day when the day is already half full; a very short last day joins the one before. It writes `src/sessions/plan.ts` (the data the app uses; don't edit it by hand) and `docs/sessions.md` (the plan to read, with what each day teaches). The six built chapters make 17 days.
+
+**The spiral, session by session.** Every session from the second on starts with a **review**: five tasks from two levels learnt in earlier sessions, taking turns, each made by that level's own generator. The planner picks the levels learnt longest ago and not yet revised (spaced practice), from different days where it can; hands-on pairs (their second task needs the first), starters, mixed rounds and stretches aren't revised. Each session lists what it taught (**Learnt**, in `docs/sessions.md` and `learnt` in the plan). **When building a new session (or chapter):** read the skills learnt so far, and besides the automatic review, weave one or more of them into the new levels themselves (a task kind from an earlier chapter used with the new idea), so earlier material keeps coming back in new settings.
+
+**Each session has its own alien.** A card per day on the Concepts page (Days): a friendly alien drawn from the day's seed (`src/sessions/Alien.tsx`: body shape, colours, one to three eyes, mouth, horns or antennae, arms and legs or tentacles, spots or stripes, sparkles; flat colours like a picture book, our own drawing), a funny name (Glob, Blip, Tomboo, Zork, Fizzle …), the day's number, its topics in small text (its chapters' titles, for children starting to read and for grown-ups), and how many of its levels are done. Aliens may have faces: like Chomp, they aren't number characters (§5).
+
+**The session screen** (`#day/N`, `src/sessions/SessionView.tsx`) works like a topic's: the day's explainers stand left of the divider in the dock, then the review (↺) and the levels, numbered within the day. Days open one after another (a day opens when the day before has its review and every level that holds the way on complete; logic levels and stretches don't hold it); inside a day, things open in order; the parent's mode opens everything. A day is either locked (on the Concepts page, not a link) or open, never in between (2026-12-03, at the owner's request): an open day always shows something (the item chosen, else the next thing to do, else its first item), so a day without an explainer starts on its review; an old address of a locked day goes back to the days, with no message. The end of a round leads to the next thing in the day, and the end of the day back to the days. Reviews keep their progress under the name `sessions`; they earn no badges.
+
+**For grown-ups: Days or Topics.** The parent overview has the same **Days | Topics** switch as the Concepts page (remembered, Days first; 2026-12-03, at the owner's request). *Topics* is the overview by chapter (the chapter map and contents, every chapter's levels). *Days* shows the whole overview by session: its timeline lists the days (the timeline is as tall as the space under the top bar and scrolls inside itself when it's longer, keeping the highlighted day in view, so the last day can always be reached); the contents are the day cards described next; and "All exercises" goes day by day, each with its alien, points and topics, its explainers as links and its review and levels with fresh example tasks, points and answers, "Try it" opening the thing inside the day. The **day cards** of the Days view lay out every day so a grown-up can go through it and prepare: the alien, the day's points and topics, its review (with the two earlier levels it takes from), every explainer (▶) and level in order with its points and the logic bulb, each one a link that opens it in the day, and what the day teaches (Learnt). The timeline has a **Days** stop for it.
+
+**Content still to come.** By points, *Adding and subtracting within 100* fills about two and a half sessions today, against the owner's eight: it needs more levels (problem solving, word problems, more practice with tens and ones), not longer rounds. Each planned chapter should be checked against its target in sessions before it's built (`docs/time-allocation.md`).
+
 ## 7. Players and storage
 
 - **Two players**, the cat (pink) and the hedgehog (blue), switched from the top bar.
 - **The parent's mode: the bird (2026-12-01).** At the owner's request there is a third profile beside the children, a yellow bird on teal, for grown-ups (`parent: true` in `src/users/users.ts`). In this mode:
-  - **every level is open**, whatever has been completed, so any exercise can be tried (`isOpen(…, all)` in `ConceptView.tsx`). The parent's own rounds are saved under the bird, apart from the children's, and topic medals aren't celebrated;
+  - **every level is open**, whatever has been completed, so any exercise can be tried (`isOpen(…, all)` in `ConceptView.tsx`). A plain **"Skip →" link** (2026-12-03, at the owner's request; "Skip" rather than a second "Next", so the two don't get mixed up) stands beside the blue Next on every task, so a grown-up can both try a task as a child would (the blue Next checks and goes on) and just move across the tasks for an overview (the link goes to the next task without answering). A task left this way counts as not solved, in the parent's own progress only. Children never see it. The parent's own rounds are saved under the bird, apart from the children's, and topic medals aren't celebrated;
   - the trophy in the top bar becomes **Overview**, which opens the **parent overview** (`#parent`, `src/parent/ParentPage.tsx`). Tapping the bird goes straight there; tapping a child leaves it. A child who opens `#parent` sees the Concepts page instead; the overview remembers where it was scrolled to (for the browser tab's session), so coming back from "Try it", an explainer or the number characters lands in the same place instead of at the top (2026-12-01);
   - the overview holds **all the grown-up links** that used to sit on the children's pages: the number characters (`#reference`), and each child's progress (levels complete per topic, badges) with **start over** (moved from the awards page);
   - a **table of contents** at the top (2026-12-01, at the owner's request). It opens with a **map of every chapter in the curriculum** (2026-12-02, at the owner's request, to get a feeling of how many chapters are left): "4 of 69 chapters built" with a progress bar, then each stage (Primary 1–4) with its chapters as small tiles in teaching order, mixed chapters included (dashed edge). Built chapters are in their topic's colour and lead to their entry in the contents list under the map (its skills and levels), at the owner's request; planned ones are greyed out and can't be opened. The list is `src/concepts/plan.ts`, kept in step with the curriculum's map. The links to the page's other sections (For grown-ups, Children's progress, All exercises) were taken out at the owner's request. Under the map, every built topic with what it builds on and the skills it teaches (2026-12-02), then the chapter in the order it's played (2026-12-02, at the owner's request): its explainers stand in their place among the levels (the first explainer at the top, each later one just above the level it comes before), marked with a play button in the topic's colour and opening the explainer itself; logic levels have a bulb after their title, as on their badges. Then all its levels, numbered as in the dock; a click scrolls to the place (the address stays `#parent`, since the app's routes live in the hash). It replaces the row of topic links that sat under "All exercises"; a round **To top** button (2026-12-02, at the owner's request) shows in the bottom right corner once the page is scrolled down, and jumps back to the contents instantly, without a slow scroll through every level;
@@ -357,6 +440,16 @@ Self-explanatory things are shown, not read: praise ("Yes!"), "Not yet", the end
 - **Testing:** there's no unit-test framework yet. Changes have been checked by driving headless Chrome over the DevTools protocol: playing whole rounds, screenshots at desktop and phone widths, in light and dark system themes. In development only, `window.__mm` exposes the current question's answer, so automated tests can play through.
 
 ## 11. Open questions
+
+**Decisions still to make (2026-12-03):**
+- **× and ÷, or the German · and :?** German primary schools write 3 · 4 and 12 : 3. Decide before P1.6 *Equal groups and arrays*, the first chapter with multiplication (curriculum §8, question 10).
+- **Should a mixed chapter hold back the next chapter**, or stay optional like logic levels? Today P1.M1 opens like any chapter (curriculum §8, question 9).
+- **Mixed rounds from completed levels only.** The curriculum says a mixed round takes its tasks from levels the child has completed; today P1.M1's mixed round uses every earlier level.
+- **Time per chapter.** Every chapter gets about the same number of levels today, but Singapore-method pacing gives numbers and calculation about 63% of the Primary 1 year (place value, part-whole and adding within 100 most of all) and time, graphs and the Beast Academy extras far less. Options and figures are in `docs/time-allocation.md`; nothing is changed yet.
+- **What should trigger attention cues** (the `cue` class on Next, the arrows and the suggested level; §3, "Calm by default").
+- **Left for later on purpose:** cross sums (P1.5's second puzzle style; they need their own input and starters), bond dots (P1.3), column subtraction that breaks a ten (P2.3), Chomp in the "which sign?" tasks (only the explainer has it so far), a 320 px wide phone (everything is checked from 360 px).
+- **Not yet listened to:** the narration recorded since 2026-12-02 (the logic levels, the later explainers, P1.M1, P1.5); check words the voice may read two ways ("closer").
+- **Offline on Safari:** browsers may limit or clear what a website saves; whether the 81 MB of recordings stay on iPads needs checking on a real device.
 
 - **Content:** the Place value questions and the stretch tricks are our own, and should be reviewed with a teacher.
 - **Review delay:** a complete level can be checked again (for mastered) after 12 hours (`REVIEW_DELAY_HOURS` in `mastery.ts`). Whether that suits young children, and whether a level should open the next one only when complete, should be checked with a teacher.

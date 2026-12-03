@@ -6,6 +6,7 @@ import { useProgress } from '../progress/ProgressContext';
 import { explorationsHref, type Route } from '../router';
 import UserIcon from '../users/UserIcon';
 import { USERS } from '../users/users';
+import { SESSIONS } from '../sessions/plan';
 import { ExploreIcon, HomeIcon, LearnIcon, ListIcon, SoundOffIcon, SpeakerIcon, TrophyIcon } from './icons';
 import { onSoundChange, setSoundOn, sfx, soundOn } from './sound';
 
@@ -33,6 +34,13 @@ export default function KidTopBar({ route }: { route: Route }) {
           <ExploreIcon /><span>Explorations</span>
         </a>
       </nav>
+
+      {route.section === 'day' && (
+        <a className="khome" href={route.block ? `#day/${route.page}` : '#learn'} title="Back">
+          <HomeIcon size={30} label="Back" />
+          <span>Day {route.page} · {SESSIONS[Number(route.page) - 1]?.name}</span>
+        </a>
+      )}
 
       {concept && (
         <a className="khome" href={route.section === 'learn' && route.block ? `#learn/${concept.name}` : '#learn'} title="Back">

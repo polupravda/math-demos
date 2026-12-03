@@ -9,7 +9,8 @@
     "preview": "vite preview",
     "typecheck": "tsc --noEmit",
     "docs:characters": "node scripts/character-doc.ts",
-    "voice": "node scripts/voice.ts"
+    "voice": "node scripts/voice.ts",
+    "plan:sessions": "node scripts/plan-sessions.mjs"
   },
   "dependencies": {
     "react": "^19.3.1",

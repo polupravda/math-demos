@@ -38,7 +38,7 @@ export type Outcome = RoundOutcome & { awards: Award[]; results: SlotResult[]; r
  * then moves on; after a wrong answer it becomes "Try again".
  */
 export default function ExerciseRunner({ concept, block, nextHref }: Props) {
-  const { recordTask, finishRound, progress, user } = useProgress();
+  const { recordTask, finishRound, progress, user, isParent } = useProgress();
   const start = blockProgress(progress, concept.name, block.id);
   /** A complete level is practised (or checked) as a whole; slots solved in this sitting are kept here. */
   const [review, setReview] = useState(() => isComplete(start));
@@ -110,6 +110,15 @@ export default function ExerciseRunner({ concept, block, nextHref }: Props) {
       setStatus('wrong');
       sfx('wrong');
     }
+  }
+
+  /**
+   * The parent's mode only: go on to the next task without answering, to look through a level. Nothing is recorded for
+   * the skipped task (it counts as not solved), and only in the parent's own progress.
+   */
+  function skip() {
+    if (!tried) setResults((r) => ({ ...r, [task.slot]: r[task.slot] ?? 'missed' }));
+    advance();
   }
 
   function advance() {
@@ -248,6 +257,12 @@ export default function ExerciseRunner({ concept, block, nextHref }: Props) {
             </div>
           )}
         </div>
+        {/* the parent's mode: a plain link to the next task, beside the child's Next, to look through a level */}
+        {isParent && (
+          <button className="btn-skip" onClick={skip} title="Go to the next task without answering (parent’s mode)">
+            Skip →
+          </button>
+        )}
         <button ref={mainRef} className="btn-next" onClick={onMain} disabled={status === 'answering' && !isReady(q.answer, value)}>
           {status === 'wrong' ? <><RetryIcon size={24} /><span>Try again</span></> : <><span>Next</span><ArrowIcon size={26} /></>}
         </button>

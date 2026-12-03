@@ -45,6 +45,7 @@ const TEEN_RULE = 'A teen number is a ten and some ones. The ten is one part, an
 
 const teens: ExerciseBlock = {
   id: 'teen',
+  points: [1, 1, 1, 1, 1],
   title: 'Teen numbers are ten and some more',
   goal: 'Place value and part-whole together: a teen number as a bond of ten and its ones (16 = 10 + 6), the whole from a ten and ones, and the ten as the missing part.',
   thumb: <span className="thumb-num">10+6</span>,
@@ -68,6 +69,7 @@ const BACK_RULE = 'Start at the arrow. Jump back to ten first, then jump back th
 
 const lineSums: ExerciseBlock = {
   id: 'line-sums',
+  points: [2, 2, 1, 2, 2],
   title: 'Sums on the number line',
   goal: 'The number line and crossing ten together: start at the arrow and count on or back past ten, compare a sum with a number, and tap where a sum lands.',
   thumb: <svg className="icon" width="40" height="30" viewBox="0 0 40 30" aria-hidden="true"><path d="M3 22h34M10 18v8M20 17v10M30 18v8" stroke="#2B2A4C" strokeWidth="2.6" strokeLinecap="round" /><path d="M10 14 Q20 2 30 14" fill="none" stroke="#F68D39" strokeWidth="2.6" strokeLinecap="round" /></svg>,
@@ -125,6 +127,7 @@ const ACROSS_RULE = 'Count on from the part you know to ten, then on to the whol
 
 const partsTen: ExerciseBlock = {
   id: 'parts-ten',
+  points: [2, 2, 2, 2, 2],
   title: 'Missing parts across ten',
   goal: 'Part-whole and crossing ten together: missing parts of teen numbers (13 = 8 + ?), the cup over a teen number, and fact families that cross ten.',
   thumb: <span className="thumb-bond"><Bond whole={13} a={8} b="?" /></span>,
@@ -161,6 +164,7 @@ const TENS_RULE = 'Think in tens. Tens split and join just like ones: seven tens
 
 const tens: ExerciseBlock = {
   id: 'tens',
+  points: [1, 1, 1, 1, 1],
   title: 'Tens make tens',
   goal: 'Place value and part-whole together: bonds of tens (70 = 40 + ?), adding and taking away whole tens, and partners of tens to 100.',
   thumb: <span className="thumb-num">40+30</span>,
@@ -188,6 +192,7 @@ const tens: ExerciseBlock = {
  */
 const balance20: ExerciseBlock = {
   id: 'balance-20',
+  points: [4, 4, 4, 5, 5],
   title: 'Cup balances to 20',
   goal: 'Logic returns: the cup balances of Part-whole, rules already known, now with sums past ten (up to 20 blocks on a pan).',
   logic: true,
@@ -215,6 +220,7 @@ const MIXED: (() => Question)[] = [
 
 const mixed: ExerciseBlock = {
   id: 'mixed',
+  points: [2, 2, 2, 2, 2],
   title: 'Mixed round',
   goal: 'One task from each chapter in turn (place value, the number line, part-whole, crossing ten), so the child recognises what kind of task each one is.',
   // the four chapters' colours, taking turns
@@ -232,6 +238,7 @@ const STRETCHES = [placeValue, numberLine, partWhole, crossingTen].map((list) =>
 
 const stretch: ExerciseBlock = {
   id: 'stretch',
+  points: [2, 2, 2, 2, 2],
   title: 'Stretch: tricky questions',
   goal: 'The tricky questions of all four chapters, mixed.',
   stretch: true,

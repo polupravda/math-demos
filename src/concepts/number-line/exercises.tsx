@@ -65,6 +65,7 @@ function pair(): [number, number] {
 
 const compare: ExerciseBlock = {
   id: 'compare',
+  points: [1, 1, 1, 1, 1],
   title: 'Greater or less?',
   goal: 'Compare two numbers up to 100 with <, = and >, and pick the greatest or the least of three.',
   thumb: <span className="thumb-num">3&lt;8</span>,
@@ -120,6 +121,7 @@ const LINE_RULE = 'Count the small steps from the nearest number you know.';
 
 const line: ExerciseBlock = {
   id: 'line',
+  points: [1, 1, 2, 1, 1],
   title: 'Where on the line?',
   goal: 'Read a number from a number line, and put a number in its place on a line from 0 to 100.',
   thumb: <svg className="icon" width="40" height="30" viewBox="0 0 40 30" aria-hidden="true"><path d="M3 20h34M8 15v10M20 15v10M32 15v10" stroke="#2B2A4C" strokeWidth="2.6" strokeLinecap="round" /><path d="M14 3h8l-4 7z" fill="#4D7CFE" /></svg>,
@@ -247,6 +249,7 @@ let lastCut: CutTask | null = null; // task 1 asks about the rows cut in task 0
 
 const make: ExerciseBlock = {
   id: 'make',
+  points: [2, 1, 2, 1, 2],
   title: 'Make the hundred square',
   goal: 'Cut a long row of numbers after every ten and say which number lands under a marked one; then move a counter on the hundred square: one step down is 10 more.',
   thumb: (
@@ -362,6 +365,7 @@ function mistake(): Question {
 
 const square: ExerciseBlock = {
   id: 'square',
+  points: [2, 2, 2, 2, 2],
   title: 'The hundred square',
   goal: 'Fill in pieces of the hundred square, count on and back in 1s, 2s, 5s and 10s, and spot the wrong number.',
   thumb: <span className="thumb-grid" aria-hidden="true">{[33, 34, 35, 43, 44, 45].map((n) => <i key={n}>{n}</i>)}</span>,
@@ -391,6 +395,7 @@ const ColumnClue = ({ n }: { n: number }) => (
 
 const predict: ExerciseBlock = {
   id: 'predict',
+  points: [1, 1, 1, 2, 2],
   title: 'Which ten is closer?',
   goal: 'Say which ten a number is closer to, estimate a number on a line with no marks, and find a number from hundred-square clues.',
   thumb: <span className="thumb-num">≈?</span>,
@@ -467,6 +472,7 @@ function pathQuestion(i: number): Question {
 
 const path: ExerciseBlock = {
   id: 'path',
+  points: [6, 6, 6, 6, 6],
   title: 'Number paths',
   goal: 'Fill in a grid so the numbers run in order as one path, each touching the next.',
   thumb: <PathIcon size={30} />,
@@ -547,6 +553,7 @@ const stretchQuestions: (() => Question)[] = [
 
 const stretch: ExerciseBlock = {
   id: 'stretch',
+  points: [2, 2, 2, 2, 2],
   title: 'Stretch: tricky questions',
   goal: 'Harder and sneakier: renamed tens to compare, lines that count in fives, odd counting steps, and growing squares and staircases.',
   stretch: true,
@@ -592,6 +599,7 @@ const SEE_ENDS = 'More blocks are heavier, so the small tower is the lightest an
 
 const seesawStart: ExerciseBlock = {
   id: 'see-start',
+  points: [3, 3, 4, 4, 4],
   title: 'Seesaw starters',
   goal: 'Logic: the heavier side of a seesaw goes down. Put three towers in order from the seesaws (they can be counted), then three bags (only the seesaws tell).',
   logic: true,
@@ -603,6 +611,7 @@ const seesawStart: ExerciseBlock = {
 
 const seesaw: ExerciseBlock = {
   id: 'seesaw',
+  points: [4, 5, 5, 5, 5],
   title: 'Seesaws',
   goal: 'Logic: put four bags in order from three or four seesaws, putting comparisons together (red is heavier than blue, blue than green, so red is heaviest).',
   logic: true,

@@ -674,10 +674,13 @@ input.pyr-cell.wrong{ box-shadow:0 0 0 4px #C9C5DD inset; animation:shake .4s ea
 @media (min-width: 1100px){
   section.parent{ display:grid; grid-template-columns:230px minmax(0, 1180px); justify-content:center; column-gap:8px; }
   .parent-in{ margin:0; width:100%; }
-  .parent-timeline{ display:block; position:sticky; top:0; align-self:start; max-height:100dvh; overflow:auto; padding:120px 0 24px 24px; }
+  /* as tall as the space under the top bar (not the whole window, or its last stops are hidden below the screen);
+     a long list (the days) scrolls inside it */
+  .parent-timeline{ display:block; position:sticky; top:0; align-self:start; max-height:calc(100dvh - 80px); overflow-y:auto; overscroll-behavior:contain;
+    padding:40px 0 32px 24px; scrollbar-width:thin; }
 }
 .parent-timeline ol{ list-style:none; margin:0; padding:0; }
-.parent-timeline li{ position:relative; padding:0 0 26px 30px; }
+.parent-timeline li{ position:relative; padding:0 0 22px 30px; }
 /* the line from this stop down to the next one; coloured once that topic has been passed */
 .parent-timeline li:not(:last-child)::before{ content:""; position:absolute; left:8px; top:14px; bottom:-6px; width:4px; border-radius:2px; background:var(--k-line); }
 .parent-timeline li.past::before, .parent-timeline li.on::before{ background:linear-gradient(var(--topic), color-mix(in srgb, var(--topic) 35%, var(--k-line))); }
@@ -1066,3 +1069,53 @@ input.cs-box.right{ background:#E3F8EA; box-shadow:0 0 0 4px var(--k-green) inse
 input.cs-box.wrong{ box-shadow:0 0 0 4px #C9C5DD inset; animation:shake .4s ease-in-out; }
 /* without a carried ten, the empty carry row stays small */
 .cs-cell:empty{ height:calc(var(--cs) * .25); }
+/* boxes being dragged out of the hundred-square row: drawn over the whole page, outside the row's scrolling (clipping) box */
+.sm.sm-float{ position:fixed; inset:0; width:auto; height:auto; z-index:50; pointer-events:none; display:block; }
+.sm.sm-float svg{ position:absolute; inset:0; width:100%; height:100%; overflow:visible; }
+.sm-box.hidden{ visibility:hidden; }
+/* the parent's mode: "Skip →", a plain link beside the child's Next, that goes to the next task without answering */
+.ex-next:has(.btn-skip){ display:flex; align-items:center; gap:18px; }
+.btn-skip{ flex:none; padding:6px 4px; border:0; background:none; cursor:pointer; color:var(--k-muted); font:600 19px var(--k-font);
+  text-decoration:underline; text-underline-offset:4px; text-decoration-thickness:2px; white-space:nowrap; }
+.btn-skip:hover{ color:var(--k-ink); }
+.btn-skip:focus-visible{ outline:4px solid var(--k-yellow); outline-offset:2px; border-radius:6px; }
+
+/* ---------- days (sessions) on the Concepts page (src/components/ConceptsHome.tsx, src/sessions/) ---------- */
+.kview{ display:inline-flex; gap:6px; padding:5px; margin:0 0 18px; border-radius:999px; background:var(--k-soft); }
+.kview button{ display:flex; align-items:center; gap:8px; padding:6px 18px 6px 8px; border:0; border-radius:999px; background:none; cursor:pointer;
+  font:600 18px var(--k-font); color:var(--k-muted); }
+.kview button.on{ background:var(--k-white); color:var(--k-ink); box-shadow:0 2px 0 var(--k-line), 0 2px 10px rgba(43,42,76,.08); }
+.kview button:focus-visible{ outline:4px solid var(--k-yellow); outline-offset:2px; }
+.kview .alien{ width:34px; height:34px; }
+.kview-topics{ display:grid; grid-template-columns:repeat(2, 12px); gap:3px; padding:4px; }
+.kview-topics i{ width:12px; height:12px; border-radius:3px; background:#F68D39; }
+.kview-topics i:nth-child(2){ background:#00BBD0; } .kview-topics i:nth-child(3){ background:#42B649; } .kview-topics i:nth-child(4){ background:#4E3C97; }
+.kday{ --card:#B9A7F2; }
+.kday.done{ --card:var(--k-green); }
+.kday-n{ margin-top:-6px; color:var(--k-muted); font-weight:600; font-size:16px; }
+.kday .alien{ max-height:150px; width:auto; overflow:visible; }
+.parent-points{ margin-left:8px; padding:2px 10px; border-radius:999px; background:#EFEBFF; color:#5B3FB8; font-size:14px; font-weight:600; vertical-align:2px; white-space:nowrap; }
+/* the topics of a day, small, on its card */
+.kday-topics{ max-width:90%; text-align:center; color:var(--k-muted); font-size:13.5px; line-height:1.3; }
+/* the days in the parent overview */
+.parent-days{ list-style:none; margin:12px 0 0; padding:0; display:grid; grid-template-columns:repeat(auto-fill, minmax(330px, 1fr)); gap:14px; }
+.parent-day{ padding:12px 14px; border-radius:18px; background:var(--k-soft); box-shadow:0 0 0 2px var(--k-line) inset; }
+.parent-day header{ display:flex; align-items:center; gap:10px; }
+.parent-day h3{ margin:0; font-size:17px; }
+.parent-day h3 a{ color:var(--k-ink); text-decoration:none; }
+.parent-day h3 a:hover{ text-decoration:underline; }
+.parent-day-topics{ margin:2px 0 0; font-size:13.5px; color:var(--k-muted); }
+.parent-day-items{ list-style:none; margin:8px 0 6px; padding:0; font-size:14px; }
+.parent-day-items li{ display:flex; align-items:baseline; gap:6px; padding:3px 0; border-bottom:1px solid var(--k-line); }
+.parent-day-items li a{ color:var(--k-ink); text-decoration:none; }
+.parent-day-items li a:hover{ text-decoration:underline; }
+.parent-day-items li.explainer a{ color:var(--k-muted); font-style:italic; }
+.parent-day-mark{ flex:none; min-width:1.5em; font-weight:700; color:var(--topic, #8B5CF6); }
+.parent-day-items li.review .parent-day-mark{ color:#8B5CF6; }
+.parent-day-from{ color:var(--k-muted); font-size:13px; }
+.parent-day-pts{ margin-left:auto; flex:none; padding:0 8px; border-radius:999px; background:#EFEBFF; color:#5B3FB8; font-size:12.5px; font-weight:600; }
+.parent-day-learnt{ margin:6px 0 0; font-size:13px; color:var(--k-muted); }
+/* the parent overview's Days | Topics switch, and the day-by-day exercises */
+.parent-view{ margin:0 0 16px; }
+.parent-dayhead{ display:flex; align-items:center; gap:10px; }
+.parent-dayhead .alien{ flex:none; }

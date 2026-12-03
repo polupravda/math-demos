@@ -183,6 +183,8 @@ Beast Academy teaches strategies as chapters of their own (level 2: guess and ch
 
 ## 5. The map
 
+Primary 1 is planned level by level, with every explainer in its place, in `docs/primary-1.md`. How much of the year each chapter should take, compared with Singapore-method pacing, is in `docs/time-allocation.md`; the learning days (sessions) built from the chapters are in `docs/sessions.md`.
+
 Each stage lists its Concepts in teaching order. For each: the syllabus content, what the explainer shows, the levels, the Predict tasks (§3) and the puzzle style (§4), and the superpowers it adds to the number cards. Stretch questions mix the hardest cases with stumper puzzles, as *Place value* does today. Concepts marked **BA** aren't in the Singapore syllabus; they come from Beast Academy.
 
 ### Stage P1 (syllabus Primary 1)

@@ -10,6 +10,8 @@ import { concepts } from './concepts/registry';
 import ExplorationHost from './explorations/ExplorationHost';
 import { explorations } from './explorations/registry';
 import ConceptView from './practice/ConceptView';
+import SessionView from './sessions/SessionView';
+import { SESSIONS } from './sessions/plan';
 import ParentPage from './parent/ParentPage';
 import { useProgress } from './progress/ProgressContext';
 import { toHash, useRoute } from './router';
@@ -34,7 +36,9 @@ export default function App() {
             ? 'Parent overview'
           : concept
             ? [concept.blocks.find((b) => b.id === block)?.title, concept.title].filter(Boolean).join(' · ')
-            : 'Concepts';
+            : route.section === 'day'
+              ? `Day ${route.page}: ${SESSIONS[Number(route.page) - 1]?.name}`
+              : 'Concepts';
 
   // The Concepts area (and its awards and reference pages) has its own bright look; Explorations keep theirs.
   const area = route.section === 'explore' ? 'explore' : 'learn';
@@ -55,6 +59,11 @@ export default function App() {
         {concept && (
           <section className="concept" aria-label={concept.title}>
             <ConceptView key={concept.name} concept={concept} block={block} />
+          </section>
+        )}
+        {route.section === 'day' && (
+          <section className="concept" aria-label={`Day ${route.page}`}>
+            <SessionView key={route.page} n={Number(route.page)} item={route.block ?? null} />
           </section>
         )}
         {route.section === 'reference' && <CharacterReference />}

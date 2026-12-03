@@ -65,6 +65,12 @@ export interface ExerciseBlock {
   title: string;
   /** One line about what this block practises (for grown-ups: tooltips and screen readers). */
   goal: string;
+  /**
+   * How much work each of the five tasks is, in duration points (docs/design-decisions.md, "Duration points"): one
+   * point is one plain action on a known kind of task; extra fields, dragging, steps of mental work and a rule to
+   * work out add points. Sessions are filled with points (src/sessions/plan.ts).
+   */
+  points: number[];
   /** A small picture that stands for the block in the dock at the bottom of the screen. */
   thumb: ReactNode;
   /** The last block of a concept: intentionally harder, with questions that try to trip you up. */

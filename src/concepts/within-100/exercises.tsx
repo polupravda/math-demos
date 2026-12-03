@@ -51,6 +51,7 @@ const ONES_TAKE = 'Take the ones away from the ones. The tens stay the same.';
 
 const ones: ExerciseBlock = {
   id: 'ones',
+  points: [1, 1, 1, 1, 1],
   title: 'Add and take away ones',
   goal: 'Add ones to a two-digit number, or take ones away, without crossing a ten: the ones change, the tens stay (34 + 5 = 39).',
   thumb: <span className="thumb-num">34+5</span>,
@@ -80,6 +81,7 @@ function tensPair(op: '+' | '−') {
 
 const tens: ExerciseBlock = {
   id: 'tens',
+  points: [1, 1, 1, 1, 1],
   title: 'Add and take away tens',
   goal: 'Add or take away whole tens: the tens change and the ones stay (34 + 20 = 54), as a jump down or up the hundred square.',
   thumb: <span className="thumb-num">34+20</span>,
@@ -145,6 +147,7 @@ function machineQuestion(rule: number, ask: MachineAsk): Question {
 
 const machineStart: ExerciseBlock = {
   id: 'mach-start',
+  points: [2, 2, 2, 2, 3],
   title: 'Machine starters',
   goal: 'Logic: a machine does the same to every number. From three numbers going in and out, find what comes out (rules the blocks show: +1, +10, −10, +20), then what went in.',
   logic: true,
@@ -160,6 +163,7 @@ const machineStart: ExerciseBlock = {
 
 const machines: ExerciseBlock = {
   id: 'machines',
+  points: [3, 3, 4, 4, 3],
   title: 'Number machines',
   goal: 'Logic: machines that change tens and ones at once (+11, +9, −11), run backwards (what went in?), and machines whose rule is to be found.',
   logic: true,
@@ -183,6 +187,7 @@ type FillTask = { t: number; a: number; b: number };
 
 const fill: ExerciseBlock = {
   id: 'fill',
+  points: [2, 1, 2, 1, 1],
   title: 'Fill the next ten',
   goal: 'Drag blocks into the ten frame next to the tens until it is full; in the next task, say how many there are in all: 38 + 5 = 40 + 3 = 43.',
   thumb: <MiniTowers ns={[10, 10, 8, 5]} unit={4} />,
@@ -223,6 +228,7 @@ const NEXT_RULE = 'Fill up to the next ten first, then add the rest.';
 
 const nextTen: ExerciseBlock = {
   id: 'next-ten',
+  points: [2, 2, 2, 2, 2],
   title: 'To the next ten',
   goal: 'Add ones past a ten by filling up to the next ten: first on known numbers (8 + 5 = 8 + 2 + ?), then with tens in front (28 + 5 = 28 + 2 + ?, = 30 + ?), then plain sums.',
   thumb: <span className="thumb-num">28+2+3</span>,
@@ -251,6 +257,7 @@ type BackTask = { t: number; n: number; take: number };
 
 const back: ExerciseBlock = {
   id: 'back',
+  points: [2, 1, 2, 1, 1],
   title: 'Take it back to the ten',
   goal: 'Drag blocks away from a two-digit number: the ones go first, back to the ten, then blocks of the ten; in the next task, say how many are left: 43 − 5 = 40 − 2 = 38.',
   thumb: <MiniTowers ns={[10, 10, 10, 3]} unit={4} />,
@@ -291,6 +298,7 @@ const BACK_RULE = 'Take away the ones first, to get back to the ten. Then take t
 
 const backTen: ExerciseBlock = {
   id: 'back-ten',
+  points: [2, 2, 2, 2, 2],
   title: 'Back to the ten',
   goal: 'Take away ones past a ten by going back to the ten first: on known numbers (13 − 5 = 13 − 3 − ?), then with tens in front (43 − 5 = 43 − 3 − ?, = 40 − ?), then plain take-aways.',
   thumb: <span className="thumb-num">43−3−2</span>,
@@ -364,6 +372,7 @@ const ColumnIcon = ({ carry = false }: { carry?: boolean }) => (
  */
 const colStart: ExerciseBlock = {
   id: 'col-start',
+  points: [2, 3, 3, 4, 4],
   title: 'Column starters',
   goal: 'Nearly finished sums in columns: tens under tens, ones under ones; then a sum whose ones make a ten, with the ten carried over to the tens.',
   thumb: <ColumnIcon />,
@@ -378,6 +387,7 @@ const colStart: ExerciseBlock = {
 
 const columns: ExerciseBlock = {
   id: 'columns',
+  points: [3, 4, 3, 4, 4],
   title: 'Column sums',
   goal: 'Add and take away in columns: sums with and without a ten carried over, and take-aways that need no ten broken.',
   thumb: <ColumnIcon carry />,
@@ -423,6 +433,7 @@ function predictQuestion(): Question {
 
 const predict: ExerciseBlock = {
   id: 'predict',
+  points: [2, 2, 2, 2, 2],
   title: 'Could that be right?',
   goal: 'Predict: is a worked-out sum too small, about right, or too big? Estimate with tens to spot the classic slips (a forgotten ten, ones written as a number of their own).',
   thumb: <span className="thumb-num">≈?</span>,
@@ -439,6 +450,7 @@ const PyramidIcon = ({ size = 30 }: { size?: number }) => (
 
 const pyramids: ExerciseBlock = {
   id: 'pyramids',
+  points: [5, 6, 6, 7, 7],
   title: 'Pyramids to 100',
   goal: 'Number pyramids, whose rules are known from Part-whole, with two-digit numbers: each brick is the two under it added together, up to 100 at the top.',
   thumb: <PyramidIcon />,
@@ -462,6 +474,7 @@ const stretchQuestions: (() => Question)[] = [
 
 const stretch: ExerciseBlock = {
   id: 'stretch',
+  points: [2, 2, 2, 2, 2],
   title: 'Stretch: tricky questions',
   goal: 'Harder and sneakier: partners to 100, adding nine, both sides of =, take-aways that break a ten, and a pyramid with the middle missing.',
   stretch: true,

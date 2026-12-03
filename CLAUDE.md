@@ -4,6 +4,8 @@ A children's maths app (Vite + React + TypeScript), deployed to GitHub Pages fro
 
 **Read `docs/design-decisions.md` before changing anything.** It records the decisions about audience, look, layout, mastery rules and awards, and why each was made. Update it whenever a decision changes.
 
+**Building a new chapter?** Follow the checklist in §0 of `docs/design-decisions.md` ("Start here"): the plan, the order of levels, the look, the code (what to reuse), narration, checks and docs. Decisions still open are listed in its §11.
+
 Rules that are easy to break:
 
 - **Two sections.**
@@ -26,10 +28,13 @@ Rules that are easy to break:
 - **Examples don't repeat.** Two tasks in a row never use the same numbers (`src/practice/round.ts`). A question's `key` must hold its numbers and no other numbers (no level index, constants or random digits; use letters), because the numbers in the key are its example. The second task of a pair is marked `follows` by `pairs.ts`; a pair made another way must set it too.
 - **Logic puzzles: one hard thing at a time.** A logic level (`logic: true` in `src/concepts/registry.ts` and the module) makes the logic the new thing and uses the Concept's simplest maths; a maths task keeps its logic plain. Each style is a starters level and a puzzle level, apart. Logic levels never hold the way forward (`src/progress/unlock.ts`). See "Logic puzzles" in `docs/design-decisions.md`.
 - **Build on earlier chapters.** A Concept uses only what the chapters in its `buildsOn` taught (registry); keep `skills` and `buildsOn`, and the chapter list in `src/concepts/plan.ts` (set `concept` when a chapter is built), in step with `docs/curriculum.md` (the spiral is §6).
+- **Generators must always finish.** A loop that tries random numbers until they fit must be able to fit, or the level hangs; check new levels by generating them thousands of times (with a time limit). Reuse the existing pictures and question builders before writing new ones (the list is in §0 of the design doc).
+- **Dragging inside a scrolling box** gets clipped: draw what's being dragged over the page, as `SquareMaker` does.
+- **Sessions and points.** Every level has `points` (five numbers, one per task) by the criteria in §6a of the design doc; a session is about half of *Number line and hundred square* in points. After adding or changing levels, explainers or points, run `npm run plan:sessions` (it rewrites `src/sessions/plan.ts` and `docs/sessions.md`; don't edit those by hand). Before building a new session or chapter, read what earlier sessions taught ("Learnt" in `docs/sessions.md`) and weave some of it into the new levels; the planner adds a review of two earlier levels to every session.
 - **Only the first try counts** towards levels. Don't add anything that rewards guessing or clicking (see `src/progress/mastery.ts`).
 - **German realia.** Money is euros and cents written the German way (3,45 €, 45 ct), times have no am/pm (24-hour digital times from P2; never "half three"), decimals use a comma, and word problems use names common in Germany. See "Realia" in `docs/curriculum.md`.
 - **Number characters** come from `src/characters/`. After changing them, run `npm run docs:characters`.
 
 Offline: the build writes a service worker (`dist/sw.js`, from `scripts/sw-template.js`) that saves the app, fonts and every recording; new files are picked up automatically, nothing to list by hand. There's none in `npm run dev`.
 
-Commands: `npm run dev`, `npm run build` (type-checks first, then writes the service worker), `npm run voice` (records narration), `npm run docs:characters`.
+Commands: `npm run dev`, `npm run build` (type-checks first, then writes the service worker), `npm run voice` (records narration), `npm run plan:sessions` (plans the learning days), `npm run docs:characters`.

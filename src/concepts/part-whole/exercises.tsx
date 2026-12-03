@@ -59,6 +59,7 @@ type ActedInput = (q: { value: Acted<number | null>; onChange: (v: Acted<number 
 
 const split1: ExerciseBlock = {
   id: 'split',
+  points: [2, 1, 2, 1, 1],
   title: 'Split the tower',
   goal: 'Count up a tower and drag the blocks above the first part to the side, so the first part is the number shown; in the next task, count the other part. The parts make the whole.',
   thumb: <MiniTowers ns={[3, 4]} unit={7} />,
@@ -97,6 +98,7 @@ const split1: ExerciseBlock = {
 
 const missing: ExerciseBlock = {
   id: 'missing',
+  points: [1, 1, 1, 1, 1],
   title: 'Missing part',
   goal: 'Find the missing part of a number bond (whole 7, part 3: the other part is 4), or the whole from two parts; first within 10, then to 20.',
   thumb: <span className="thumb-bond"><Bond whole={7} a={3} b="?" /></span>,
@@ -192,6 +194,7 @@ function familyAsk(task: FamilyTask): Question {
 
 const turn: ExerciseBlock = {
   id: 'turn',
+  points: [2, 1, 2, 1, 1],
   title: 'Turn it around, take it away',
   goal: 'Turn two parts around, or take a part away; in the next task, finish the new fact: 3 + 4 and 4 + 3 make the same whole, and 7 − 3 leaves 4.',
   thumb: <span className="thumb-num">⇄</span>,
@@ -220,6 +223,7 @@ function blankFact(n: number, a: number, b: number) {
 
 const family: ExerciseBlock = {
   id: 'family',
+  points: [1, 2, 2, 1, 1],
   title: 'Fact families',
   goal: 'Use the three numbers of a fact family to finish its facts, and spot a fact that doesn’t belong.',
   thumb: <span className="thumb-num">3·4·7</span>,
@@ -280,6 +284,7 @@ type CutTask = { tall: number; short: number };
 
 const cut: ExerciseBlock = {
   id: 'cut',
+  points: [2, 1, 2, 1, 1],
   title: 'Cut it to size',
   goal: 'Drag blocks off the taller tower until it is as tall as the other tower; in the next task, count the blocks taken off: that is how many more.',
   thumb: <MiniTowers ns={[3, 5]} unit={7} />,
@@ -320,6 +325,7 @@ const BARS_RULE = 'The longer bar is the whole. The shorter bar is one part, and
 
 const more: ExerciseBlock = {
   id: 'more',
+  points: [1, 1, 1, 1, 1],
   title: 'How many more?',
   goal: 'Compare two numbers: how many more, how many in all, how many fewer. First with towers, then with bar models, up to 20.',
   thumb: <svg className="icon" width="40" height="30" viewBox="0 0 40 30" aria-hidden="true"><rect x="2" y="3" width="36" height="10" rx="3" fill="#FFD9B5" /><rect x="2" y="17" width="22" height="10" rx="3" fill="#C4D8FF" /><rect x="25" y="17" width="13" height="10" rx="3" fill="#FFF6DA" stroke="#B58900" strokeDasharray="2.5 2" /></svg>,
@@ -397,6 +403,7 @@ function cupQuestion(max: 10 | 20): Question {
 
 const cup: ExerciseBlock = {
   id: 'cup',
+  points: [1, 1, 1, 1, 2],
   title: 'What’s under the cup?',
   goal: 'Predict: how many blocks hide under a cup when you know how many there are in all; and choose <, = or > without working anything out.',
   thumb: <CupIcon size={34} />,
@@ -482,6 +489,7 @@ function oneEmptyPyramid(): Question {
 
 const pyramidStart: ExerciseBlock = {
   id: 'pyr-start',
+  points: [2, 2, 2, 2, 3],
   title: 'Pyramid starters',
   goal: 'Small number pyramids whose bricks hold blocks: work out that a brick holds the blocks of the two bricks under it, then use it with numbers alone.',
   thumb: <PyramidIcon size={30} />,
@@ -490,6 +498,7 @@ const pyramidStart: ExerciseBlock = {
 
 const pyramid: ExerciseBlock = {
   id: 'pyramid',
+  points: [4, 5, 5, 6, 6],
   title: 'Number pyramids',
   goal: 'Fill in number pyramids: each brick is the sum of the two bricks under it. Later ones need finding missing parts.',
   thumb: <PyramidIcon size={30} />,
@@ -559,6 +568,7 @@ const stretchQuestions: (() => Question)[] = [
 
 const stretch: ExerciseBlock = {
   id: 'stretch',
+  points: [2, 2, 2, 2, 2],
   title: 'Stretch: tricky questions',
   goal: 'Harder and sneakier: both sides of =, bonds of tens, three parts, a pyramid with the middle missing, and families to 20.',
   stretch: true,
@@ -649,6 +659,7 @@ export function balanceQuestion(kind: BalanceKind, max: 10 | 20 = 10): Question 
 
 const balanceStart: ExerciseBlock = {
   id: 'bal-start',
+  points: [2, 2, 2, 3, 3],
   title: 'Balance starters',
   goal: 'Logic: level scales weigh the same on both sides, and cups of the same colour hide the same number of blocks. How many are under a cup? One scale, then two.',
   logic: true,
@@ -658,6 +669,7 @@ const balanceStart: ExerciseBlock = {
 
 const balance: ExerciseBlock = {
   id: 'balance',
+  points: [4, 4, 4, 4, 5],
   title: 'Cup balances',
   goal: 'Logic: put two scales together: share between cups of a colour, find the cup that makes the difference, put a cup in place of the blocks it balances.',
   logic: true,

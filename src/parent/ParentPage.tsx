@@ -3,6 +3,9 @@ import { AWARDS, topicProgress } from '../awards/awards';
 import { concepts, type Concept } from '../concepts/registry';
 import { PLAN } from '../concepts/plan';
 import { useOfflineStatus } from '../offline';
+import { Alien } from '../sessions/Alien';
+import { SESSIONS, SESSION_BUDGET } from '../sessions/plan';
+import { SESSIONS_CONCEPT, dayHref, dayItems, dayTopics, reviewBlock, type DayItem } from '../sessions/sessions';
 import { ArrowIcon, BulbIcon, SpeakerIcon } from '../kid/icons';
 import { speak } from '../kid/sound';
 import type { ConceptModule, ExerciseBlock, Question } from '../practice/types';
@@ -26,6 +29,8 @@ import { CHILDREN, type User } from '../users/users';
  * scrolls; on narrow ones the window does, so both are kept.
  */
 const SCROLL_KEY = 'moving-maths:parent-scroll';
+/** Which way the overview is shown: by days (sessions) or by topics. */
+const VIEW_KEY = 'moving-maths:parent-view';
 type Scroll = { main: number; win: number };
 function readScroll(): Scroll {
   try { return JSON.parse(sessionStorage.getItem(SCROLL_KEY) ?? '') as Scroll; } catch { return { main: 0, win: 0 }; }
@@ -68,10 +73,15 @@ export default function ParentPage() {
     for (const c of topics) c.load!().then((m) => setMods((all) => ({ ...all, [c.name]: m }))).catch(() => {});
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
   useRememberedScroll(topics.every((c) => mods[c.name]));
+  const [view, setView] = useState<'days' | 'topics'>(() => { try { return localStorage.getItem(VIEW_KEY) === 'topics' ? 'topics' : 'days'; } catch { return 'days'; } });
+  const choose = (v: 'days' | 'topics') => { setView(v); try { localStorage.setItem(VIEW_KEY, v); } catch { /* not remembered */ } };
+  const stops = useMemo(() => (view === 'topics'
+    ? topics.map((c) => ({ id: c.name, el: `topic-${c.name}`, title: c.title, colour: c.colour }))
+    : SESSIONS.map((d) => ({ id: `day-${d.n}`, el: `day-${d.n}`, title: `Day ${d.n}: ${d.name}`, colour: '#8B5CF6' }))), [view]); // eslint-disable-line react-hooks/exhaustive-deps
 
   return (
     <section className="parent" aria-labelledby="parent-title">
-      <Timeline topics={topics} />
+      <Timeline stops={stops} />
       <div className="parent-in">
         <header className="parent-head">
           <span className="parent-avatar"><UserIcon id="parent" size={64} /></span>
@@ -81,7 +91,17 @@ export default function ParentPage() {
           </div>
         </header>
 
-        <Contents topics={topics} mods={mods} />
+        {/* the whole overview by day (sessions) or by topic, as on the Concepts page */}
+        <div className="kview parent-view" role="tablist" aria-label="Show the overview by days or by topics">
+          <button role="tab" aria-selected={view === 'days'} className={view === 'days' ? 'on' : ''} onClick={() => choose('days')}>
+            <Alien seed={11} size={34} title="" /><span>Days</span>
+          </button>
+          <button role="tab" aria-selected={view === 'topics'} className={view === 'topics' ? 'on' : ''} onClick={() => choose('topics')}>
+            <span className="kview-topics" aria-hidden="true"><i /><i /><i /><i /></span><span>Topics</span>
+          </button>
+        </div>
+
+        {view === 'topics' ? <Contents topics={topics} mods={mods} /> : <ParentDays mods={mods} />}
 
         <section id="parent-links" className="parent-card" aria-labelledby="links-title">
           <h2 id="links-title">For grown-ups</h2>
@@ -98,6 +118,7 @@ export default function ParentPage() {
           </div>
         </section>
 
+        {view === 'days' ? <AllDays mods={mods} /> : (
         <section id="parent-exercises" aria-labelledby="ex-title">
           <h2 id="ex-title" className="parent-section-title">All exercises</h2>
           {topics.map((c) => (
@@ -119,6 +140,7 @@ export default function ParentPage() {
             </section>
           ))}
         </section>
+        )}
       </div>
       <ToTop />
     </section>
@@ -131,16 +153,16 @@ export default function ParentPage() {
  * the line is coloured up to it. A stop scrolls to its topic. Only the topic sections are on it, not the levels: the
  * contents at the top list those. Wide screens scroll the main area, narrow ones the window, so it watches both.
  */
-function Timeline({ topics }: { topics: Concept[] }) {
+function Timeline({ stops }: { stops: { id: string; el: string; title: string; colour: string }[] }) {
   const [active, setActive] = useState<string | null>(null);
   useEffect(() => {
     const main = document.querySelector<HTMLElement>('main.demos');
     const check = () => {
       const line = window.innerHeight * 0.35;
       let current: string | null = null;
-      for (const c of topics) {
-        const el = document.getElementById(`topic-${c.name}`);
-        if (el && el.getBoundingClientRect().top <= line) current = c.name;
+      for (const t of stops) {
+        const el = document.getElementById(t.el);
+        if (el && el.getBoundingClientRect().top <= line) current = t.id;
       }
       setActive(current);
     };
@@ -149,19 +171,27 @@ function Timeline({ topics }: { topics: Concept[] }) {
     window.addEventListener('scroll', check, { passive: true });
     window.addEventListener('resize', check);
     return () => { main?.removeEventListener('scroll', check); window.removeEventListener('scroll', check); window.removeEventListener('resize', check); };
-  }, [topics]);
-  const at = topics.findIndex((c) => c.name === active);
+  }, [stops]);
+  const at = stops.findIndex((t) => t.id === active);
+  // keep the highlighted stop in view when the list is longer than the window (the days): scroll the timeline itself only
+  const nav = useRef<HTMLElement>(null);
+  useEffect(() => {
+    const box = nav.current, li = box?.querySelectorAll('li')[at + 1] as HTMLElement | undefined; // +1: Start comes first
+    if (!box || !li) return;
+    const top = li.offsetTop - box.clientHeight / 3;
+    if (li.offsetTop < box.scrollTop || li.offsetTop + li.offsetHeight > box.scrollTop + box.clientHeight) box.scrollTo({ top, behavior: 'smooth' });
+  }, [at]);
   const toStart = (e: React.MouseEvent) => {
     e.preventDefault();
     document.querySelector<HTMLElement>('main.demos')?.scrollTo({ top: 0, behavior: 'smooth' });
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
-  const go = (name: string) => (e: React.MouseEvent) => {
+  const go = (el: string) => (e: React.MouseEvent) => {
     e.preventDefault();
-    document.getElementById(`topic-${name}`)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    document.getElementById(el)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   };
   return (
-    <nav className="parent-timeline" aria-label="Topics">
+    <nav ref={nav} className="parent-timeline" aria-label="Sections">
       <ol>
         {/* the top of the page (the contents); highlighted until the first topic is reached */}
         <li className={`start${at < 0 ? ' on' : ' past'}`} style={{ '--topic': '#2B2A4C' } as React.CSSProperties}>
@@ -170,11 +200,11 @@ function Timeline({ topics }: { topics: Concept[] }) {
             <span className="parent-timeline-label">Start</span>
           </a>
         </li>
-        {topics.map((c, i) => (
-          <li key={c.name} className={`${i === at ? 'on' : ''}${i < at ? ' past' : ''}`} style={{ '--topic': c.colour } as React.CSSProperties}>
-            <a href="#parent" onClick={go(c.name)} aria-current={i === at ? 'location' : undefined}>
+        {stops.map((t, i) => (
+          <li key={t.id} className={`${i === at ? 'on' : ''}${i < at ? ' past' : ''}`} style={{ '--topic': t.colour } as React.CSSProperties}>
+            <a href="#parent" onClick={go(t.el)} aria-current={i === at ? 'location' : undefined}>
               <span className="parent-timeline-dot" aria-hidden="true" />
-              <span className="parent-timeline-label">{c.title}</span>
+              <span className="parent-timeline-label">{t.title}</span>
             </a>
           </li>
         ))}
@@ -267,6 +297,101 @@ function Contents({ topics, mods }: { topics: Concept[]; mods: Record<string, Co
 
 const levelId = (c: Concept, block: string) => `level-${c.name}-${block}`;
 
+/*
+ * "All exercises" by day: for each session, its topics, then its review and levels in order, each with fresh example
+ * tasks, their points and answers (as in the topics' view), and its explainers as links. "Try it" opens the thing inside
+ * the day.
+ */
+const parentReviews = new Map<number, ExerciseBlock>();
+
+function AllDays({ mods }: { mods: Record<string, ConceptModule> }) {
+  const conceptOf = (name: string) => concepts.find((c) => c.name === name)!;
+  if (!concepts.filter((c) => c.load).every((c) => mods[c.name])) return <p className="parent-muted">Loading…</p>;
+  return (
+    <section id="parent-exercises" aria-labelledby="ex-title">
+      <h2 id="ex-title" className="parent-section-title">All exercises, day by day</h2>
+      {SESSIONS.map((d) => {
+        // made once and kept, so its example tasks don't change every time the page redraws
+        let review = parentReviews.get(d.n) ?? null;
+        if (!review && d.review.length) { review = reviewBlock(d, d.review.map((r) => mods[r.concept].blocks.find((b) => b.id === r.id) as ExerciseBlock)); parentReviews.set(d.n, review); }
+        let n = 0;
+        return (
+          <section key={d.n} id={`day-${d.n}`} className="parent-topic parent-dayblock" style={{ '--topic': '#8B5CF6' } as React.CSSProperties}>
+            <h3 className="parent-dayhead"><Alien seed={d.seed} size={48} title={d.name} /> Day {d.n}: {d.name} <span className="parent-points">{d.points} points</span></h3>
+            <p className="parent-blurb">{dayTopics(d, (c) => conceptOf(c).title).join(' · ')}. <a href={dayHref(d.n)}>Open the day</a></p>
+            {dayItems(d).map((it) => {
+              if (it.kind === 'explainer') {
+                const title = it.id === 'intro' ? `${conceptOf(it.concept).title}: first explainer` : mods[it.concept].explainers?.find((x) => x.id === it.id)?.title;
+                return <p key={`x-${it.concept}-${it.id}`} className="parent-explainers"><span className="parent-contents-play" aria-label="explainer" /> <a href={dayHref(d.n, it)}>{title}</a> ({it.points} points)</p>;
+              }
+              if (it.kind === 'review' && review) return <LevelReview key="review" concept={SESSIONS_CONCEPT} block={review} index={0} mark="↺" href={dayHref(d.n, it)} />;
+              const c = conceptOf(it.concept);
+              const block = mods[it.concept].blocks.find((b) => b.id === it.id) as ExerciseBlock;
+              return <LevelReview key={`${it.concept}-${it.id}`} concept={c} block={block} index={n++} mark={block.stretch ? '★' : undefined} href={dayHref(d.n, it)} />;
+            })}
+          </section>
+        );
+      })}
+    </section>
+  );
+}
+
+
+/*
+ * Every session (learning day) laid out for grown-ups, so they can go through any day and prepare: its alien and
+ * points, its topics, its review (which earlier levels come back), every explainer and level in order with its points
+ * (each opens that thing in the day), and what the day teaches. Every day is open in the parent's mode.
+ */
+function ParentDays({ mods }: { mods: Record<string, ConceptModule> }) {
+  const conceptOf = (name: string) => concepts.find((c) => c.name === name);
+  const levelTitle = (c: string, id: string) => conceptOf(c)?.blocks.find((b) => b.id === id)?.title ?? id;
+  const itemTitle = (it: DayItem) => {
+    if (it.kind === 'review') return 'Review';
+    if (it.kind === 'level') return levelTitle(it.concept, it.id);
+    return it.id === 'intro' ? `${conceptOf(it.concept)?.title}: first explainer` : mods[it.concept]?.explainers?.find((x) => x.id === it.id)?.title ?? 'Explainer';
+  };
+  return (
+    <section id="parent-days" className="parent-card" aria-labelledby="days-title">
+      <h2 id="days-title">Days</h2>
+      <p className="parent-muted">Each day (session) is about {SESSION_BUDGET} points of work. From the second day on it starts with a review of two levels from earlier days, then its explainers (▶) and levels in order. Open any day, or any part of it, to try it.</p>
+      <ol className="parent-days">
+        {SESSIONS.map((s) => {
+          let n = 0;
+          return (
+            <li key={s.n} className="parent-day">
+              <header>
+                <Alien seed={s.seed} size={64} title={s.name} />
+                <div>
+                  <h3><a href={dayHref(s.n)}>Day {s.n}: {s.name}</a> <span className="parent-points">{s.points} points</span></h3>
+                  <p className="parent-day-topics">{dayTopics(s, (c) => conceptOf(c)?.title ?? c).join(' · ')}</p>
+                </div>
+              </header>
+              <ol className="parent-day-items">
+                {dayItems(s).map((it) => {
+                  const c = it.kind === 'review' ? null : conceptOf(it.concept);
+                  const logic = it.kind === 'level' && !!c?.blocks.find((b) => b.id === it.id)?.logic;
+                  const mark = it.kind === 'explainer' ? <span className="parent-contents-play" aria-label="explainer" /> : it.kind === 'review' ? '↺' : it.id === 'stretch' ? '★' : ++n;
+                  return (
+                    <li key={`${it.kind}-${it.concept}-${it.id}`} className={it.kind} style={c ? { '--topic': c.colour } as React.CSSProperties : undefined}>
+                      <span className="parent-day-mark">{mark}</span>
+                      <a href={dayHref(s.n, it)}>{itemTitle(it)}</a>
+                      {logic && <BulbIcon size={15} className="parent-contents-bulb" label="logic puzzle" />}
+                      {it.kind === 'review' && <span className="parent-day-from">{s.review.map((r) => levelTitle(r.concept, r.id)).join(' + ')}</span>}
+                      <span className="parent-day-pts">{it.points}</span>
+                    </li>
+                  );
+                })}
+              </ol>
+              <p className="parent-day-learnt"><b>Learnt:</b> {s.learnt.join('; ')}.</p>
+            </li>
+          );
+        })}
+      </ol>
+    </section>
+  );
+}
+
+
 /** Whether the app works offline on this device, and how many voice recordings are saved for it. */
 function OfflineLine() {
   const s = useOfflineStatus();
@@ -349,27 +474,27 @@ function ChildProgress({ user, topics }: { user: User; topics: Concept[] }) {
 }
 
 /** One level: its goal, and one fresh example of each of its tasks (made in order, so paired tasks match). */
-function LevelReview({ concept, block, index }: { concept: Concept; block: ExerciseBlock; index: number }) {
+function LevelReview({ concept, block, index, href, mark }: { concept: Concept; block: ExerciseBlock; index: number; href?: string; mark?: string }) {
   const [seed, setSeed] = useState(0);
   // Made like a round (src/practice/round.ts): in order, so paired tasks match, and no two tasks in a row on the same numbers.
   const tasks = useMemo(() => makeTasks(block, Array.from({ length: ROUND_SIZE }, (_, i) => i), new Set(), null).map((t) => t.q), [block, seed]);
   return (
     <article id={levelId(concept, block.id)} className="parent-level">
       <header>
-        <span className={`parent-level-num${block.stretch ? ' stretch' : ''}`}>{block.stretch ? '★' : index + 1}</span>
+        <span className={`parent-level-num${block.stretch ? ' stretch' : ''}`}>{mark ?? (block.stretch ? '★' : index + 1)}</span>
         <div>
-          <h4>{block.title}</h4>
+          <h4>{block.title} <span className="parent-points" title="Duration points: how much work the level's five tasks are">{block.points.reduce((a, b) => a + b, 0)} points</span></h4>
           <p>{block.goal}</p>
         </div>
         <div className="parent-level-actions">
           <button className="kbtn ghost small" onClick={() => setSeed((n) => n + 1)}>New examples</button>
-          <a className="kbtn ghost small" href={`#learn/${concept.name}/${block.id}`}>Try it</a>
+          <a className="kbtn ghost small" href={href ?? `#learn/${concept.name}/${block.id}`}>Try it</a>
         </div>
       </header>
       <ol className="parent-tasks">
         {tasks.map((q, i) => (
           <li key={`${seed}-${i}`}>
-            <Safe><TaskCard q={q} slot={i} /></Safe>
+            <Safe><TaskCard q={q} slot={i} points={block.points[i]} /></Safe>
           </li>
         ))}
       </ol>
@@ -377,11 +502,11 @@ function LevelReview({ concept, block, index }: { concept: Concept; block: Exerc
   );
 }
 
-function TaskCard({ q, slot }: { q: Question; slot: number }) {
+function TaskCard({ q, slot, points }: { q: Question; slot: number; points: number }) {
   return (
     <div className="parent-task">
       <div className="parent-task-top">
-        <span className="parent-task-n">Task {slot + 1}</span>
+        <span className="parent-task-n">Task {slot + 1} · {points} {points === 1 ? 'point' : 'points'}</span>
         {q.prompt && <span className="parent-task-prompt">{q.prompt}</span>}
       </div>
       {q.visual && <div className="parent-pic">{q.visual}</div>}
