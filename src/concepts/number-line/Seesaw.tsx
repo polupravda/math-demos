@@ -21,15 +21,45 @@ export interface SeesawPuzzle {
   towers: boolean[];
   /** The seesaws: the thing on the left, the thing on the right. */
   pairs: [number, number][];
+  /** How each bag looks, in the order the bags stand on the tray. */
+  looks: BagLook[];
 }
 
-/** Bags: a colour and a mark, so they can be told apart without colour too. */
-const BAGS = [
-  { fill: '#FF9BB0', edge: '#D9577A', mark: 'circle' },
-  { fill: '#8CC8FF', edge: '#3D8BD9', mark: 'triangle' },
-  { fill: '#C3A6FF', edge: '#7F5BD6', mark: 'square' },
-  { fill: '#A8E07A', edge: '#5E9E2E', mark: 'diamond' },
-] as const;
+/**
+ * Bags: a colour and a mark, so they can be told apart without colour too. Every puzzle picks new ones (see
+ * `freshLooks`): with the same four bags each time, a child remembered which bag "is the heaviest" instead of reading
+ * the seesaws.
+ */
+export interface BagLook { fill: string; edge: string; mark: Mark }
+type Mark = 'circle' | 'triangle' | 'square' | 'diamond' | 'star' | 'heart' | 'moon' | 'cross';
+const MARKS: Mark[] = ['circle', 'triangle', 'square', 'diamond', 'star', 'heart', 'moon', 'cross'];
+const COLOURS = [
+  { fill: '#FF9BB0', edge: '#D9577A' }, // pink
+  { fill: '#8CC8FF', edge: '#3D8BD9' }, // blue
+  { fill: '#C3A6FF', edge: '#7F5BD6' }, // purple
+  { fill: '#A8E07A', edge: '#5E9E2E' }, // green
+  { fill: '#FFC08A', edge: '#D9762A' }, // orange
+  { fill: '#FFE27A', edge: '#C29A00' }, // yellow
+  { fill: '#8EE3D6', edge: '#26A08A' }, // teal
+];
+
+let lastLooks: BagLook[] = [];
+
+/** n bags that look different from each other and share no mark (and, as far as there are colours, no colour) with the last puzzle's bags. */
+function freshLooks(n: number): BagLook[] {
+  const usedMarks = new Set(lastLooks.map((l) => l.mark)), usedFills = new Set(lastLooks.map((l) => l.fill));
+  const marks = shuffle(MARKS.filter((m) => !usedMarks.has(m))).slice(0, n);
+  const colours = [...shuffle(COLOURS.filter((c) => !usedFills.has(c.fill))), ...shuffle(COLOURS.filter((c) => usedFills.has(c.fill)))].slice(0, n);
+  const looks = marks.map((mark, k) => ({ ...colours[k], mark }));
+  if (looks.length) lastLooks = looks;
+  return looks;
+}
+
+/** A five-pointed star around (0, -36). */
+const STAR = Array.from({ length: 10 }, (_, k) => {
+  const r = k % 2 ? 7 : 16, a = -Math.PI / 2 + (k * Math.PI) / 5;
+  return `${(r * Math.cos(a)).toFixed(1)} ${(-36 + r * Math.sin(a)).toFixed(1)}`;
+}).join(' L');
 
 const BU = 24; // a block of a tower
 const BAG_H = 92;
@@ -40,17 +70,20 @@ const SEE_Y = 205; // the plank's middle
 const STAND = 62; // the stand under the plank
 const STEP_RISE = 38;
 
-function Bag({ k }: { k: number }) {
-  const b = BAGS[k];
-  const m = b.mark;
+function Bag({ look }: { look: BagLook }) {
+  const { fill, edge, mark: m } = look;
   return (
     <g>
-      <path d="M-40 0 C-50 -40 -36 -70 -16 -76 L-22 -88 L22 -88 L16 -76 C36 -70 50 -40 40 0 Z" fill={b.fill} stroke={b.edge} strokeWidth={4} strokeLinejoin="round" />
-      <path d="M-18 -78 H18" stroke={b.edge} strokeWidth={5} strokeLinecap="round" />
+      <path d="M-40 0 C-50 -40 -36 -70 -16 -76 L-22 -88 L22 -88 L16 -76 C36 -70 50 -40 40 0 Z" fill={fill} stroke={edge} strokeWidth={4} strokeLinejoin="round" />
+      <path d="M-18 -78 H18" stroke={edge} strokeWidth={5} strokeLinecap="round" />
       {m === 'circle' && <circle cx={0} cy={-36} r={12} fill="#fff" />}
       {m === 'triangle' && <path d="M0 -50 L14 -24 H-14 Z" fill="#fff" />}
       {m === 'square' && <rect x={-11} y={-47} width={22} height={22} rx={3} fill="#fff" />}
       {m === 'diamond' && <path d="M0 -51 L14 -36 L0 -21 L-14 -36 Z" fill="#fff" />}
+      {m === 'star' && <path d={`M${STAR} Z`} fill="#fff" strokeLinejoin="round" />}
+      {m === 'heart' && <path d="M0 -23 C-20 -35 -16 -54 -5 -50 C-2 -49 0 -46 0 -44 C0 -46 2 -49 5 -50 C16 -54 20 -35 0 -23 Z" fill="#fff" />}
+      {m === 'moon' && <path d="M4 -50 A14 14 0 1 0 14 -27 A11 11 0 1 1 4 -50 Z" fill="#fff" />}
+      {m === 'cross' && <path d="M-5 -50 H5 V-41 H14 V-31 H5 V-22 H-5 V-31 H-14 V-41 H-5 Z" fill="#fff" strokeLinejoin="round" />}
     </g>
   );
 }
@@ -66,11 +99,11 @@ function TowerThing({ n }: { n: number }) {
   );
 }
 
-/** Thing `i` of a puzzle, standing on (0, 0). Bags get their looks in order of appearance. */
+/** Thing `i` of a puzzle, standing on (0, 0). Bags get their looks in the order they stand on the tray. */
 function thing(p: SeesawPuzzle, i: number) {
   if (p.towers[i]) return <TowerThing n={p.weights[i]} />;
   const k = p.towers.slice(0, i).filter((t) => !t).length;
-  return <Bag k={k} />;
+  return <Bag look={p.looks[k]} />;
 }
 
 function Seesaw({ p, pair, cx }: { p: SeesawPuzzle; pair: [number, number]; cx: number }) {
@@ -187,7 +220,7 @@ export function makeSeesaws(opts: { n: number; towers: 'all' | 'none' | 'ends'; 
   }
   const isTower = ranks.map((r) => towers === 'all' || (towers === 'ends' && (r === 0 || r === n - 1)));
   const order = ranks.map((_, i) => i).sort((a, b) => ranks[a] - ranks[b]);
-  return { weights, towers: isTower, pairs: chain(order, opts.extra) };
+  return { weights, towers: isTower, pairs: chain(order, opts.extra), looks: freshLooks(isTower.filter((t) => !t).length) };
 }
 
 /** A small seesaw, for the dock. */

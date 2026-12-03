@@ -220,8 +220,6 @@ const WALK_EXPLAIN: Record<string, string> = {
   '-20': 'Two steps up are 20 less.',
   'down-right': 'Go down for the tens, then right for the ones.',
   'up-left': 'Go up for the tens, then left for the ones.',
-  '9': 'One step down is 10 more. Then one step left is 1 less. So you went 9 more.',
-  '-9': 'One step up is 10 less. Then one step right is 1 more. So you went 9 less.',
 };
 
 function walkQuestion(ds: number[], say: string): Question {
@@ -229,7 +227,7 @@ function walkQuestion(ds: number[], say: string): Question {
     const d = pick(ds), n = int(1, 100), target = n + d;
     const tens = Math.round(d / 10);
     if (target < 1 || target > 100 || n + tens * 10 < 1 || n + tens * 10 > 100) continue;
-    const kind = Math.abs(d) % 10 === 0 || Math.abs(d) === 9 ? String(d) : d > 0 ? 'down-right' : 'up-left';
+    const kind = Math.abs(d) % 10 === 0 ? String(d) : d > 0 ? 'down-right' : 'up-left';
     return {
       key: `walk-${n}-${d}`,
       prompt: <Eqn><Num n={n} /> <Op>{d > 0 ? '+' : '−'}</Op> {Math.abs(d)} <Op>=</Op> ?</Eqn>,
@@ -264,7 +262,9 @@ const make: ExerciseBlock = {
       case 1: return lastCut ? { ...cutQuestion(lastCut, true), follows: true } : cutQuestion(cutTask(2), true);
       case 2: return walkQuestion([10], WALK_SAY.first);
       case 3: return walkQuestion([-10, 20], WALK_SAY.again);
-      default: return walkQuestion([11, 12, 21, -11, 9, -9], WALK_SAY.again);
+      // Only moves that go the same way for the tens and the ones (down and right, or up and left). A step of 9
+      // (down, then one back) needs 9 = 10 − 1, which children can't do yet.
+      default: return walkQuestion([11, 12, 21, -11, -12, -21], WALK_SAY.again);
     }
   },
 };
