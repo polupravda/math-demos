@@ -852,7 +852,7 @@ export const SESSIONS: Session[] = [
     "n": 17,
     "name": "Kribbit",
     "seed": 603,
-    "points": 77,
+    "points": 67,
     "review": [
       {
         "concept": "part-whole",
@@ -881,18 +881,344 @@ export const SESSIONS: Session[] = [
         "concept": "within-100",
         "id": "pyramids",
         "points": 31
-      },
-      {
-        "kind": "level",
-        "concept": "within-100",
-        "id": "stretch",
-        "points": 10
       }
     ],
     "learnt": [
       "Column sums",
       "Could that be right?",
-      "Pyramids to 100",
+      "Pyramids to 100"
+    ]
+  },
+  {
+    "n": 18,
+    "name": "Noodle",
+    "seed": 640,
+    "points": 66,
+    "review": [
+      {
+        "concept": "part-whole",
+        "id": "cup"
+      },
+      {
+        "concept": "number-line",
+        "id": "line"
+      }
+    ],
+    "items": [
+      {
+        "kind": "level",
+        "concept": "within-100",
+        "id": "stretch",
+        "points": 10
+      },
+      {
+        "kind": "explainer",
+        "concept": "groups",
+        "id": "intro",
+        "points": 2
+      },
+      {
+        "kind": "level",
+        "concept": "groups",
+        "id": "count",
+        "points": 8
+      },
+      {
+        "kind": "level",
+        "concept": "groups",
+        "id": "make",
+        "points": 9
+      },
+      {
+        "kind": "level",
+        "concept": "groups",
+        "id": "adding",
+        "points": 8
+      },
+      {
+        "kind": "level",
+        "concept": "groups",
+        "id": "odd-start",
+        "points": 13
+      },
+      {
+        "kind": "level",
+        "concept": "groups",
+        "id": "rows",
+        "points": 8
+      }
+    ],
+    "learnt": [
+      "Stretch: tricky questions",
+      "Count equal groups",
+      "Make equal groups",
+      "Groups are adding again",
+      "Odd one out starters",
+      "Rows and columns"
+    ]
+  },
+  {
+    "n": 19,
+    "name": "Flonk",
+    "seed": 677,
+    "points": 63,
+    "review": [
+      {
+        "concept": "part-whole",
+        "id": "pyramid"
+      },
+      {
+        "concept": "place-value",
+        "id": "train"
+      }
+    ],
+    "items": [
+      {
+        "kind": "level",
+        "concept": "groups",
+        "id": "turn",
+        "points": 7
+      },
+      {
+        "kind": "level",
+        "concept": "groups",
+        "id": "times",
+        "points": 9
+      },
+      {
+        "kind": "explainer",
+        "concept": "groups",
+        "id": "sharing",
+        "points": 2
+      },
+      {
+        "kind": "level",
+        "concept": "groups",
+        "id": "share",
+        "points": 9
+      },
+      {
+        "kind": "level",
+        "concept": "groups",
+        "id": "share-group",
+        "points": 10
+      },
+      {
+        "kind": "level",
+        "concept": "groups",
+        "id": "odd",
+        "points": 18
+      }
+    ],
+    "learnt": [
+      "Turn the array",
+      "Arrays in numbers",
+      "Share it out",
+      "Share and group",
+      "Odd one out"
+    ]
+  },
+  {
+    "n": 20,
+    "name": "Sprock",
+    "seed": 714,
+    "points": 63,
+    "review": [
+      {
+        "concept": "number-line",
+        "id": "square"
+      },
+      {
+        "concept": "crossing-ten",
+        "id": "star-add"
+      }
+    ],
+    "items": [
+      {
+        "kind": "level",
+        "concept": "groups",
+        "id": "predict",
+        "points": 10
+      },
+      {
+        "kind": "level",
+        "concept": "groups",
+        "id": "rect-start",
+        "points": 16
+      },
+      {
+        "kind": "level",
+        "concept": "groups",
+        "id": "rect",
+        "points": 29
+      }
+    ],
+    "learnt": [
+      "Will it work?",
+      "Rectangle starters",
+      "Cut into rectangles"
+    ]
+  },
+  {
+    "n": 21,
+    "name": "Wuzzle",
+    "seed": 751,
+    "points": 67,
+    "review": [
+      {
+        "concept": "crossing-ten",
+        "id": "make-ten"
+      },
+      {
+        "concept": "place-value",
+        "id": "build"
+      }
+    ],
+    "items": [
+      {
+        "kind": "level",
+        "concept": "groups",
+        "id": "stretch",
+        "points": 15
+      },
+      {
+        "kind": "explainer",
+        "concept": "money",
+        "id": "intro",
+        "points": 2
+      },
+      {
+        "kind": "level",
+        "concept": "money",
+        "id": "count",
+        "points": 8
+      },
+      {
+        "kind": "level",
+        "concept": "money",
+        "id": "swap",
+        "points": 9
+      },
+      {
+        "kind": "level",
+        "concept": "money",
+        "id": "mixed",
+        "points": 10
+      },
+      {
+        "kind": "level",
+        "concept": "money",
+        "id": "fewest-start",
+        "points": 15
+      }
+    ],
+    "learnt": [
+      "Stretch: tricky questions",
+      "Count same coins",
+      "Swap the coins",
+      "Count mixed coins",
+      "Fewest coins starters"
+    ]
+  },
+  {
+    "n": 22,
+    "name": "Borp",
+    "seed": 788,
+    "points": 67,
+    "review": [
+      {
+        "concept": "number-line",
+        "id": "seesaw"
+      },
+      {
+        "concept": "crossing-ten",
+        "id": "star-take"
+      }
+    ],
+    "items": [
+      {
+        "kind": "level",
+        "concept": "money",
+        "id": "euros",
+        "points": 9
+      },
+      {
+        "kind": "level",
+        "concept": "money",
+        "id": "enough",
+        "points": 10
+      },
+      {
+        "kind": "explainer",
+        "concept": "money",
+        "id": "how-much-more",
+        "points": 2
+      },
+      {
+        "kind": "level",
+        "concept": "money",
+        "id": "more",
+        "points": 10
+      },
+      {
+        "kind": "level",
+        "concept": "money",
+        "id": "fewest",
+        "points": 18
+      },
+      {
+        "kind": "level",
+        "concept": "money",
+        "id": "predict",
+        "points": 10
+      }
+    ],
+    "learnt": [
+      "Euro coins and notes",
+      "Enough to buy?",
+      "How much more do you need?",
+      "Fewest coins",
+      "Could that be right?"
+    ]
+  },
+  {
+    "n": 23,
+    "name": "Tiki",
+    "seed": 825,
+    "points": 58,
+    "review": [
+      {
+        "concept": "crossing-ten",
+        "id": "take"
+      },
+      {
+        "concept": "place-value",
+        "id": "crossword"
+      }
+    ],
+    "items": [
+      {
+        "kind": "level",
+        "concept": "money",
+        "id": "shop-start",
+        "points": 13
+      },
+      {
+        "kind": "level",
+        "concept": "money",
+        "id": "shop",
+        "points": 22
+      },
+      {
+        "kind": "level",
+        "concept": "money",
+        "id": "stretch",
+        "points": 15
+      }
+    ],
+    "learnt": [
+      "Shopping list starters",
+      "Shopping lists",
       "Stretch: tricky questions"
     ]
   }

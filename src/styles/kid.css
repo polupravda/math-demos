@@ -1123,3 +1123,67 @@ input.cs-box.wrong{ box-shadow:0 0 0 4px #C9C5DD inset; animation:shake .4s ease
 .parent-transfer{ display:flex; flex-wrap:wrap; gap:8px; margin:8px 0 6px; }
 .parent-transfer-note{ margin:4px 0 8px; font-size:14px; color:var(--k-green-d); }
 .parent-transfer-note.error{ color:#B3261E; }
+
+/* ---------- equal groups and arrays ---------- */
+/* plates of blocks, arrays, a turning array; all blocks plain unit blocks */
+.gp{ display:block; max-width:100%; height:auto; overflow:visible; }
+.gp-plate{ fill:#E8E4F7; stroke:#B9B5D2; stroke-width:4; }
+.gp-block{ transition:transform .6s cubic-bezier(.45, 0, .25, 1); }
+.gp-block.grabbable{ cursor:grab; touch-action:none; }
+.gp-block.held{ transition:none !important; cursor:grabbing; filter:drop-shadow(0 6px 6px rgba(43, 42, 76, .28)); }
+.gp-turn{ transition:transform .9s cubic-bezier(.45, 0, .25, 1); }
+.gp-knob{ cursor:grab; touch-action:none; transition:transform .4s ease; }
+.gp-knob circle{ fill:var(--k-yellow); stroke:#B58900; stroke-width:3; }
+.gp-knob-arrow{ fill:none; stroke:var(--k-ink); stroke-width:2.5; stroke-linecap:round; }
+.gp-knob.held{ transition:none !important; cursor:grabbing; filter:drop-shadow(0 6px 6px rgba(43, 42, 76, .28)); }
+.gp-times{ font:700 clamp(28px, 5vh, 44px) var(--k-font); color:var(--k-ink); white-space:nowrap; display:inline-flex; align-items:center; gap:.3em; }
+.gp-times .gp{ max-width:min(560px, 60vw); }
+.gp-opt{ display:flex; align-items:center; justify-content:center; min-height:90px; padding:6px; }
+.gp-opt .gp{ width:auto; height:auto; max-width:min(190px, 18vw); max-height:min(110px, 16vh); }
+.choice:has(.gp-opt){ padding:10px 14px; }
+.gp-opt-word{ font-weight:700; }
+@media (prefers-reduced-motion: reduce){ .gp-block, .gp-turn, .gp-knob{ transition:none; } }
+/* cut a grid into rectangles */
+.ex-answer:has(.rc){ align-self:stretch; flex:1; min-width:0; }
+.rc{ height:100%; min-height:0; width:100%; display:flex; align-items:center; justify-content:center; }
+.rc-grid{ display:block; max-width:100%; max-height:100%; width:auto; height:auto; touch-action:none; cursor:crosshair; }
+.rc-cell{ fill:var(--k-white); stroke:#C9C5DD; stroke-width:2; }
+.rc-rect{ stroke:var(--k-ink); stroke-width:3; }
+.rc-rect.given{ stroke:#B9B5D2; }
+.rc-preview{ fill:rgba(255, 197, 49, .35); stroke:#B58900; stroke-width:3; stroke-dasharray:8 6; pointer-events:none; }
+.rc-num{ font:700 38px var(--k-font); fill:var(--k-ink); pointer-events:none; }
+.rc.right .rc-rect{ stroke:var(--k-green); }
+.rc.wrong .rc-grid{ animation:shake .4s ease-in-out; }
+
+/* ---------- money: euros and cents ---------- */
+/* coins, notes and price tags (drawn simply: colour family, size and value), the bank, the pay mat, the shop */
+.mo{ display:block; max-width:100%; height:auto; overflow:visible; }
+.mo text, .mo-in text{ user-select:none; -webkit-user-select:none; }
+.mo-coin-v, .mo-coin-u, .mo-note-v{ font-family:var(--k-font); font-weight:700; fill:var(--k-ink); pointer-events:none; }
+.mo-coin.ghost{ opacity:.35; }
+.mo-tag path{ fill:#FFF4C2; stroke:#C9A800; stroke-width:3; stroke-linejoin:round; }
+.mo-tag-hole{ fill:#fff; stroke:#C9A800; stroke-width:2; }
+.mo-tag text{ font:700 30px var(--k-font); fill:var(--k-ink); }
+.mo-sep{ stroke:#E3E0F0; stroke-width:4; stroke-linecap:round; }
+.mo-pricetag{ display:inline-block; vertical-align:middle; }
+.mo-piece{ transition:transform .6s cubic-bezier(.45, 0, .25, 1), opacity .6s ease; }
+.mo-piece.grabbable{ cursor:grab; touch-action:none; }
+.mo-piece.held{ transition:none !important; cursor:grabbing; filter:drop-shadow(0 6px 6px rgba(43, 42, 76, .28)); }
+.mo-piece.gone{ opacity:0; }
+.mo-piece.arrive{ animation:mo-arrive .7s ease-out; }
+@keyframes mo-arrive{ from{ opacity:0; transform-box:fill-box; } to{ opacity:1; } }
+.mo-bank{ fill:#F3F1FA; stroke:#B9B5D2; stroke-width:4; stroke-dasharray:14 10; }
+.mo-arrow{ fill:none; stroke:#B9B5D2; stroke-width:5; stroke-linecap:round; stroke-linejoin:round; }
+.mo-mat{ fill:#EAF6EE; stroke:#9BD3AE; stroke-width:4; }
+.mo-shelf{ fill:#E3D3BE; }
+.mo-basket{ fill:#FBEBD5; stroke:#C79A64; stroke-width:5; stroke-linejoin:round; }
+.mo-slot{ fill:rgba(255, 255, 255, .6); stroke:#C79A64; stroke-width:3; stroke-dasharray:10 8; }
+.mo-opt{ display:inline-flex; align-items:center; gap:.4em; font-weight:700; }
+.mo-ico{ font-size:.8em; color:var(--k-muted); }
+.mo-blank-coin{ fill:#fff; stroke:#B9B5D2; stroke-width:3; stroke-dasharray:7 6; }
+.mo-in.right .mo-mat{ stroke:var(--k-green); }
+.mo-in.wrong .tw-pic{ animation:shake .4s ease-in-out; }
+@media (prefers-reduced-motion: reduce){ .mo-piece{ transition:none; } .mo-piece.arrive{ animation:none; } }
+/* long choices (words, not numbers) wrap onto more lines on a narrow screen instead of running off it */
+html[data-area="learn"] .ex-answer:has(.choices){ flex:0 1 auto; min-width:0; max-width:100%; }
+@media (max-width: 600px){ .choice:has(.mo-opt), .choice:has(.cr-opt), .choice:has(.gp-opt-word){ font-size:clamp(20px, 3.4vh, 30px); min-height:56px; } }

@@ -1,10 +1,10 @@
 # Primary 1: contents
 
-Status: **plan for review** (2026-12-03). Every chapter of Primary 1 (Singapore syllabus, with German realia), in teaching order, with its explainers and levels in the order a child meets them. The first six chapters are built and listed as they are; the other ten are planned and not built yet. The plan follows the checklist in `docs/design-decisions.md` §0 and the chapter rows in `docs/curriculum.md` §5.
+Status: **plan for review** (2026-12-03). Every chapter of Primary 1 (Singapore syllabus, with German realia), in teaching order, with its explainers and levels in the order a child meets them. The first eight chapters are built and listed as they are; the others are planned and not built yet. The plan follows the checklist in `docs/design-decisions.md` §0 and the chapter rows in `docs/curriculum.md` §5.
 
 **Marks:** ▶ explainer (the first one opens the chapter; later ones come just before the level they prepare) · ✋ hands-on level (the child makes the change with the blocks, then says what came of it: a pair of tasks) · 💡 logic level (a starters level early, the puzzle level later) · 🔮 Predict level · 🧩 Puzzle level (with starters if its rules are new) · ★ stretch · **M** mixed chapter (nothing new: each level joins two earlier chapters).
 
-Each level is five tasks. Notation for multiplication (× or the German ·) is still open and must be decided before P1.6 (design-decisions §11).
+Each level is five tasks. Multiplication and division are written the German way, 3 · 4 and 12 : 3, spoken "times" and "shared by" (decided 2026-12-04).
 
 | # | Chapter | Status | Levels | Logic style | Puzzle style |
 | --- | --- | --- | --- | --- | --- |
@@ -14,8 +14,8 @@ Each level is five tasks. Notation for multiplication (× or the German ·) is s
 | P1.4 | Crossing ten | built | 15 + 2 explainers | Ten lines | Operation trails |
 | P1.M1 | Mixed: numbers to 20 and 100 | built | 7 + 1 explainer | Cup balances to 20 (returns) | — |
 | P1.5 | Adding and subtracting within 100 | built | 13 + 2 explainers | Number machines | Pyramids to 100 |
-| P1.6 | Equal groups and arrays | planned | 14 + 2 explainers | Odd one out | Cut into rectangles |
-| P1.7 | Money: euros and cents | planned | 12 + 2 explainers | Fewest coins | Shopping lists |
+| P1.6 | Equal groups and arrays | built | 14 + 2 explainers | Odd one out | Cut into rectangles |
+| P1.7 | Money: euros and cents | built | 12 + 2 explainers | Fewest coins | Shopping lists |
 | P1.8 | Length in centimetres | planned | 13 + 1 explainer | Wiggly lines | Measure maze |
 | P1.9 | Telling the time | planned | 11 + 2 explainers | Day order | Time trails |
 | P1.M2 | Mixed: measuring and money | planned | 7 + 1 explainer | Number machines with cents and cm (returns) | — |
@@ -150,49 +150,49 @@ Builds on: P1.1, P1.2, P1.4, P1.M1.
 
 ---
 
-## P1.6 Equal groups and arrays (planned)
+## P1.6 Equal groups and arrays (built)
 
-Builds on: P1.2 (counting in steps), P1.4 (doubles), P1.3 (a whole made of parts), P1.5 (adding within 100). Numbers: groups of 2, 5 and 10 first, then 3 and 4; totals within 40. Changes to known ideas: adding the same number again is counting groups; an array turned around is the same number; sharing makes equal groups.
+Builds on: P1.1 (groups of ten are tens), P1.2 (counting in steps), P1.4 (doubles), P1.3 (a whole made of parts), P1.5 (adding within 100). Numbers: groups of 2, 5 and 10 first, then 3 and 4; totals within 40. Changes to known ideas: adding the same number again is counting groups; an array turned around is the same number; sharing makes equal groups.
 
 | # | Level | Kind | What the child does |
 | --- | --- | --- | --- |
-| ▶ | Twelve tries every rectangle it can make (1 × 12, 2 × 6, 3 × 4); Thirteen can only make one row | explainer | |
+| ▶ | Twelve blocks in one row, then 2 · 6, 3 · 4 and turned, 4 · 3; thirteen always leaves one over, so it can only make one row | explainer | |
 | 1 | Count equal groups | | Plates of blocks: how many groups, how many in each, how many in all |
 | 2 | Make equal groups | ✋ | Drag blocks onto plates until every plate has the same; then: how many in all? |
-| 3 | Groups are adding again | known numbers first | 2 + 2 + 2 = 3 groups of 2; then 5 + 5 + 5 + 5, 10 + 10 + 10; then groups of 3 and 4 |
+| 3 | Groups are adding again | known numbers first | 2 + 2 + 2 over plates; then 5 + 5 + 5, 10 + 10 + 10; then 3 · 4 = 4 + 4 + 4 = ? |
 | 4 | Odd one out starters | 💡 | Four pictures; three show the same number in different groups, one doesn't. Obvious differences first |
-| 5 | Rows and columns | | Arrays: 3 rows of 5, how many? (the helper drawer's array matches) |
+| 5 | Rows and columns | | Arrays: how many rows, in a row, in all; then 4 · 5 as equal steps on the number line |
 | 6 | Turn the array | ✋ | Drag the array's corner to turn it; then: how many blocks now? (3 rows of 4 = 4 rows of 3) |
-| 7 | Arrays in numbers | | 3 × 4 = ?, 4 × 3 = ?; the missing number of groups |
-| ▶ | Sharing out | explainer | Twelve blocks dealt one by one onto three plates: four each; then twelve in groups of four: three groups |
+| 7 | Arrays in numbers | | 3 · 4 = ? with and without the array; 3 · 4 = 12 → 4 · 3 = ?; 4 · 10; ? · 4 = 12 |
+| ▶ | Sharing out | explainer | Twelve blocks from a heap dealt one by one onto three plates: four each, 12 : 3 = 4, and 3 · 4 = 12 again |
 | 8 | Share it out | ✋ | Drag the blocks onto the plates one at a time until none are left; then: how many on each plate? |
-| 9 | Share and group | | 15 shared by 3; 15 in groups of 5: how many groups? Pictures, then numbers |
+| 9 | Share and group | | 15 : 3 over shared plates; 15 : 5 over an array (how many groups?); then numbers, and 3 · 5 = 15 → 15 : 3 = ? |
 | 10 | Odd one out | 💡 | Subtler: two arrays, two groups pictures, one is a different number; then numbers mixed with pictures |
-| 11 | Will it work? | 🔮 | Can 15 stand in 3 equal rows? Yes / no / only as one row. Then the picture checks |
+| 11 | Will it work? | 🔮 | A row of blocks : 3. Can they stand in 3 equal rows? Yes / no, some are left over; or: can they stand in more than one row? Yes / only as one row (5, 7, 11, 13, 17, 19) |
 | 12 | Rectangle starters | 🧩 starters | A grid nearly cut into rectangles, each holding one number equal to its squares; one rectangle to draw |
-| 13 | Cut into rectangles | 🧩 | Whole small grids; later ones where a number can be 2 × 3 or 3 × 2 but only one fits |
-| ★ | Stretch | | Same or different: 3 rows of 4 and 4 rows of 3? · Which number can't make a rectangle: 12, 15 or 17? · "I make 2 rows of 7: who am I?" · a stumper grid |
+| 13 | Cut into rectangles | 🧩 | Whole grids, 4 × 3, then 4 × 4, then 5 × 4; every puzzle has exactly one answer, so a 6 that could be 2 · 3 or 3 · 2 fits only one way |
+| ★ | Stretch | | 3 · 4 = 4 · ? · 3 · 10 + 4 · 7 · 2 (a double) · 12 = 2 · ? = 3 · ? · a 5 × 4 rectangle grid |
 
-## P1.7 Money: euros and cents (planned)
+## P1.7 Money: euros and cents (built)
 
-Builds on: P1.5 (adding within 100), P1.2 (counting on), P1.6 (equal groups: five 10-cent coins). German realia: coins of 1, 2, 5, 10, 20, 50 cents, 1 € and 2 €; notes of 5, 10, 20 €; amounts whole in P1 (cents or euros, not both), written 45 ct and 5 €. Changes to known ideas: one coin can be worth many cents; coins can be swapped without changing the amount.
+Builds on: P1.5 (adding within 100), P1.2 (counting on), P1.3 (the missing part), P1.6 (equal groups: five 10-cent coins). German realia: coins of 1, 2, 5, 10, 20, 50 cents, 1 € and 2 €; notes of 5, 10, 20 €; amounts whole in P1 (cents or euros, not both), written 45 ct and 5 €. Changes to known ideas: one coin can be worth many cents; coins can be swapped without changing the amount.
 
 | # | Level | Kind | What the child does |
 | --- | --- | --- | --- |
-| ▶ | Coins line up, largest first, and are counted on: 50 ct, 70, 80, 85, 87 ct; then euros: 2 €, 4 €, 5 €; a 5 € note | explainer | |
-| 1 | Count same coins | | Five 10-cent coins: how many cents? (groups, from P1.6) |
-| 2 | Swap the coins | ✋ | Drag ten 1-cent coins onto the bank to swap them for one 10-cent coin (or two 5s for a 10); then: how much is it now? Still the same |
-| 3 | Count mixed coins | | Coins in a purse: put them in order, largest first, and count on |
-| 4 | Fewest coins starters | 💡 | Pay 7 ct with as few coins as possible (drag coins in); small amounts, the coins all there |
+| ▶ | Five coins mixed up line up, largest first, and are counted on: 50 ct, 70, 80, 85, 87 ct; then euros: 2 €, 4 €, 5 €; a 5 € note is five euros too | explainer | |
+| 1 | Count same coins | | Coins of one kind (10, 2, 5, 20 ct): how many cents? Then 4 · 10 ct = ? (groups, from P1.6) |
+| 2 | Swap the coins | ✋ | Drag ten 1-cent coins to the bank to swap them for one 10-cent coin (or two 5s, five 2s for a 10; two 10s for a 20; five 10s for a 50); then: how much is it now? Still the same |
+| 3 | Count mixed coins | | Coins lined up largest first, then mixed up: count on from the biggest (in your head) |
+| 4 | Fewest coins starters | 💡 | Pay 7 ct with as few coins as possible: drag 10, 5, 2 and 1 cent coins (piles that never run out) onto the mat |
 | 5 | Euro coins and notes | | Whole euros: 2 € + 2 € + 1 €, a 10 € note and a 5 € note |
-| 6 | Enough to buy? | | A price tag and a purse: not enough, exactly, more than enough (three options) |
+| 6 | Enough to buy? | | A thing with its price tag and a purse: not enough, just enough, more than enough (three options; 10 ct or more apart) |
 | ▶ | How much more? | explainer | 30 ct in the purse, the apple costs 45 ct: count on from 30 to 45 (part-whole with money) |
 | 7 | How much more do you need? | | The missing amount, with coins, then numbers |
-| 8 | Fewest coins | 💡 | Amounts to 99 ct; then a purse with only some coins: can you pay exactly? |
-| 9 | Could that be right? | 🔮 | Paul paid 45 ct with these coins: too little, exactly, too much? |
+| 8 | Fewest coins | 💡 | Amounts to 99 ct; then a purse with only some coins, where the biggest coin first gets stuck (60 ct from 50, 20, 20, 20): pay exactly |
+| 9 | Could that be right? | 🔮 | Paul paid with these coins, mixed up: too little, just right, too much? Only 1, 2 or 5 ct out |
 | 10 | Shopping list starters | 🧩 starters | A short list where only one pair of things makes the amount, and one thing already chosen |
-| 11 | Shopping lists | 🧩 | Which two things cost exactly 50 ct together? Longer lists; later, three things |
-| ★ | Stretch | | Three coins make 26 ct: which? · two ways to pay 10 ct · 1 € is how many 10-cent coins? |
+| 11 | Shopping lists | 🧩 | Which two of four things cost exactly 50 ct together? Prices in single cents; later, three things. Every shelf has exactly one answer |
+| ★ | Stretch | | Pay exactly with three coins (not the fewest: 30 ct as 10 + 10 + 10) · ? · 5 ct = 20 ct · both sides of = · money left after buying · 1 € is how many 10-cent coins? |
 
 ## P1.8 Length in centimetres (planned)
 

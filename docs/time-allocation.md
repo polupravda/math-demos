@@ -71,7 +71,7 @@ The Singapore course also gives a whole unit to adding and subtracting within 40
 
 The owner decided: the app teaches problem solving heuristically within a concept, not by drill, so it won't cover the Singapore hours; but the hours guide how long each topic takes. The app now plans **sessions** (one learning day each) filled with **duration points** (see "Sessions and duration points" in `docs/design-decisions.md` and the plan in `docs/sessions.md`). Yardsticks from the owner: *Even and odd*, one session plus a review in the next; *Adding and subtracting within 100*, eight sessions; a session is half of *Number line and hundred square* in points (63).
 
-**Built chapters in sessions now** (by points, 63 a session): Place value ≈ 2.2 · Number line 2 · Part-whole ≈ 2.1 · Crossing ten ≈ 2.9 · Mixed P1.M1 ≈ 1.2 · Within 100 ≈ 2.6 (target 8). Measured against Singapore's shares, the biggest gaps are the calculation and place-value chapters; new levels go there first.
+**Built chapters in sessions now** (by points, 63 a session): Place value ≈ 2.2 · Number line 2 · Part-whole ≈ 2.1 · Crossing ten ≈ 2.9 · Mixed P1.M1 ≈ 1.2 · Within 100 ≈ 2.6 (target 8) · Equal groups ≈ 2.7 (Singapore's 8% of the year, against within 100's 17%, would be about 3.8 by the same yardstick) · Money ≈ 2.4 (about 2.8 by the same yardstick). Measured against Singapore's shares, the biggest gaps are the calculation and place-value chapters; new levels go there first.
 
 ## Options considered (before the decision)
 

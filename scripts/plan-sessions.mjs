@@ -38,7 +38,8 @@ const REVIEW = 8; // a review level of five tasks from earlier levels, about thi
 
 // levels that can be revised: not hands-on pairs (their second task needs the first), not starters, not mixed rounds or stretches
 const NOT_REVIEWED = new Set(['place-value/regroup', 'number-line/make', 'part-whole/split', 'part-whole/turn', 'part-whole/cut', 'crossing-ten/fill', 'crossing-ten/back',
-  'crossing-ten/near', 'within-100/fill', 'within-100/back', 'mixed-1/mixed']);
+  'crossing-ten/near', 'within-100/fill', 'within-100/back', 'mixed-1/mixed',
+  'groups/make', 'groups/turn', 'groups/share', 'money/swap']);
 const reviewable = (it) => it.kind === 'level' && !it.stretch && !/start$/.test(it.id) && !NOT_REVIEWED.has(`${it.concept}/${it.id}`);
 
 // fill sessions: an explainer stays with the level after it
