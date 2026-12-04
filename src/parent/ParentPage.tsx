@@ -76,9 +76,14 @@ export default function ParentPage() {
   useRememberedScroll(topics.every((c) => mods[c.name]));
   const [view, setView] = useState<'days' | 'topics'>(() => { try { return localStorage.getItem(VIEW_KEY) === 'topics' ? 'topics' : 'days'; } catch { return 'days'; } });
   const choose = (v: 'days' | 'topics') => { setView(v); try { localStorage.setItem(VIEW_KEY, v); } catch { /* not remembered */ } };
-  const stops = useMemo(() => (view === 'topics'
-    ? topics.map((c) => ({ id: c.name, el: `topic-${c.name}`, title: c.title, colour: c.colour }))
-    : SESSIONS.map((d) => ({ id: `day-${d.n}`, el: `day-${d.n}`, title: `Day ${d.n}: ${d.name}`, colour: '#8B5CF6' }))), [view]); // eslint-disable-line react-hooks/exhaustive-deps
+  // the timeline follows the page: the general sections first, then the overview by days or topics and its sections
+  const stops = useMemo(() => [
+    { id: 'links', el: 'parent-links', title: 'For grown-ups', colour: INK },
+    { id: 'overview', el: 'parent-overview', title: view === 'topics' ? 'Topics' : 'Days', colour: INK, group: true },
+    ...(view === 'topics'
+      ? topics.map((c) => ({ id: c.name, el: `topic-${c.name}`, title: c.title, colour: c.colour }))
+      : SESSIONS.map((d) => ({ id: `day-${d.n}`, el: `day-${d.n}`, title: `Day ${d.n}: ${d.name}`, colour: '#8B5CF6' }))),
+  ], [view]); // eslint-disable-line react-hooks/exhaustive-deps
 
   return (
     <section className="parent" aria-labelledby="parent-title">
@@ -92,17 +97,13 @@ export default function ParentPage() {
           </div>
         </header>
 
-        {/* the whole overview by day (sessions) or by topic, as on the Concepts page */}
-        <div className="kview parent-view" role="tablist" aria-label="Show the overview by days or by topics">
-          <button role="tab" aria-selected={view === 'days'} className={view === 'days' ? 'on' : ''} onClick={() => choose('days')}>
-            <Alien seed={11} size={34} title="" /><span>Days</span>
-          </button>
-          <button role="tab" aria-selected={view === 'topics'} className={view === 'topics' ? 'on' : ''} onClick={() => choose('topics')}>
-            <span className="kview-topics" aria-hidden="true"><i /><i /><i /><i /></span><span>Topics</span>
-          </button>
-        </div>
-
-        {view === 'topics' ? <Contents topics={topics} mods={mods} /> : <ParentDays mods={mods} />}
+        {/* general things first: the children's progress, then links and settings for grown-ups */}
+        <section id="parent-kids" className="parent-card" aria-labelledby="kids-title">
+          <h2 id="kids-title">Children’s progress</h2>
+          <div className="parent-kids">
+            {CHILDREN.map((u) => <ChildProgress key={u.id} user={u} topics={topics} />)}
+          </div>
+        </section>
 
         <section id="parent-links" className="parent-card" aria-labelledby="links-title">
           <h2 id="links-title">For grown-ups</h2>
@@ -112,12 +113,17 @@ export default function ParentPage() {
           </ul>
         </section>
 
-        <section id="parent-kids" className="parent-card" aria-labelledby="kids-title">
-          <h2 id="kids-title">Children’s progress</h2>
-          <div className="parent-kids">
-            {CHILDREN.map((u) => <ChildProgress key={u.id} user={u} topics={topics} />)}
-          </div>
-        </section>
+        {/* below the general sections: the whole overview by day (sessions) or by topic, as on the Concepts page */}
+        <div id="parent-overview" className="kview parent-view" role="tablist" aria-label="Show the overview by days or by topics">
+          <button role="tab" aria-selected={view === 'days'} className={view === 'days' ? 'on' : ''} onClick={() => choose('days')}>
+            <Alien seed={11} size={34} title="" /><span>Days</span>
+          </button>
+          <button role="tab" aria-selected={view === 'topics'} className={view === 'topics' ? 'on' : ''} onClick={() => choose('topics')}>
+            <span className="kview-topics" aria-hidden="true"><i /><i /><i /><i /></span><span>Topics</span>
+          </button>
+        </div>
+
+        {view === 'topics' ? <Contents topics={topics} mods={mods} /> : <ParentDays mods={mods} />}
 
         {view === 'days' ? <AllDays mods={mods} /> : (
         <section id="parent-exercises" aria-labelledby="ex-title">
@@ -149,17 +155,21 @@ export default function ParentPage() {
 }
 
 /*
- * The timeline down the left side (wide screens): Start (the top of the page), then one stop per topic section, in the topic's colour, joined by a line.
- * The topic being read is highlighted (it's the last one whose heading has passed the upper third of the window), and
+ * The timeline down the left side (wide screens), in the page's order: the top of the page (the children's progress),
+ * for grown-ups, then the overview by days or topics and one stop per day or topic section, in
+ * its colour, joined by a line; a gap sets the overview apart from the general sections.
+ * The topic being read is highlighted (it's the last one whose heading has passed the top fifth of the window), and
  * the line is coloured up to it. A stop scrolls to its topic. Only the topic sections are on it, not the levels: the
  * contents at the top list those. Wide screens scroll the main area, narrow ones the window, so it watches both.
  */
-function Timeline({ stops }: { stops: { id: string; el: string; title: string; colour: string }[] }) {
+const INK = '#2B2A4C';
+
+function Timeline({ stops }: { stops: { id: string; el: string; title: string; colour: string; group?: boolean }[] }) {
   const [active, setActive] = useState<string | null>(null);
   useEffect(() => {
     const main = document.querySelector<HTMLElement>('main.demos');
     const check = () => {
-      const line = window.innerHeight * 0.35;
+      const line = window.innerHeight * 0.2; // high enough that a short section (for grown-ups) is the one read when it is at the top
       let current: string | null = null;
       for (const t of stops) {
         const el = document.getElementById(t.el);
@@ -194,15 +204,15 @@ function Timeline({ stops }: { stops: { id: string; el: string; title: string; c
   return (
     <nav ref={nav} className="parent-timeline" aria-label="Sections">
       <ol>
-        {/* the top of the page (the contents); highlighted until the first topic is reached */}
+        {/* the top of the page, where the children's progress is; highlighted until the next section is reached */}
         <li className={`start${at < 0 ? ' on' : ' past'}`} style={{ '--topic': '#2B2A4C' } as React.CSSProperties}>
           <a href="#parent" onClick={toStart} aria-current={at < 0 ? 'location' : undefined}>
             <span className="parent-timeline-dot" aria-hidden="true" />
-            <span className="parent-timeline-label">Start</span>
+            <span className="parent-timeline-label">Children’s progress</span>
           </a>
         </li>
         {stops.map((t, i) => (
-          <li key={t.id} className={`${i === at ? 'on' : ''}${i < at ? ' past' : ''}`} style={{ '--topic': t.colour } as React.CSSProperties}>
+          <li key={t.id} className={`${i === at ? 'on' : ''}${i < at ? ' past' : ''}${t.group ? ' group' : ''}`} style={{ '--topic': t.colour } as React.CSSProperties}>
             <a href="#parent" onClick={go(t.el)} aria-current={i === at ? 'location' : undefined}>
               <span className="parent-timeline-dot" aria-hidden="true" />
               <span className="parent-timeline-label">{t.title}</span>

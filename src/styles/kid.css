@@ -1187,3 +1187,47 @@ input.cs-box.wrong{ box-shadow:0 0 0 4px #C9C5DD inset; animation:shake .4s ease
 /* long choices (words, not numbers) wrap onto more lines on a narrow screen instead of running off it */
 html[data-area="learn"] .ex-answer:has(.choices){ flex:0 1 auto; min-width:0; max-width:100%; }
 @media (max-width: 600px){ .choice:has(.mo-opt), .choice:has(.cr-opt), .choice:has(.gp-opt-word){ font-size:clamp(20px, 3.4vh, 30px); min-height:56px; } }
+
+/* ---------- length in centimetres ---------- */
+/* a ruler, things to measure, a line to draw, paths on dot grids, the measure maze */
+.ln{ display:block; max-width:100%; height:auto; overflow:visible; }
+.ln text, .ln-in text, .ln-maze text{ user-select:none; -webkit-user-select:none; }
+.ln-ruler rect{ fill:#FFE9A8; stroke:#C9A800; stroke-width:3; }
+.ln-tick{ stroke:#6B5300; stroke-width:2.5; }
+.ln-num{ font:700 22px var(--k-font); fill:var(--k-ink); }
+.ln-break{ fill:#fff; stroke:#C9A800; stroke-width:3; }
+.ln-zero{ stroke:#B9B5D2; stroke-width:2; stroke-dasharray:5 5; }
+.ln-piece{ transition:transform .5s cubic-bezier(.45, 0, .25, 1); }
+.ln-piece.grabbable, .ln-knob.grabbable{ cursor:grab; touch-action:none; }
+.ln-piece.held, .ln-knob.held{ transition:none !important; cursor:grabbing; filter:drop-shadow(0 6px 6px rgba(43, 42, 76, .28)); }
+.ln-line{ stroke:var(--k-ink); stroke-width:8; stroke-linecap:round; transition:x2 .4s ease; }
+.ln-line.held{ transition:none; }
+.ln-line-start{ fill:var(--k-ink); }
+.ln-knob{ transition:transform .4s ease; }
+.ln-knob circle{ fill:var(--k-yellow); stroke:#B58900; stroke-width:3; }
+.ln-panel{ fill:#FAF9FE; stroke:#E3E0F0; stroke-width:2; }
+.ln-dot{ fill:#B9B5D2; }
+.ln-opt{ display:inline-flex; align-items:center; justify-content:center; }
+.ln-opt svg{ width:1.1em; height:1.1em; }
+.ln-opt-word{ font-weight:700; }
+.ln-len{ white-space:nowrap; }
+.ln-target{ display:inline-block; padding:4px 16px; border-radius:14px; background:#FFF4C2; box-shadow:0 0 0 3px #C9A800 inset; white-space:nowrap; }
+.ex-answer:has(.ln-maze){ align-self:stretch; flex:1; min-width:0; }
+.ln-maze{ height:100%; min-height:0; width:100%; display:flex; align-items:center; justify-content:center; }
+.ln-maze-svg{ display:block; max-width:100%; max-height:100%; width:auto; height:auto; touch-action:none; cursor:pointer; }
+.ln-edge{ stroke:#D9D5EA; stroke-width:10; stroke-linecap:round; }
+.ln-edge.on{ stroke:var(--k-yellow); }
+.ln-edge-tag{ fill:#fff; stroke:#C9C5DD; stroke-width:2.5; }
+.ln-edge-num{ font:700 26px var(--k-font); fill:var(--k-ink); pointer-events:none; }
+.ln-node{ fill:#C9C5DD; }
+.ln-node.on{ fill:#B58900; }
+.ln-node.start{ fill:#30A46C; }
+.ln-node.end{ fill:#E5484D; }
+.ln-maze.right .ln-edge.on{ stroke:var(--k-green); }
+.ln-maze.wrong .ln-maze-svg, .ln-in.wrong .tw-pic{ animation:shake .4s ease-in-out; }
+@media (prefers-reduced-motion: reduce){ .ln-piece, .ln-knob, .ln-line{ transition:none; } }
+.ex-prompt .ln{ display:inline-block; max-width:min(100%, 900px); max-height:34vh; width:auto; }
+/* the parent page: the overview by days or topics comes after the general sections, set apart on the page and in the timeline */
+.parent-in > .parent-view{ margin-top:32px; }
+.parent-timeline li.group{ margin-top:16px; }
+#parent-overview, #parent-kids, #parent-links{ scroll-margin-top:24px; }

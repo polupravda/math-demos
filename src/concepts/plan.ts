@@ -26,7 +26,7 @@ export const PLAN: Stage[] = [
       ch('P1.5', 'Adding and subtracting within 100', 'within-100'),
       ch('P1.6', 'Equal groups and arrays', 'groups'),
       ch('P1.7', 'Money: euros and cents', 'money'),
-      ch('P1.8', 'Length in centimetres'),
+      ch('P1.8', 'Length in centimetres', 'length'),
       ch('P1.9', 'Telling the time'),
       ch('P1.M2', 'Mixed: measuring and money'),
       ch('P1.10', '2D shapes'),

@@ -1,6 +1,6 @@
 # Primary 1: contents
 
-Status: **plan for review** (2026-12-03). Every chapter of Primary 1 (Singapore syllabus, with German realia), in teaching order, with its explainers and levels in the order a child meets them. The first eight chapters are built and listed as they are; the others are planned and not built yet. The plan follows the checklist in `docs/design-decisions.md` §0 and the chapter rows in `docs/curriculum.md` §5.
+Status: **plan for review** (2026-12-03). Every chapter of Primary 1 (Singapore syllabus, with German realia), in teaching order, with its explainers and levels in the order a child meets them. The first nine chapters are built and listed as they are; the others are planned and not built yet. The plan follows the checklist in `docs/design-decisions.md` §0 and the chapter rows in `docs/curriculum.md` §5.
 
 **Marks:** ▶ explainer (the first one opens the chapter; later ones come just before the level they prepare) · ✋ hands-on level (the child makes the change with the blocks, then says what came of it: a pair of tasks) · 💡 logic level (a starters level early, the puzzle level later) · 🔮 Predict level · 🧩 Puzzle level (with starters if its rules are new) · ★ stretch · **M** mixed chapter (nothing new: each level joins two earlier chapters).
 
@@ -16,7 +16,7 @@ Each level is five tasks. Multiplication and division are written the German way
 | P1.5 | Adding and subtracting within 100 | built | 13 + 2 explainers | Number machines | Pyramids to 100 |
 | P1.6 | Equal groups and arrays | built | 14 + 2 explainers | Odd one out | Cut into rectangles |
 | P1.7 | Money: euros and cents | built | 12 + 2 explainers | Fewest coins | Shopping lists |
-| P1.8 | Length in centimetres | planned | 13 + 1 explainer | Wiggly lines | Measure maze |
+| P1.8 | Length in centimetres | built | 13 + 1 explainer | Wiggly lines | Measure maze |
 | P1.9 | Telling the time | planned | 11 + 2 explainers | Day order | Time trails |
 | P1.M2 | Mixed: measuring and money | planned | 7 + 1 explainer | Number machines with cents and cm (returns) | — |
 | P1.10 | 2D shapes | planned | 12 + 1 explainer | Shape analogies | Grow the regions |
@@ -194,26 +194,26 @@ Builds on: P1.5 (adding within 100), P1.2 (counting on), P1.3 (the missing part)
 | 11 | Shopping lists | 🧩 | Which two of four things cost exactly 50 ct together? Prices in single cents; later, three things. Every shelf has exactly one answer |
 | ★ | Stretch | | Pay exactly with three coins (not the fewest: 30 ct as 10 + 10 + 10) · ? · 5 ct = 20 ct · both sides of = · money left after buying · 1 € is how many 10-cent coins? |
 
-## P1.8 Length in centimetres (planned)
+## P1.8 Length in centimetres (built)
 
-Builds on: P1.2 (a ruler is a number line), P1.5. Units written with a space (12 cm). Changes to known ideas: measuring starts at zero, not at the end of the ruler; a length stays the same wherever it's moved.
+Builds on: P1.2 (a ruler is a number line; comparing with the signs), P1.3 and P1.7 (how much more: how much longer), P1.4 (halves), P1.5. Units written with a space (12 cm). Changes to known ideas: measuring starts at zero, not at the end of the ruler; a length stays the same wherever it's moved.
 
 | # | Level | Kind | What the child does |
 | --- | --- | --- | --- |
-| ▶ | A row of 1-cm cubes becomes a ruler; an object is measured from zero; moved, it's still as long | explainer | |
+| ▶ | Ten 1-cm cubes get marks and numbers from zero and become a ruler; a ribbon from 0 to 6 is 6 cm; moved to 3–9 it's still 6 cm (count the spaces: 9 − 3 = 6) | explainer | |
 | 1 | Count the centimetres | | An object next to 1-cm cubes: how long? |
-| 2 | Line it up | ✋ | Drag the pencil so its end is at zero; then: how long is it? |
-| 3 | Read the ruler | | Objects starting at zero |
+| 2 | Line it up | ✋ | Drag the thing along the ruler (it snaps to whole cm) until it starts at zero; then: how long is it? |
+| 3 | Read the ruler | | Things starting at zero; then a ruler numbered only at 0, 5, 10, 15 |
 | 4 | Wiggly lines starters | 💡 | Two paths on a dot grid; count the 1-cm steps: which is longer? The wiggly one is longer than it looks |
 | 5 | Not at zero | known numbers first | From 0 to 6, then from 3 to 9: still 6 cm (count the spaces, not the marks) |
-| 6 | Longer or shorter? | | Compare two lengths with Chomp, and by how many centimetres |
+| 6 | Longer or shorter? | | Which sign? 6 cm ○ 9 cm (with the things drawn to scale first); how many centimetres longer, from a picture, then 14 cm − 9 cm |
 | 7 | Draw a line | | Drag the end of a line along the ruler to make it 7 cm |
 | 8 | Add and take away lengths | | 12 cm + 5 cm, a ribbon cut into two pieces |
-| 9 | Wiggly lines | 💡 | Paths of equal length that look different; find the longest of three |
-| 10 | Before you measure | 🔮 | Guess, then measure (a guess within 3 cm counts) |
+| 9 | Wiggly lines | 💡 | The longest of three paths; then two that may be just as long (●, ■ or =) |
+| 10 | Before you measure | 🔮 | Guess from one 1-cm cube beside it, no ruler (within 2 cm, or 3 cm from 10 cm on) |
 | 11 | Measure maze starters | 🧩 starters | A small maze with lengths on its paths; the path that adds up to the target is nearly drawn |
-| 12 | Measure maze | 🧩 | Find the path whose lengths add up to the target |
-| ★ | Stretch | | Measured from 5 to 13 · two pieces make 20 cm · a broken ruler |
+| 12 | Measure maze | 🧩 | Drag a path from the green dot to the red dot whose lengths add up to the target; 3 × 3, then 4 × 3; exactly one path fits |
+| ★ | Stretch | | Not from zero on a ruler numbered every 2 cm · two pieces make 20 cm · a broken ruler · a ribbon cut in half · a 4 × 3 maze |
 
 ## P1.9 Telling the time (planned)
 

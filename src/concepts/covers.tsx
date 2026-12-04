@@ -5,6 +5,7 @@ import { MiniTowers } from './part-whole/Towers';
 import { MiniTen } from './crossing-ten/Ten';
 import { ArrayPicture } from './groups/Groups';
 import { MoneyPicture } from './money/Money';
+import { MeasurePicture } from './length/Length';
 
 /** The picture on each concept's card on the Concepts page, by concept name. */
 export const COVERS: Record<string, ReactNode> = {
@@ -15,5 +16,6 @@ export const COVERS: Record<string, ReactNode> = {
   'mixed-1': <MiniTowers ns={[10, 3]} unit={12} />,
   'within-100': <MiniTowers ns={[10, 10, 10, 8, 5]} unit={11} />,
   groups: <ArrayPicture rows={3} cols={4} unit={22} />,
+  length: <MeasurePicture kind="pencil" len={4} to={5} />,
   money: <MoneyPicture ids={['c50', 'c20', 'c10', 'c5']} s={1} maxW={130} />,
 };
