@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import type { Concept } from '../concepts/registry';
+import { concepts, type Concept } from '../concepts/registry';
 import LevelBadge from '../awards/LevelBadge';
 import { ArrowIcon } from '../kid/icons';
 import { ROUND_SIZE, blockProgress, isComplete, levelState } from '../progress/mastery';
@@ -67,6 +67,15 @@ export default function ConceptView({ concept, block }: { concept: Concept; bloc
   const Playground = story ? story.Playground : mod.Playground;
   const onPlay = () => (story ? watched(concept.name, story.id) : played(concept.name));
   const currentId = exercise ? exercise.id : story ? `explain-${story.id}` : 'intro';
+  // The parent's mode: "Skip ⏭" goes on to the next explainer or level in teaching order without doing this one, and
+  // from the last level to the next built topic.
+  const order = ['intro', ...concept.blocks.flatMap((b) => { const x = explainerBefore(mod, b.id); return x ? [`explain-${x.id}`, b.id] : [b.id]; })];
+  const after = order[order.indexOf(currentId) + 1];
+  const built = concepts.filter((c) => c.load);
+  const nextTopic = built[built.findIndex((c) => c.name === concept.name) + 1];
+  const skip = !isParent ? null
+    : after ? { href: `#learn/${concept.name}/${after}`, label: 'Skip', title: 'Go to the next explainer or level (parent’s mode)' }
+    : nextTopic ? { href: `#learn/${nextTopic.name}`, label: nextTopic.title, title: `Go on to ${nextTopic.title} (parent’s mode)` } : null;
 
   return (
     <div className="cscreen">
@@ -141,6 +150,7 @@ export default function ConceptView({ concept, block }: { concept: Concept; bloc
             <ArrowIcon size={34} label="Let’s practise!" />
           </a>
         )}
+        {skip && <a className="dock-skip" href={skip.href} title={skip.title}>{skip.label} ⏭</a>}
       </nav>
     </div>
   );

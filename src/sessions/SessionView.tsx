@@ -95,12 +95,20 @@ export default function SessionView({ n, item }: { n: number; item: string | nul
           nextHref={(after) => {
             // the next thing in the day that's open after this round; at the end of the day, back to the days
             const ix = items.findIndex((_, i) => i > at && itemOpen(after, s, i, logic, isParent));
-            return ix >= 0 ? dayHref(n, items[ix]) : '#learn';
+            return ix >= 0 ? dayHref(n, items[ix]) : isParent && n < SESSIONS.length ? dayHref(n + 1) : '#learn';
           }}
         />
       );
     }
   }
+
+  // The parent's mode: "Skip ⏭" goes on to the next explainer or level in the day without doing this one, and from the
+  // day's last item to the next day, so a grown-up can look through several days in a row.
+  const shownAt = shown ? items.indexOf(shown) : -1;
+  const lastDay = n >= SESSIONS.length;
+  const skip = !isParent || shownAt < 0 ? null
+    : shownAt < items.length - 1 ? { href: dayHref(n, items[shownAt + 1]), label: 'Skip', title: 'Go to the next explainer or level (parent’s mode)' }
+    : lastDay ? null : { href: dayHref(n + 1), label: `Day ${n + 1}`, title: `Go on to day ${n + 1} (parent’s mode)` };
 
   const explainers = items.map((it, i) => ({ it, i })).filter(({ it }) => it.kind === 'explainer');
   const rest = items.map((it, i) => ({ it, i })).filter(({ it }) => it.kind !== 'explainer');
@@ -142,6 +150,7 @@ export default function SessionView({ n, item }: { n: number; item: string | nul
         {next && next.kind !== 'explainer' && shown && itemKey(shown) !== itemKey(next) && (
           <a className="dock-go" href={dayHref(n, next)} title="Let’s practise!"><ArrowIcon size={34} label="Let’s practise!" /></a>
         )}
+        {skip && <a className="dock-skip" href={skip.href} title={skip.title}>{skip.label} ⏭</a>}
       </nav>
     </div>
   );

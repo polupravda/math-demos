@@ -798,7 +798,7 @@ export const SESSIONS: Session[] = [
     "n": 16,
     "name": "Yumbo",
     "seed": 566,
-    "points": 60,
+    "points": 57,
     "review": [
       {
         "concept": "number-line",
@@ -831,28 +831,28 @@ export const SESSIONS: Session[] = [
       {
         "kind": "explainer",
         "concept": "within-100",
-        "id": "columns",
+        "id": "shapes",
         "points": 2
       },
       {
         "kind": "level",
         "concept": "within-100",
-        "id": "col-start",
-        "points": 16
+        "id": "shape-start",
+        "points": 13
       }
     ],
     "learnt": [
       "Take it back to the ten",
       "Back to the ten",
       "Number machines",
-      "Column starters"
+      "Shape starters"
     ]
   },
   {
     "n": 17,
     "name": "Kribbit",
     "seed": 603,
-    "points": 67,
+    "points": 60,
     "review": [
       {
         "concept": "part-whole",
@@ -865,6 +865,18 @@ export const SESSIONS: Session[] = [
     ],
     "items": [
       {
+        "kind": "explainer",
+        "concept": "within-100",
+        "id": "columns",
+        "points": 2
+      },
+      {
+        "kind": "level",
+        "concept": "within-100",
+        "id": "col-start",
+        "points": 16
+      },
+      {
         "kind": "level",
         "concept": "within-100",
         "id": "columns",
@@ -873,27 +885,21 @@ export const SESSIONS: Session[] = [
       {
         "kind": "level",
         "concept": "within-100",
-        "id": "predict",
-        "points": 10
-      },
-      {
-        "kind": "level",
-        "concept": "within-100",
-        "id": "pyramids",
-        "points": 31
+        "id": "shapes",
+        "points": 16
       }
     ],
     "learnt": [
+      "Column starters",
       "Column sums",
-      "Could that be right?",
-      "Pyramids to 100"
+      "Shape sums"
     ]
   },
   {
     "n": 18,
     "name": "Noodle",
     "seed": 640,
-    "points": 66,
+    "points": 56,
     "review": [
       {
         "concept": "part-whole",
@@ -908,9 +914,112 @@ export const SESSIONS: Session[] = [
       {
         "kind": "level",
         "concept": "within-100",
-        "id": "stretch",
+        "id": "predict",
         "points": 10
       },
+      {
+        "kind": "level",
+        "concept": "within-100",
+        "id": "cross-start",
+        "points": 14
+      },
+      {
+        "kind": "level",
+        "concept": "within-100",
+        "id": "cross-sums",
+        "points": 24
+      }
+    ],
+    "learnt": [
+      "Could that be right?",
+      "Cross sum starters",
+      "Cross sums"
+    ]
+  },
+  {
+    "n": 19,
+    "name": "Flonk",
+    "seed": 677,
+    "points": 56,
+    "review": [
+      {
+        "concept": "part-whole",
+        "id": "pyramid"
+      },
+      {
+        "concept": "place-value",
+        "id": "train"
+      }
+    ],
+    "items": [
+      {
+        "kind": "level",
+        "concept": "within-100",
+        "id": "pyramids",
+        "points": 31
+      },
+      {
+        "kind": "level",
+        "concept": "within-100",
+        "id": "eq-start",
+        "points": 17
+      }
+    ],
+    "learnt": [
+      "Pyramids to 100",
+      "Equation crossword starters"
+    ]
+  },
+  {
+    "n": 20,
+    "name": "Sprock",
+    "seed": 714,
+    "points": 47,
+    "review": [
+      {
+        "concept": "number-line",
+        "id": "square"
+      },
+      {
+        "concept": "crossing-ten",
+        "id": "star-add"
+      }
+    ],
+    "items": [
+      {
+        "kind": "level",
+        "concept": "within-100",
+        "id": "eq-cross",
+        "points": 29
+      },
+      {
+        "kind": "level",
+        "concept": "within-100",
+        "id": "stretch",
+        "points": 10
+      }
+    ],
+    "learnt": [
+      "Equation crosswords",
+      "Stretch: tricky questions"
+    ]
+  },
+  {
+    "n": 21,
+    "name": "Wuzzle",
+    "seed": 751,
+    "points": 63,
+    "review": [
+      {
+        "concept": "crossing-ten",
+        "id": "make-ten"
+      },
+      {
+        "concept": "place-value",
+        "id": "build"
+      }
+    ],
+    "items": [
       {
         "kind": "explainer",
         "concept": "groups",
@@ -946,39 +1055,39 @@ export const SESSIONS: Session[] = [
         "concept": "groups",
         "id": "rows",
         "points": 8
-      }
-    ],
-    "learnt": [
-      "Stretch: tricky questions",
-      "Count equal groups",
-      "Make equal groups",
-      "Groups are adding again",
-      "Odd one out starters",
-      "Rows and columns"
-    ]
-  },
-  {
-    "n": 19,
-    "name": "Flonk",
-    "seed": 677,
-    "points": 63,
-    "review": [
-      {
-        "concept": "part-whole",
-        "id": "pyramid"
       },
-      {
-        "concept": "place-value",
-        "id": "train"
-      }
-    ],
-    "items": [
       {
         "kind": "level",
         "concept": "groups",
         "id": "turn",
         "points": 7
+      }
+    ],
+    "learnt": [
+      "Count equal groups",
+      "Make equal groups",
+      "Groups are adding again",
+      "Odd one out starters",
+      "Rows and columns",
+      "Turn the array"
+    ]
+  },
+  {
+    "n": 22,
+    "name": "Borp",
+    "seed": 788,
+    "points": 66,
+    "review": [
+      {
+        "concept": "number-line",
+        "id": "seesaw"
       },
+      {
+        "concept": "crossing-ten",
+        "id": "star-take"
+      }
+    ],
+    "items": [
       {
         "kind": "level",
         "concept": "groups",
@@ -1008,38 +1117,38 @@ export const SESSIONS: Session[] = [
         "concept": "groups",
         "id": "odd",
         "points": 18
-      }
-    ],
-    "learnt": [
-      "Turn the array",
-      "Arrays in numbers",
-      "Share it out",
-      "Share and group",
-      "Odd one out"
-    ]
-  },
-  {
-    "n": 20,
-    "name": "Sprock",
-    "seed": 714,
-    "points": 63,
-    "review": [
-      {
-        "concept": "number-line",
-        "id": "square"
       },
-      {
-        "concept": "crossing-ten",
-        "id": "star-add"
-      }
-    ],
-    "items": [
       {
         "kind": "level",
         "concept": "groups",
         "id": "predict",
         "points": 10
+      }
+    ],
+    "learnt": [
+      "Arrays in numbers",
+      "Share it out",
+      "Share and group",
+      "Odd one out",
+      "Will it work?"
+    ]
+  },
+  {
+    "n": 23,
+    "name": "Tiki",
+    "seed": 825,
+    "points": 68,
+    "review": [
+      {
+        "concept": "crossing-ten",
+        "id": "take"
       },
+      {
+        "concept": "place-value",
+        "id": "crossword"
+      }
+    ],
+    "items": [
       {
         "kind": "level",
         "concept": "groups",
@@ -1051,36 +1160,36 @@ export const SESSIONS: Session[] = [
         "concept": "groups",
         "id": "rect",
         "points": 29
-      }
-    ],
-    "learnt": [
-      "Will it work?",
-      "Rectangle starters",
-      "Cut into rectangles"
-    ]
-  },
-  {
-    "n": 21,
-    "name": "Wuzzle",
-    "seed": 751,
-    "points": 67,
-    "review": [
-      {
-        "concept": "crossing-ten",
-        "id": "make-ten"
       },
-      {
-        "concept": "place-value",
-        "id": "build"
-      }
-    ],
-    "items": [
       {
         "kind": "level",
         "concept": "groups",
         "id": "stretch",
         "points": 15
+      }
+    ],
+    "learnt": [
+      "Rectangle starters",
+      "Cut into rectangles",
+      "Stretch: tricky questions"
+    ]
+  },
+  {
+    "n": 24,
+    "name": "Mumble",
+    "seed": 862,
+    "points": 61,
+    "review": [
+      {
+        "concept": "crossing-ten",
+        "id": "doubles"
       },
+      {
+        "concept": "number-line",
+        "id": "predict"
+      }
+    ],
+    "items": [
       {
         "kind": "explainer",
         "concept": "money",
@@ -1110,38 +1219,38 @@ export const SESSIONS: Session[] = [
         "concept": "money",
         "id": "fewest-start",
         "points": 15
-      }
-    ],
-    "learnt": [
-      "Stretch: tricky questions",
-      "Count same coins",
-      "Swap the coins",
-      "Count mixed coins",
-      "Fewest coins starters"
-    ]
-  },
-  {
-    "n": 22,
-    "name": "Borp",
-    "seed": 788,
-    "points": 67,
-    "review": [
-      {
-        "concept": "number-line",
-        "id": "seesaw"
       },
-      {
-        "concept": "crossing-ten",
-        "id": "star-take"
-      }
-    ],
-    "items": [
       {
         "kind": "level",
         "concept": "money",
         "id": "euros",
         "points": 9
+      }
+    ],
+    "learnt": [
+      "Count same coins",
+      "Swap the coins",
+      "Count mixed coins",
+      "Fewest coins starters",
+      "Euro coins and notes"
+    ]
+  },
+  {
+    "n": 25,
+    "name": "Zazoo",
+    "seed": 899,
+    "points": 58,
+    "review": [
+      {
+        "concept": "crossing-ten",
+        "id": "three"
       },
+      {
+        "concept": "crossing-ten",
+        "id": "lines"
+      }
+    ],
+    "items": [
       {
         "kind": "level",
         "concept": "money",
@@ -1174,7 +1283,6 @@ export const SESSIONS: Session[] = [
       }
     ],
     "learnt": [
-      "Euro coins and notes",
       "Enough to buy?",
       "How much more do you need?",
       "Fewest coins",
@@ -1182,18 +1290,18 @@ export const SESSIONS: Session[] = [
     ]
   },
   {
-    "n": 23,
-    "name": "Tiki",
-    "seed": 825,
+    "n": 26,
+    "name": "Pom",
+    "seed": 936,
     "points": 58,
     "review": [
       {
         "concept": "crossing-ten",
-        "id": "take"
+        "id": "predict"
       },
       {
         "concept": "place-value",
-        "id": "crossword"
+        "id": "digits"
       }
     ],
     "items": [
@@ -1223,18 +1331,18 @@ export const SESSIONS: Session[] = [
     ]
   },
   {
-    "n": 24,
-    "name": "Mumble",
-    "seed": 862,
+    "n": 27,
+    "name": "Grubbo",
+    "seed": 973,
     "points": 69,
     "review": [
       {
-        "concept": "crossing-ten",
-        "id": "doubles"
+        "concept": "number-line",
+        "id": "path"
       },
       {
-        "concept": "number-line",
-        "id": "predict"
+        "concept": "crossing-ten",
+        "id": "trail"
       }
     ],
     "items": [
@@ -1298,18 +1406,18 @@ export const SESSIONS: Session[] = [
     ]
   },
   {
-    "n": 25,
-    "name": "Zazoo",
-    "seed": 899,
+    "n": 28,
+    "name": "Ozzle",
+    "seed": 1010,
     "points": 55,
     "review": [
       {
-        "concept": "crossing-ten",
-        "id": "three"
+        "concept": "place-value",
+        "id": "predict"
       },
       {
-        "concept": "crossing-ten",
-        "id": "lines"
+        "concept": "part-whole",
+        "id": "missing"
       }
     ],
     "items": [
@@ -1346,18 +1454,18 @@ export const SESSIONS: Session[] = [
     ]
   },
   {
-    "n": 26,
-    "name": "Pom",
-    "seed": 936,
+    "n": 29,
+    "name": "Fibble",
+    "seed": 1047,
     "points": 48,
     "review": [
       {
-        "concept": "crossing-ten",
-        "id": "predict"
+        "concept": "mixed-1",
+        "id": "teen"
       },
       {
         "concept": "place-value",
-        "id": "digits"
+        "id": "rename"
       }
     ],
     "items": [

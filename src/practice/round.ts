@@ -3,6 +3,19 @@ import type { ExerciseBlock, Question } from './types';
 
 const ALL_SLOTS = Array.from({ length: ROUND_SIZE }, (_, i) => i);
 
+/**
+ * Easy to hard within a session (2026-12-04): a level's slots go from easy to hard, so a round that takes several tasks
+ * from one level elsewhere (a day's review) takes them in rising slot order. Otherwise a session can show a hard task
+ * and then one that looks the same, only easier. `risingSlot(j, m)` is the slot for the j-th of m tasks taken from one
+ * level in one round: random within a band, the bands in rising order, so the slots never go down (m = 2: 0–1, then
+ * 2–4; m = 3: 0, then 1–2, then 3–4).
+ */
+export function risingSlot(j: number, m: number): number {
+  const lo = Math.floor((j * ROUND_SIZE) / m);
+  const hi = Math.max(lo, Math.floor(((j + 1) * ROUND_SIZE) / m) - 1);
+  return lo + Math.floor(Math.random() * (hi - lo + 1));
+}
+
 /** The numbers a task works on: its `example`, or else the numbers in its key, in order of size. */
 export const exampleOf = (q: Question) => q.example ?? (q.key.match(/\d+/g) ?? []).map(Number).sort((a, b) => a - b).join(',');
 

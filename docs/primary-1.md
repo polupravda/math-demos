@@ -13,7 +13,7 @@ Each level is five tasks. Multiplication and division are written the German way
 | P1.3 | Part-whole and fact families | built | 12 + 2 explainers | Cup balances | Number pyramids |
 | P1.4 | Crossing ten | built | 15 + 2 explainers | Ten lines | Operation trails |
 | P1.M1 | Mixed: numbers to 20 and 100 | built | 7 + 1 explainer | Cup balances to 20 (returns) | — |
-| P1.5 | Adding and subtracting within 100 | built | 13 + 2 explainers | Number machines | Pyramids to 100 |
+| P1.5 | Adding and subtracting within 100 | built | 19 + 3 explainers | Number machines | Cross sums, pyramids to 100, equation crosswords |
 | P1.6 | Equal groups and arrays | built | 14 + 2 explainers | Odd one out | Cut into rectangles |
 | P1.7 | Money: euros and cents | built | 12 + 2 explainers | Fewest coins | Shopping lists |
 | P1.8 | Length in centimetres | built | 13 + 1 explainer | Wiggly lines | Measure maze |
@@ -141,11 +141,18 @@ Builds on: P1.1, P1.2, P1.4, P1.M1.
 | 6 | Take it back to the ten | ✋ |
 | 7 | Back to the ten | known numbers first |
 | 8 | Number machines | 💡 |
+| ▶ | Shapes as numbers | explainer |
+| 9 | Shape starters | starters (an unknown: ● + ● = 12) |
 | ▶ | Adding in columns | explainer |
-| 9 | Column starters | |
-| 10 | Column sums | |
-| 11 | Could that be right? | 🔮 |
-| 12 | Pyramids to 100 | 🧩 (rules known) |
+| 10 | Column starters | |
+| 11 | Column sums | |
+| 12 | Shape sums | two-digit numbers |
+| 13 | Could that be right? | 🔮 |
+| 14 | Cross sum starters | starters |
+| 15 | Cross sums | 🧩 |
+| 16 | Pyramids to 100 | 🧩 (rules known) |
+| 17 | Equation crossword starters | starters |
+| 18 | Equation crosswords | 🧩 (+ and −) |
 | ★ | Stretch: tricky questions | |
 
 ---

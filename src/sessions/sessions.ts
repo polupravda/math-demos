@@ -1,7 +1,7 @@
 import type { Concept } from '../concepts/registry';
-import { int } from '../practice/random';
+import { risingSlot } from '../practice/round';
 import type { ExerciseBlock } from '../practice/types';
-import { blockProgress, isComplete } from '../progress/mastery';
+import { ROUND_SIZE, blockProgress, isComplete } from '../progress/mastery';
 import type { UserProgress } from '../progress/types';
 import { SESSIONS, type Session, type SessionItem } from './plan';
 import { concepts } from '../concepts/registry';
@@ -97,15 +97,20 @@ export function itemOpen(p: UserProgress, s: Session, index: number, _logic?: (i
 
 /**
  * A session's review: five tasks from two levels learnt in earlier sessions, taking turns, each made by that level's
- * own generator (with a random slot, so any of its kinds of task can come up).
+ * own generator. Easy to hard within a session: each level's tasks come in rising slot order (`risingSlot`), so a
+ * number crossword with renamed clues is never followed by one with plain tens-and-ones clues.
  */
 export function reviewBlock(s: Session, sources: ExerciseBlock[]): ExerciseBlock {
+  const n = sources.length;
   return {
     id: reviewId(s.n),
     title: `Review: ${sources.map((b) => b.title).join(' and ')}`,
     goal: `Revise what was learnt in earlier days: ${sources.map((b) => b.title).join(' and ')}.`,
     points: [2, 2, 2, 2, 2],
     thumb: null,
-    generate: (i) => sources[i % sources.length].generate(int(0, 4)),
+    generate: (i) => {
+      const k = i % n, j = Math.floor(i / n), m = Math.ceil((ROUND_SIZE - k) / n);
+      return sources[k].generate(risingSlot(j, m));
+    },
   };
 }

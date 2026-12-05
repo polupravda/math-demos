@@ -596,6 +596,21 @@ input.pyr-cell.wrong{ box-shadow:0 0 0 4px #C9C5DD inset; animation:shake .4s ea
 .q-then{ display:inline-flex; align-items:center; gap:6px; white-space:nowrap; }
 .xw-missing{ color:#C9C5DD; font-size:1.3em; font-weight:700; }
 
+/*
+ * number crosswords with operations (P1.5: cross sums, equation crosswords): squares on a 5 × 5 grid, the signs between
+ * them; the squares are the place value crossword's (.xw-cell), sized for two-digit numbers.
+ */
+.ncx{ --cell:clamp(58px, 10.5vh, 96px); display:grid; grid-template-columns:var(--cell) 40px var(--cell) 40px var(--cell);
+  grid-template-rows:var(--cell) 40px var(--cell) 40px var(--cell); gap:4px; }
+.ncx-place{ display:flex; align-items:center; justify-content:center; }
+.ncx .xw-cell.ncx-sq{ font-size:calc(var(--cell) * .46); }
+.ncx-op{ font:700 clamp(26px, 4.4vh, 40px)/1 var(--k-font); }
+
+/* shapes as numbers (P1.5): a circle, a square or a triangle in a number sentence, and the sentences one under another */
+.shape-sym{ display:inline-block; vertical-align:-0.12em; overflow:visible; }
+.parent-pic svg.shape-sym, .ex-visual svg.shape-sym, .sc-pic svg.shape-sym{ width:1em; height:1em; max-width:none; max-height:none; flex:none; }
+.shape-lines{ display:inline-flex; flex-direction:column; align-items:flex-start; gap:.35em; }
+
 
 /* Next floats in the canvas's bottom-right corner, with feedback in a speech bubble just above it */
 .ex-next{ position:absolute; right:22px; bottom:20px; z-index:3; }
@@ -1079,6 +1094,11 @@ input.cs-box.wrong{ box-shadow:0 0 0 4px #C9C5DD inset; animation:shake .4s ease
   text-decoration:underline; text-underline-offset:4px; text-decoration-thickness:2px; white-space:nowrap; }
 .btn-skip:hover{ color:var(--k-ink); }
 .btn-skip:focus-visible{ outline:4px solid var(--k-yellow); outline-offset:2px; border-radius:6px; }
+/* the parent's mode: "Skip ⏭" at the end of the dock, to the next explainer or level (and on to the next day or topic) */
+.dock-skip{ flex:none; align-self:center; margin-left:8px; padding:6px 4px; color:var(--k-muted); font:600 19px var(--k-font);
+  text-decoration:underline; text-underline-offset:4px; text-decoration-thickness:2px; white-space:nowrap; }
+.dock-skip:hover{ color:var(--k-ink); }
+.dock-skip:focus-visible{ outline:4px solid var(--k-yellow); outline-offset:2px; border-radius:6px; }
 
 /* ---------- days (sessions) on the Concepts page (src/components/ConceptsHome.tsx, src/sessions/) ---------- */
 .kview{ display:inline-flex; gap:6px; padding:5px; margin:0 0 18px; border-radius:999px; background:var(--k-soft); }

@@ -2,6 +2,7 @@ import { UNIT_BLOCK, towerColour } from '../part-whole/Towers';
 import { BlockStory, hide, show, type StoryScene } from '../../kid/BlockStory';
 import type { Step } from '../../kid/Storyboard';
 import type { ExtraExplainer } from '../../practice/types';
+import { SHAPES, ShapesIcon } from './Shapes';
 
 /*
  * Adding in columns (before *Column starters*; see "Explainers before what they explain" in docs/design-decisions.md).
@@ -46,7 +47,51 @@ const STEPS: Step<StoryScene>[] = [
 
 const START = start();
 
+/*
+ * Shapes as numbers (before *Shape starters*). A shape stands for a number, and the same shape is always the same
+ * number. Two circles make 8: under each circle stand the same blocks, four and four, so the circle is 4. Then a circle
+ * and a square make 7: the circle is still 4, so the square is 3.
+ */
+const EQ = '#F2711C', OP = '#7A7799';
+const L1 = 150, L2 = 455; // the two lines' middles
+const SX = { a: 260, plus: 370, b: 480, eq: 590, total: 690, res: 900, resEq: 990, resN: 1080 };
+
+function shapeStart(): StoryScene {
+  const s: StoryScene = {};
+  const txt = (x: number, mid: number, t: string, fill = INK, size = 84) => ({ kind: 'text' as const, x, y: mid + size * 0.35, text: t, size, fill, o: 0 });
+  const circle = (x: number, y: number) => ({ kind: 'dot' as const, x, y, r: 42, fill: SHAPES.circle.fill, stroke: SHAPES.circle.stroke, o: 0 });
+  const square = (x: number, y: number) => ({ kind: 'box' as const, x: x - 40, y: y - 40, w: 80, h: 80, r: 10, fill: SHAPES.square.fill, stroke: SHAPES.square.stroke, o: 0 });
+  // line 1: ● + ● = 8, and the blocks under each circle
+  s.c1 = circle(SX.a, L1); s.p1 = txt(SX.plus, L1, '+', OP); s.c2 = circle(SX.b, L1); s.e1 = txt(SX.eq, L1, '=', EQ); s.t1 = txt(SX.total, L1, '8');
+  for (const [name, x] of [['ta', SX.a], ['tb', SX.b]] as const) {
+    for (let k = 0; k < 4; k++) s[`${name}${k}`] = { kind: 'block', x: x - 17, y: L1 + 60 + k * 34, u: 34, fill: UNIT_BLOCK.fill, stroke: UNIT_BLOCK.border, o: 0 };
+  }
+  s.r1 = circle(SX.res, L1); s.r1e = txt(SX.resEq, L1, '=', EQ); s.r1n = txt(SX.resN, L1, '4', '#1E9A4E');
+  // line 2: ● + ■ = 7
+  s.c3 = circle(SX.a, L2); s.p2 = txt(SX.plus, L2, '+', OP); s.s1 = square(SX.b, L2); s.e2 = txt(SX.eq, L2, '=', EQ); s.t2 = txt(SX.total, L2, '7');
+  s.r2 = square(SX.res, L2); s.r2e = txt(SX.resEq, L2, '=', EQ); s.r2n = txt(SX.resN, L2, '3', '#1E9A4E');
+  return s;
+}
+
+const SHAPE_STEPS: Step<StoryScene>[] = [
+  { say: 'A shape can stand for a number. The same shape is always the same number.', caption: 'Same shape, same number', change: (s) => show(s, 'c1', 'p1', 'c2', 'e1', 't1') },
+  { say: 'Two circles make eight. Each circle hides the same number of blocks: four and four.', caption: '4 + 4 = 8', change: (s) => show(s, ...[0, 1, 2, 3].flatMap((k) => [`ta${k}`, `tb${k}`])) },
+  { say: 'So the circle is four.', caption: 'The circle is 4.', change: (s) => show(s, 'r1', 'r1e', 'r1n') },
+  { say: 'Now a circle and a square make seven.', caption: 'A circle and a square make 7.', change: (s) => { hide(s, ...[0, 1, 2, 3].flatMap((k) => [`ta${k}`, `tb${k}`])); show(s, 'c3', 'p2', 's1', 'e2', 't2'); } },
+  { say: 'The circle is still four. Four and three make seven, so the square is three.', caption: 'The square is 3.', change: (s) => show(s, 'r2', 'r2e', 'r2n') },
+];
+
+const SHAPE_START = shapeStart();
+
 export const within100Explainers: ExtraExplainer[] = [
+  {
+    id: 'shapes',
+    title: 'Shapes as numbers',
+    before: 'shape-start',
+    Playground: ({ onPlay }) => <BlockStory start={SHAPE_START} steps={SHAPE_STEPS} onPlay={onPlay} label="Two circles make eight, so a circle is four" />,
+    narration: SHAPE_STEPS.map((s) => s.say),
+    thumb: <ShapesIcon size={44} />,
+  },
   {
     id: 'columns',
     title: 'Adding in columns',

@@ -1,6 +1,6 @@
 import { blobPath } from '../../kid/Blob';
 import { pairs } from '../../practice/pairs';
-import { int, pick } from '../../practice/random';
+import { int, pick, shuffle } from '../../practice/random';
 import { Eqn, Op } from '../../practice/Equation';
 import type { ExerciseBlock, Question } from '../../practice/types';
 import BlocksPicture from '../place-value/blocksPicture';
@@ -10,6 +10,8 @@ import { pyramidQuestion } from '../part-whole/exercises';
 import { MiniTowers } from '../part-whole/Towers';
 import { ColumnSum, columnAnswer, type ColumnTask, type ColumnValue } from './ColumnSum';
 import { Machine, MachineIcon, type MachineRow } from './Machine';
+import NumberCross, { CrossIcon, fits, sentences, solvable, squares, type CrossGrid, type CrossOp, type CrossValue } from './NumberCross';
+import { SHAPES, ShapeLines, ShapesIcon, type ShapeId, type ShapeLine, type Term } from './Shapes';
 
 /*
  * "Adding and subtracting within 100" (docs/curriculum.md, P1.5). It builds on Place value (a ten is ten ones), the
@@ -21,6 +23,9 @@ import { Machine, MachineIcon, type MachineRow } from './Machine';
  * on known numbers first ("Pattern before numbers": 8 + 5 = 8 + 2 + ?, then 28 + 5 = 28 + 2 + ?). The column method
  * gets its own explainer and starters. The logic puzzle is number machines (a hidden rule; starters, then puzzles), and
  * the puzzle is number pyramids again, whose rules are known, now with two-digit numbers.
+ *
+ * Added 2026-12-04, at the owner's request: shapes as numbers (an unknown to find; an explainer, starters, then shape
+ * sums), and number crosswords with operations (cross sums, then equation crosswords, each with starters).
  */
 
 type Verdict = 'right' | 'wrong' | null;
@@ -457,6 +462,192 @@ const pyramids: ExerciseBlock = {
   generate: (i) => pyramidQuestion(makePyramid([0, 1, 1, 2, 2][i], false, true)),
 };
 
+/* ---------- shapes as numbers: shape starters and shape sums ---------- */
+
+/*
+ * A shape stands for a number we don't know, and the same shape is always the same number (the explainer before
+ * *Shape starters* shows it: ● + ● = 8, so ● = 4; ● + ■ = 7, so ■ = 3). Starters on small numbers the child knows: a
+ * shape and a number, two of the same shape (a double), three of them, then two and three lines, each line giving the
+ * number the next one needs. *Shape sums* does the same with two-digit numbers: whole tens first, halves without
+ * breaking a ten, then chains whose last line may cross a ten, with the lines out of order.
+ */
+const SHAPE_ONE = 'The circle and the number make the total. Count on from the number to the total.';
+const SHAPE_SAME = 'The same shape is always the same number. Split the total into equal parts, one for each shape.';
+const SHAPE_CHAIN = 'The same shape is always the same number. Start with the line that has only one shape you don’t know. Find its number, then use it in the next line.';
+
+/** Whether adding a and b keeps the ones under ten (and so taking one back from the sum breaks no ten). */
+const noCarry = (a: number, b: number) => (a % 10) + (b % 10) <= 9;
+/** A two-digit number whose double breaks no ten: 1–4 tens, 1–4 ones. */
+const halvable = () => int(1, 4) * 10 + int(1, 4);
+
+function shapeQuestion(kind: string, lines: ShapeLine[], ask: ShapeId, value: number, explanation: string): Question {
+  return {
+    key: `sh-${kind}-${lines.map((l) => [...l.terms.filter((t) => typeof t === 'number'), l.total].join('-')).join('-')}`,
+    prompt: <ShapeLines lines={lines} />,
+    say: `What number is the ${SHAPES[ask].word}?`,
+    answer: { kind: 'number', value },
+    explanation,
+  };
+}
+
+const shapeStart: ExerciseBlock = {
+  id: 'shape-start',
+  points: [2, 2, 2, 3, 4],
+  title: 'Shape starters',
+  goal: 'A shape stands for a number, and the same shape is always the same number. Small numbers: ● + 3 = 8, ● + ● = 12, ● + ● + ● = 9, then two and three lines (● + ● = 10, ● + ■ = 8: ■ = ?).',
+  thumb: <ShapesIcon />,
+  generate: (i) => {
+    if (i === 0) { const c = int(2, 9), a = int(1, 9); return shapeQuestion('one', [{ terms: ['circle', a], total: c + a }], 'circle', c, SHAPE_ONE); }
+    if (i === 1) { const c = int(2, 9); return shapeQuestion('two', [{ terms: ['circle', 'circle'], total: 2 * c }], 'circle', c, SHAPE_SAME); }
+    if (i === 2) { const c = int(2, 5); return shapeQuestion('three', [{ terms: ['circle', 'circle', 'circle'], total: 3 * c }], 'circle', c, SHAPE_SAME); }
+    for (;;) {
+      const c = int(2, i === 3 ? 7 : 6), sq = int(1, 9), tr = int(1, 9);
+      if (sq === c || tr === sq) continue;
+      const lines: ShapeLine[] = [{ terms: ['circle', 'circle'], total: 2 * c }, { terms: ['circle', 'square'], total: c + sq }];
+      if (i === 3) return shapeQuestion('pair', lines, 'square', sq, SHAPE_CHAIN);
+      return shapeQuestion('chain', [...lines, { terms: ['square', 'triangle'], total: sq + tr }], 'triangle', tr, SHAPE_CHAIN);
+    }
+  },
+};
+
+const shapes: ExerciseBlock = {
+  id: 'shapes',
+  points: [2, 2, 3, 4, 5],
+  title: 'Shape sums',
+  goal: 'Shapes as numbers with two-digit numbers: two equal shapes make whole tens (● + ● = 60), then a half that breaks no ten (● + ● = 68), then lines that lead from one shape to the next; the last ones may cross a ten and come out of order.',
+  thumb: <ShapesIcon />,
+  generate: (i) => {
+    if (i === 0) { const c = int(1, 4) * 10; return shapeQuestion('tens', [{ terms: ['circle', 'circle'], total: 2 * c }], 'circle', c, SHAPE_SAME); }
+    if (i === 1) { const c = halvable(); return shapeQuestion('half', [{ terms: ['circle', 'circle'], total: 2 * c }], 'circle', c, SHAPE_SAME); }
+    for (;;) {
+      const c = halvable(), sq = int(11, 59), tr = int(11, 59);
+      if (sq === c || tr === sq || c + sq > 99 || sq + tr > 99) continue;
+      const lines: ShapeLine[] = [{ terms: ['circle', 'circle'], total: 2 * c }, { terms: ['circle', 'square'], total: c + sq }];
+      if (i === 2) { if (noCarry(c, sq)) return shapeQuestion('pair', lines, 'square', sq, SHAPE_CHAIN); continue; }
+      const all = [...lines, { terms: ['square', 'triangle'] as Term[], total: sq + tr }];
+      if (i === 3) { if (noCarry(c, sq) && noCarry(sq, tr)) return shapeQuestion('chain', all, 'triangle', tr, SHAPE_CHAIN); continue; }
+      // the last: a ten crossed somewhere, and the lines out of order (the one to start with isn't on top)
+      if (noCarry(c, sq) && noCarry(sq, tr)) continue;
+      return shapeQuestion('mixed', [all[2], all[0], all[1]], 'triangle', tr, SHAPE_CHAIN);
+    }
+  },
+};
+
+/* ---------- number crosswords with operations: cross sums, then equation crosswords ---------- */
+
+/*
+ * Every row and every column is a number sentence (NumberCross.tsx). Cross sums first: four squares, each row adding
+ * up to the number at its end and each column to the number under it. The starters have small numbers and one, two,
+ * then three squares empty; the puzzles have two-digit numbers (whole tens first; no ten broken until the last one).
+ * Then equation crosswords: a third row and column of results, with + or − (all rows share a sign, all columns
+ * another), and up to five squares empty. The given squares always settle the rest, one sentence at a time, so each
+ * crossword has one answer; any numbers that fit every sentence count as right.
+ */
+const CROSS_SUMS = 'Each row adds up to the number at its end, and each column adds up to the number under it. Start where only one square is empty.';
+const CROSS_EQ = 'Each row and each column is a number sentence. Start with a sentence that has only one empty square.';
+
+/** Whether the sentence x op y = z, written as an adding sentence, keeps the ones under ten. */
+const sentenceNoCarry = (x: number, op: CrossOp, y: number, z: number) => (op === '+' ? noCarry(x, y) : noCarry(z, y));
+
+/** The numbers of a grid from its four corner squares: undefined when a number falls outside 1–max. */
+function crossValues(full: boolean, rowOp: CrossOp, colOp: CrossOp, a: number, b: number, d: number, e: number, max: number): number[] | undefined {
+  const f = (op: CrossOp, x: number, y: number) => (op === '+' ? x + y : x - y);
+  const v = [a, b, f(rowOp, a, b), d, e, f(rowOp, d, e), f(colOp, a, d), f(colOp, b, e), 0];
+  if (full) v[8] = f(rowOp, v[6], v[7]);
+  return squares({ full }).every((k) => v[k] >= 1 && v[k] <= max) ? v : undefined;
+}
+
+/** How a grid may treat tens: never cross one, cross one at least once, or either. */
+type CarryRule = 'none' | 'some' | 'any';
+
+function crossQuestion(full: boolean, rowOp: CrossOp, colOp: CrossOp, empties: number, opts: { max: number; corner: [number, number]; tens?: boolean; carry: CarryRule }): Question {
+  for (;;) {
+    const pickN = () => (opts.tens ? int(1, Math.floor(opts.corner[1] / 10)) * 10 : int(opts.corner[0], opts.corner[1]));
+    const values = crossValues(full, rowOp, colOp, pickN(), pickN(), pickN(), pickN(), opts.max);
+    if (!values) continue;
+    const grid0 = { full, rowOp, colOp };
+    const carries = sentences(grid0).some(({ sq: [x, y, z], op }) => !sentenceNoCarry(values[x], op, values[y], values[z]));
+    if ((opts.carry === 'none' && carries) || (opts.carry === 'some' && !carries)) continue;
+    // cross sums keep their sums as clues and empty only the four squares in the middle of the sentences
+    const candidates = full ? squares(grid0) : [0, 1, 3, 4];
+    const open = new Set(shuffle(candidates).slice(0, empties));
+    const given = Array.from({ length: 9 }, (_, k) => !open.has(k));
+    if (!solvable(grid0, given)) continue;
+    const grid: CrossGrid = { ...grid0, values, given };
+    const used = squares(grid0);
+    const Input = (p: InputProps<CrossValue>) => <NumberCross grid={grid} {...p} />;
+    return {
+      key: `ncx-${full ? 'f' : 's'}${rowOp === '+' ? 'p' : 'm'}${colOp === '+' ? 'p' : 'm'}-${used.map((k) => values[k]).join('-')}-${used.map((k) => (given[k] ? 'g' : 'o')).join('')}`,
+      prompt: null, // the crossword is the whole task
+      say: empties === 1 ? 'Which number goes in the empty square?' : 'Fill in the empty squares.',
+      answer: {
+        kind: 'custom',
+        initial: values.map((x, k) => (given[k] && used.includes(k) ? String(x) : '')),
+        Input,
+        ready: (v: CrossValue) => used.every((k) => given[k] || v[k] !== ''),
+        check: (v: CrossValue) => fits(grid, v),
+        solution: values.map((x, k) => (used.includes(k) ? String(x) : '')),
+      },
+      explanation: full ? CROSS_EQ : CROSS_SUMS,
+    };
+  }
+}
+
+const crossStart: ExerciseBlock = {
+  id: 'cross-start',
+  points: [2, 2, 3, 3, 4],
+  title: 'Cross sum starters',
+  goal: 'Small cross sums: each row adds up to the number at its end, each column to the number under it. One square empty, then two, then three.',
+  thumb: <CrossIcon />,
+  generate: (i) => crossQuestion(false, '+', '+', [1, 1, 2, 2, 3][i], { max: 18, corner: [1, 9], carry: 'any' }),
+};
+
+const crossSums: ExerciseBlock = {
+  id: 'cross-sums',
+  points: [4, 4, 5, 5, 6],
+  title: 'Cross sums',
+  goal: 'Cross sums with two-digit numbers: whole tens first, then sums that break no ten, two and then three squares empty; the last one crosses a ten.',
+  thumb: <CrossIcon />,
+  generate: (i) => [
+    () => crossQuestion(false, '+', '+', 2, { max: 99, corner: [10, 40], tens: true, carry: 'none' }),
+    () => crossQuestion(false, '+', '+', 2, { max: 99, corner: [11, 49], carry: 'none' }),
+    () => crossQuestion(false, '+', '+', 3, { max: 99, corner: [11, 49], carry: 'none' }),
+    () => crossQuestion(false, '+', '+', 3, { max: 99, corner: [11, 59], carry: 'none' }),
+    () => crossQuestion(false, '+', '+', 3, { max: 99, corner: [11, 59], carry: 'some' }),
+  ][i](),
+};
+
+/** One of the two signs is a −: the rows' or the columns'. */
+const oneMinus = (): [CrossOp, CrossOp] => pick([['−', '+'], ['+', '−']] as [CrossOp, CrossOp][]);
+const anyOps = (): [CrossOp, CrossOp] => pick([['+', '−'], ['−', '+'], ['−', '−'], ['+', '+']] as [CrossOp, CrossOp][]);
+
+const eqStart: ExerciseBlock = {
+  id: 'eq-start',
+  points: [2, 3, 3, 4, 5],
+  title: 'Equation crossword starters',
+  goal: 'Small equation crosswords within 20: every row and every column is a number sentence, with a third row and column of results. Adding first, then a take-away in the rows or the columns; one to four squares empty.',
+  thumb: <CrossIcon minus />,
+  generate: (i) => {
+    const small = { max: 20, corner: [1, 12] as [number, number], carry: 'any' as const };
+    if (i < 2) return crossQuestion(true, '+', '+', i + 1, small);
+    const [r, c] = i === 4 ? anyOps() : oneMinus();
+    return crossQuestion(true, r, c, [0, 0, 2, 3, 4][i], small);
+  },
+};
+
+const eqCross: ExerciseBlock = {
+  id: 'eq-cross',
+  points: [4, 5, 6, 7, 7],
+  title: 'Equation crosswords',
+  goal: 'Equation crosswords with two-digit numbers: whole tens first, then adding and taking away that break no ten, with three, four and then five squares empty; the last one crosses a ten.',
+  thumb: <CrossIcon minus />,
+  generate: (i) => {
+    if (i === 0) return crossQuestion(true, '+', '+', 3, { max: 90, corner: [10, 40], tens: true, carry: 'none' });
+    const [r, c] = i === 1 ? oneMinus() : anyOps();
+    return crossQuestion(true, r, c, [0, 3, 4, 5, 5][i], { max: 99, corner: [11, 89], carry: i === 4 ? 'some' : 'none' });
+  },
+};
+
 /* ---------- stretch ---------- */
 
 const stretchQuestions: (() => Question)[] = [
@@ -482,7 +673,7 @@ const stretch: ExerciseBlock = {
   generate: () => pick(stretchQuestions)(),
 };
 
-export const blocks: ExerciseBlock[] = [ones, tens, machineStart, fill, nextTen, back, backTen, machines, colStart, columns, predict, pyramids, stretch];
+export const blocks: ExerciseBlock[] = [ones, tens, machineStart, fill, nextTen, back, backTen, machines, shapeStart, colStart, columns, shapes, predict, crossStart, crossSums, pyramids, eqStart, eqCross, stretch];
 
 /** The explainer's picture in the dock. */
 export const playThumb = (
