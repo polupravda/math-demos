@@ -1580,5 +1580,147 @@ export const SESSIONS: Session[] = [
       "It is not true",
       "Stretch: tricky not"
     ]
+  },
+  {
+    "n": 32,
+    "name": "Blip",
+    "seed": 1158,
+    "points": 61,
+    "review": [
+      {
+        "concept": "mixed-1",
+        "id": "tens"
+      },
+      {
+        "concept": "within-100",
+        "id": "tens"
+      }
+    ],
+    "items": [
+      {
+        "kind": "explainer",
+        "concept": "logic-2",
+        "id": "intro",
+        "points": 2
+      },
+      {
+        "kind": "level",
+        "concept": "logic-2",
+        "id": "what",
+        "points": 12
+      },
+      {
+        "kind": "level",
+        "concept": "logic-2",
+        "id": "breaks",
+        "points": 12
+      },
+      {
+        "kind": "explainer",
+        "concept": "logic-2",
+        "id": "cant-tell",
+        "points": 2
+      },
+      {
+        "kind": "level",
+        "concept": "logic-2",
+        "id": "left",
+        "points": 11
+      },
+      {
+        "kind": "level",
+        "concept": "logic-2",
+        "id": "didnt",
+        "points": 14
+      }
+    ],
+    "learnt": [
+      "What happens?",
+      "Which day breaks the rule?",
+      "What’s left?",
+      "It didn’t happen"
+    ]
+  },
+  {
+    "n": 33,
+    "name": "Tomboo",
+    "seed": 1195,
+    "points": 55,
+    "review": [
+      {
+        "concept": "mixed-1",
+        "id": "balance-20"
+      },
+      {
+        "concept": "within-100",
+        "id": "next-ten"
+      }
+    ],
+    "items": [
+      {
+        "kind": "level",
+        "concept": "logic-2",
+        "id": "muddy",
+        "points": 15
+      },
+      {
+        "kind": "level",
+        "concept": "logic-2",
+        "id": "backwards",
+        "points": 16
+      },
+      {
+        "kind": "level",
+        "concept": "logic-2",
+        "id": "all-four",
+        "points": 16
+      }
+    ],
+    "learnt": [
+      "Muddy paws starters",
+      "Backwards",
+      "All four ways"
+    ]
+  },
+  {
+    "n": 34,
+    "name": "Zork",
+    "seed": 1232,
+    "points": 64,
+    "review": [
+      {
+        "concept": "number-line",
+        "id": "compare"
+      },
+      {
+        "concept": "part-whole",
+        "id": "balance"
+      }
+    ],
+    "items": [
+      {
+        "kind": "level",
+        "concept": "logic-2",
+        "id": "chains",
+        "points": 18
+      },
+      {
+        "kind": "level",
+        "concept": "logic-2",
+        "id": "dominoes",
+        "points": 18
+      },
+      {
+        "kind": "level",
+        "concept": "logic-2",
+        "id": "stretch",
+        "points": 20
+      }
+    ],
+    "learnt": [
+      "Chains",
+      "Domino chains",
+      "Stretch: if … then … or"
+    ]
   }
 ];

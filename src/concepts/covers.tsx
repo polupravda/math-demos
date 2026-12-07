@@ -7,6 +7,7 @@ import { ArrayPicture } from './groups/Groups';
 import { MoneyPicture } from './money/Money';
 import { MeasurePicture } from './length/Length';
 import { Card, WORLDS } from './logic-1/Logic';
+import { DayCard, WORLDS as DAY_WORLDS } from './logic-2/Logic2';
 
 /** The picture on each concept's card on the Concepts page, by concept name. */
 export const COVERS: Record<string, ReactNode> = {
@@ -19,5 +20,6 @@ export const COVERS: Record<string, ReactNode> = {
   groups: <ArrayPicture rows={3} cols={4} unit={22} />,
   length: <MeasurePicture kind="pencil" len={4} to={5} />,
   'logic-1': <svg width={112} height={112} viewBox="-74 -74 148 148" aria-hidden="true"><Card>{WORLDS[0].draw(true, true)}</Card></svg>,
+  'logic-2': <svg width={112} height={112} viewBox="-76 -76 152 152" aria-hidden="true"><DayCard w={DAY_WORLDS[0]} p q /></svg>,
   money: <MoneyPicture ids={['c50', 'c20', 'c10', 'c5']} s={1} maxW={130} />,
 };

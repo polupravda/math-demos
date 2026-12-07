@@ -349,6 +349,33 @@ export const concepts: Concept[] = [
     ],
     load: () => import('./logic-1').then((m) => m.default),
   },
+  {
+    name: 'logic-2',
+    title: 'Logic: if … then',
+    blurb: 'A rule says what happens if: it rains, so Paul takes his umbrella. Find the day that breaks a rule, work backwards, and find out when we can’t tell.',
+    colour: '#2C7DA0',
+    skills: [
+      'A rule says what happens if: it rules out only the day that breaks it',
+      'The four ways: what happens (Yes), backwards (No), and the two that give Can’t tell',
+      'Possibility cards: drag away the days a rule or a fact rules out, and read the answer off the rest',
+      'Chains of rules, and dominoes to put in order',
+      'Rules whose “then” is two things (or, and)',
+    ],
+    buildsOn: ['logic-1'],
+    blocks: [
+      { id: 'what', title: 'What happens?' },
+      { id: 'breaks', title: 'Which day breaks the rule?' },
+      { id: 'left', title: 'What’s left?' },
+      { id: 'didnt', title: 'It didn’t happen' },
+      { id: 'muddy', title: 'Muddy paws starters' },
+      { id: 'backwards', title: 'Backwards' },
+      { id: 'all-four', title: 'All four ways' },
+      { id: 'chains', title: 'Chains' },
+      { id: 'dominoes', title: 'Domino chains' },
+      { id: 'stretch', title: 'Stretch: if … then … or', stretch: true },
+    ],
+    load: () => import('./logic-2').then((m) => m.default),
+  },
 ];
 
 export const conceptByName = (name: string) => concepts.find((c) => c.name === name);

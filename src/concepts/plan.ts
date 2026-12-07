@@ -28,6 +28,7 @@ export const PLAN: Stage[] = [
       ch('P1.7', 'Money: euros and cents', 'money'),
       ch('P1.8', 'Length in centimetres', 'length'),
       ch('P1.L1', 'Logic: and, or', 'logic-1'),
+      ch('P1.L2', 'Logic: if … then', 'logic-2'),
       ch('P1.9', 'Telling the time'),
       ch('P1.M2', 'Mixed: measuring and money'),
       ch('P1.10', '2D shapes'),

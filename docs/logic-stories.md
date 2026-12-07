@@ -1,6 +1,6 @@
 # Logic stories: not, and, or, if … then
 
-Status: **draft for review** (2026-12-07). L1 is built (`src/concepts/logic-1/`); L2–L4 are not. This document describes a new kind of task, **deductive reasoning in several steps**, and lists its scenarios one by one, in the order a child would meet them, from P1 to P4. Once the owner has reviewed it, the agreed parts go into `docs/curriculum.md` (map and spiral), `docs/primary-1.md` and `docs/design-decisions.md`.
+Status: **draft for review** (2026-12-07). L1 and L2 are built (`src/concepts/logic-1/`, `src/concepts/logic-2/`); L3 and L4 are not. This document describes a new kind of task, **deductive reasoning in several steps**, and lists its scenarios one by one, in the order a child would meet them, from P1 to P4. Once the owner has reviewed it, the agreed parts go into `docs/curriculum.md` (map and spiral), `docs/primary-1.md` and `docs/design-decisions.md`.
 
 The idea, in the owner's words: take logical structures such as *P → Q; Q → (R ∨ S); ¬R; ¬P. Can S be true? Must it be true?*, tell them as children's stories ("If the weather is nice, we go out. If we go out, we go to the park or visit Oma. We didn't go to the park. The weather wasn't nice. Did we visit Oma?"), start with the simplest operators in everyday scenes, make the stories harder over time, and, once children have met each operator often, bring in its sign (¬ ∧ ∨ →), chosen with buttons as < > = are, with a character for each sign to help children remember it, as Chomp does for comparisons.
 
@@ -149,7 +149,22 @@ Built from the clues as in *Who is it?*. Points 2, 3, 3, 4, 4.
 4. Hide and seek, five boxes: "It is not in a box that is red and big." "It is in a box with a lid."
 5. Hide and seek, six boxes: "It is not in a box that is blue and big." and an *or* clue.
 
-### L2 If … then (P2)
+### L2 If … then (P2) *(built, 2026-12-07)*
+
+Built as the chapter *Logic: if … then* (`src/concepts/logic-2/`), placed right after *Logic: and, or* for now. Every answer is worked out by trying every possible day, never written by hand. What was built, and where it differs from the draft below:
+
+- **Pictures.** Five pictured worlds of two facts, each drawn as day cards (the "if" in a bubble at the top left, the child with or without the thing): rain → Paul takes his umbrella, the bell rings → Emil eats his apple, Mia's lamp is on → Mia reads her book, it snows → Lena takes her sledge, Oma visits → we bake a cake. "Not" is the natural opposite where there is one (the sun for "it does not rain", a lamp that is off), otherwise the icon with a grey cross. Rules are one-way dominoes (the "if" picture on the left, a point on the right end) and facts are square cards; they stay under the sentence as the clues. Rules with "not" are always "if not p, then not q" ("If it does not rain, Paul does not take his umbrella"), which reads naturally; "if p, then not q" sounded odd in most worlds.
+- **Answers.** Yes / No / Can't tell are three buttons (a green tick, a grey cross, a yellow question mark).
+- **Spoken order.** Rules, then the hint rule if any, then the facts, then the question last.
+- **L2.1 What happens?** Three day cards to pick from (the right day, the right "if" without what follows, and the other "if" with it). Slots 4–5 use "if not … then not …".
+- **L2.2 Which day breaks the rule?** Four day cards; drag the one that can't happen into a grey box with a cross.
+- **L2.3 What's left?** Pairs as planned; the rule's broken day is left out, the act task always has two places in the grey box (so the number of places gives nothing away), and the answer task shows the days that are left.
+- **L2.4–L2.7** as planned. The hint rules are each world's other reason ("If it is very sunny, Paul takes his umbrella too", "If Emil is hungry, he eats his apple too" …).
+- **L2.8 Chains.** Five chains of four facts (snow → sledging → cold hands → hot chocolate; rain → puddles → wellies → jumping in puddles; the sun shines → the lake → the boat → ducks; Lena practises → plays well → Oma claps → a sticker; Oma visits → a cake → the kitchen smells nice → Ben is happy); two rules each in this level.
+- **L2.9 Domino chains.** Two dominoes, then three with one from another chain that doesn't belong; the answer tasks: forwards, backwards, and last a chain already in order asked the muddy-paws way.
+- **L2.10 Stretch.** Three worlds that each take "or" and "and": sunny → the park / the pool, Saturday → Opa's pancakes / waffles, Mia's birthday → a bike / a helmet. The two things sit in one lavender group on the domino, with the joining word written small between them ("or", "and"), since the signs come only in L3.
+
+The draft, kept for reference:
 
 Builds on L1 (and, or, with not and ruling out) and P2.14 (working backwards). The four directions of "if" come apart, one at a time, each concrete before it is asked in words ("Show it before you change it": the new idea is that a question can have the answer *can't tell*).
 
