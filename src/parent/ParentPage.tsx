@@ -7,6 +7,11 @@ import { Alien } from '../sessions/Alien';
 import { SESSIONS, SESSION_BUDGET } from '../sessions/plan';
 import { SESSIONS_CONCEPT, dayHref, dayItems, dayTopics, reviewBlock, type DayItem } from '../sessions/sessions';
 import { ArrowIcon, BulbIcon, SpeakerIcon } from '../kid/icons';
+import { Chomper } from '../kid/Chomper';
+import { Stepper } from '../kid/Helpers';
+import { LOGIC_CHARACTERS, LogicCharacter } from '../kid/LogicCharacters';
+import NumberCharacterView from '../characters/NumberCharacterView';
+import { character } from '../characters/characters';
 import { speak } from '../kid/sound';
 import type { ConceptModule, ExerciseBlock, Question } from '../practice/types';
 import { makeTasks } from '../practice/round';
@@ -19,7 +24,7 @@ import { CHILDREN, type User } from '../users/users';
 
 /**
  * The parent overview (#parent), shown in the bird's mode. For grown-ups, so it uses plain words:
- * - the grown-up links that used to sit at the bottom of the children's pages (the number characters);
+ * - the characters: a number character builder (with a link to the reference sheet), Chomp and the logic-sign characters;
  * - each child's progress, with "start over" (moved here from the awards page);
  * - every exercise of every topic: each level's goal and one fresh example of each of its five tasks, with what is
  *   read aloud, the answer and the explanation. Every level is open in this mode, so any of them can be tried.
@@ -78,7 +83,7 @@ export default function ParentPage() {
   const choose = (v: 'days' | 'topics') => { setView(v); try { localStorage.setItem(VIEW_KEY, v); } catch { /* not remembered */ } };
   // the timeline follows the page: the general sections first, then the overview by days or topics and its sections
   const stops = useMemo(() => [
-    { id: 'links', el: 'parent-links', title: 'For grown-ups', colour: INK },
+    { id: 'links', el: 'parent-links', title: 'Characters', colour: INK },
     { id: 'overview', el: 'parent-overview', title: view === 'topics' ? 'Topics' : 'Days', colour: INK, group: true },
     ...(view === 'topics'
       ? topics.map((c) => ({ id: c.name, el: `topic-${c.name}`, title: c.title, colour: c.colour }))
@@ -94,6 +99,7 @@ export default function ParentPage() {
           <div>
             <h1 id="parent-title">Parent overview</h1>
             <p>Every exercise in the app, for review, and the settings for grown-ups. In this mode every level is open.</p>
+            <p className="parent-offline"><OfflineLine /></p>
           </div>
         </header>
 
@@ -106,11 +112,8 @@ export default function ParentPage() {
         </section>
 
         <section id="parent-links" className="parent-card" aria-labelledby="links-title">
-          <h2 id="links-title">For grown-ups</h2>
-          <ul className="parent-links">
-            <li><a href="#reference">The number characters</a>: how every number from 1 to 100 is drawn, and where the designs come from.</li>
-            <li><OfflineLine /></li>
-          </ul>
+          <h2 id="links-title">Characters</h2>
+          <Characters />
         </section>
 
         {/* below the general sections: the whole overview by day (sessions) or by topic, as on the Concepts page */}
@@ -404,6 +407,45 @@ function ParentDays({ mods }: { mods: Record<string, ConceptModule> }) {
 
 
 /** Whether the app works offline on this device, and how many voice recordings are saved for it. */
+/*
+ * The characters the app uses, for grown-ups: a number character builder (the same as the children's drawer: type a
+ * number, see its character) with a link to the full reference sheet; Chomp, the comparison character, with its three
+ * signs; and the logic-sign characters planned for the logic chapters (docs/logic-stories.md §6).
+ */
+function Characters() {
+  const [n, setN] = useState(23);
+  return (
+    <div className="parent-chars">
+      <div className="parent-chars-builder">
+        <h3>Number characters</h3>
+        <p>Type a number from 1 to 100 to see its character. <a href="#reference">All of them</a>: how every number is drawn, and where the designs come from.</p>
+        <div className="parent-chars-make">
+          <Stepper value={n} onChange={setN} min={1} max={100} label="Number" />
+          <div className="parent-chars-pic"><NumberCharacterView character={character(n)} unit={16} /></div>
+        </div>
+      </div>
+      <div>
+        <h3>Sign characters</h3>
+        <p>Each one’s pose is its sign. Chomp is in the Number line explainer; the logic characters are for the planned logic chapters and not in any task yet.</p>
+        <ul className="parent-chars-signs">
+          <li className="chomp">
+            <span className="parent-chars-chomp">
+              {(['<', '=', '>'] as const).map((s) => <Chomper key={s} sign={s} size={64} />)}
+            </span>
+            <span><b>Chomp</b> <span className="parent-chars-sign">&lt; = &gt;</span><br />Its mouth opens towards the greater number, and shuts flat when both are the same.</span>
+          </li>
+          {LOGIC_CHARACTERS.map((c) => (
+            <li key={c.sign}>
+              <LogicCharacter sign={c.sign} size={84} />
+              <span><b>{c.name}</b> <span className="parent-chars-sign">{c.sign}</span> <i>{c.word}</i><br />{c.line}</span>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </div>
+  );
+}
+
 function OfflineLine() {
   const s = useOfflineStatus();
   if (s.state === 'off') return <><b>Offline use</b>: set up in the published app (not while developing, or not in this browser).</>;

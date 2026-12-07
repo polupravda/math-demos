@@ -27,7 +27,7 @@ const remembered = { n: 7, rows: 3, cols: 4 };
 const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v));
 
 /** A number field between − and + buttons. Typing shows a number as soon as it's in range; leaving the field tidies it. */
-function Stepper({ value, onChange, min, max, label, vertical = false }: { value: number; onChange: (v: number) => void; min: number; max: number; label: string; vertical?: boolean }) {
+export function Stepper({ value, onChange, min, max, label, vertical = false }: { value: number; onChange: (v: number) => void; min: number; max: number; label: string; vertical?: boolean }) {
   const [text, setText] = useState(String(value));
   useEffect(() => { setText(String(value)); }, [value]);
   const set = (v: number) => onChange(clamp(v, min, max));
