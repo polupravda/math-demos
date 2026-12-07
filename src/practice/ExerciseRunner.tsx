@@ -10,7 +10,10 @@ import UserIcon from '../users/UserIcon';
 import AnswerArea, { initialValue, isCorrect, isReady, solutionValue, type AnswerValue } from './AnswerArea';
 import RoundSummary, { type SlotResult } from './RoundSummary';
 import { exampleOf, makeTasks } from './round';
-import type { ExerciseBlock } from './types';
+import type { ExerciseBlock, Question } from './types';
+
+/** What is read aloud for a question: its sentences one by one, or its one line. */
+export const spoken = (q: Question): string[] => q.speech ?? [q.say];
 
 const PRAISE = ['Yes!', 'Great!', 'Super!', 'Brilliant!', 'Well done!', 'Wow!'];
 const ALL_SLOTS = Array.from({ length: ROUND_SIZE }, (_, i) => i);
@@ -72,11 +75,11 @@ export default function ExerciseRunner({ concept, block, nextHref }: Props) {
   // back later: see speakOnOpen), then get its explanation ready in case it's needed.
   useEffect(() => {
     if (!q) return;
-    if (!outcome) speakOnOpen(`${concept.name}/${block.id}/${roundId}:${index}/${q.key}`, q.say);
+    if (!outcome) speakOnOpen(`${concept.name}/${block.id}/${roundId}:${index}/${q.key}`, spoken(q));
     prepare([q.explanation]);
   }, [q, outcome]); // eslint-disable-line react-hooks/exhaustive-deps
   // Make the whole round's narration while the child works, so each question is read without a wait.
-  useEffect(() => { prepare(round.map((x) => x.q.say)); }, [round]);
+  useEffect(() => { prepare(round.flatMap((x) => spoken(x.q))); }, [round]);
   // Every task was already solved (the child left before the end of the last round): finish straight away, once.
   const autoFinished = useRef<unknown>(null);
   useEffect(() => {
@@ -217,7 +220,7 @@ export default function ExerciseRunner({ concept, block, nextHref }: Props) {
         <div className="ex-task" key={q.key}>
           {/* The task in words, written next to the speaker that reads it; the picture prompt, if any, under it. */}
           <div className="ex-q">
-            <button className="kround speak" onClick={() => speak(q.say, true)}><SpeakerIcon size={30} label="Listen to the question" /></button>
+            <button className="kround speak" onClick={() => speak(spoken(q), true)}><SpeakerIcon size={30} label="Listen to the question" /></button>
             <p className="ex-say">{q.say}</p>
             {status === 'revealed' && <span className="sr-only" aria-live="polite">{q.explanation}</span>}
           </div>

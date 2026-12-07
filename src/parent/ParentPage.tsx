@@ -584,7 +584,7 @@ function TaskCard({ q, slot, points }: { q: Question; slot: number; points: numb
       </div>
       {q.visual && <div className="parent-pic">{q.visual}</div>}
       <p className="parent-say">
-        <button className="kround small" onClick={() => speak(q.say, true)} title="Listen"><SpeakerIcon size={20} label="Listen" /></button>
+        <button className="kround small" onClick={() => speak(q.speech ?? q.say, true)} title="Listen"><SpeakerIcon size={20} label="Listen" /></button>
         <span>“{q.say}”</span>
       </p>
       <div className="parent-answer"><b>Answer:</b> <AnswerView q={q} /></div>

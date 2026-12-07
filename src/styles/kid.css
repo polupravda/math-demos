@@ -924,6 +924,15 @@ html[data-area="learn"]:has(.held){ cursor:grabbing; user-select:none; -webkit-u
 .pl{ display:block; min-height:0; width:auto; height:auto; max-width:100%; max-height:100%; overflow:visible; }
 .ss.wrong .pl, .tl.wrong .pl{ animation:shake .4s ease-in-out; }
 .pl-piece{ transition:transform .8s cubic-bezier(.45, 0, .25, 1); }
+/* Logic: and, or (src/concepts/logic-1/Logic.tsx): picture cards dragged into a frame, a star onto a child, a teddy into a box */
+.lg{ height:100%; min-height:0; min-width:0; width:100%; display:flex; align-items:center; justify-content:center; }
+.lg .pl{ width:100%; }
+.ex-answer:has(.lg){ align-self:stretch; flex:1; min-width:0; }
+.lg.wrong .pl{ animation:shake .4s ease-in-out; }
+.lg-tray{ fill:var(--k-soft); }
+.lg-frame{ fill:#F1FBF4; stroke:#7FD9A0; stroke-width:4; stroke-dasharray:14 10; }
+.lg.right .lg-frame{ fill:#E3F8EA; stroke:var(--k-green); stroke-dasharray:none; }
+.lg-slot{ fill:none; stroke:#BFE9CF; stroke-width:3; stroke-dasharray:8 8; }
 .pl-piece.grabbable{ cursor:grab; touch-action:none; }
 .pl-piece.grabbable:hover{ filter:brightness(1.05); }
 .pl-piece.held{ transition:none !important; cursor:grabbing; filter:drop-shadow(0 8px 8px rgba(43, 42, 76, .28)); }

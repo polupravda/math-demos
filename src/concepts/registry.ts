@@ -326,6 +326,29 @@ export const concepts: Concept[] = [
     ],
     load: () => import('./length').then((m) => m.default),
   },
+  {
+    name: 'logic-1',
+    title: 'Logic: and, or',
+    blurb: 'And means both; or is one, the other, or both. Find every picture that fits, find the child from clues, and find where the teddy hides.',
+    colour: '#D9483B',
+    skills: [
+      'And: both things are true (Mia has a hat and a scarf)',
+      'Or: one, the other, or both (Ben has an apple or a pear)',
+      'Not inside clues: one thing and not the other, not both, neither',
+      '“It is not true that …”, in front of one thing, of and and or, and of no (two nots)',
+      'Putting clues together and ruling out what doesn’t fit (who is it?, hide and seek)',
+    ],
+    buildsOn: [],
+    blocks: [
+      { id: 'and', title: 'And' },
+      { id: 'or', title: 'Or' },
+      { id: 'who', title: 'Who is it?' },
+      { id: 'hide', title: 'Hide and seek' },
+      { id: 'not-true', title: 'It is not true' },
+      { id: 'stretch', title: 'Stretch: tricky not', stretch: true },
+    ],
+    load: () => import('./logic-1').then((m) => m.default),
+  },
 ];
 
 export const conceptByName = (name: string) => concepts.find((c) => c.name === name);

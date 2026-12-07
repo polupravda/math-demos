@@ -29,7 +29,8 @@ export async function collectLines(): Promise<{ lines: string[]; report: string[
         const q = block.generate(runs % 5);
         runs++;
         const before = found.size;
-        found.add(q.say);
+        // a question told in several sentences is recorded sentence by sentence; its joined `say` is never read
+        (q.speech ?? [q.say]).forEach((l) => found.add(l));
         found.add(q.explanation);
         quiet = found.size === before ? quiet + 1 : 0;
       }

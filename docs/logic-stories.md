@@ -1,6 +1,6 @@
 # Logic stories: not, and, or, if … then
 
-Status: **draft for review** (2026-12-07). Nothing here is built yet. This document describes a new kind of task, **deductive reasoning in several steps**, and lists its scenarios one by one, in the order a child would meet them, from P1 to P4. Once the owner has reviewed it, the agreed parts go into `docs/curriculum.md` (map and spiral), `docs/primary-1.md` and `docs/design-decisions.md`.
+Status: **draft for review** (2026-12-07). L1 is built (`src/concepts/logic-1/`); L2–L4 are not. This document describes a new kind of task, **deductive reasoning in several steps**, and lists its scenarios one by one, in the order a child would meet them, from P1 to P4. Once the owner has reviewed it, the agreed parts go into `docs/curriculum.md` (map and spiral), `docs/primary-1.md` and `docs/design-decisions.md`.
 
 The idea, in the owner's words: take logical structures such as *P → Q; Q → (R ∨ S); ¬R; ¬P. Can S be true? Must it be true?*, tell them as children's stories ("If the weather is nice, we go out. If we go out, we go to the park or visit Oma. We didn't go to the park. The weather wasn't nice. Did we visit Oma?"), start with the simplest operators in everyday scenes, make the stories harder over time, and, once children have met each operator often, bring in its sign (¬ ∧ ∨ →), chosen with buttons as < > = are, with a character for each sign to help children remember it, as Chomp does for comparisons.
 
@@ -97,48 +97,57 @@ The four rows are the four directions of "if" (modus ponens, denying the anteced
 
 Each level lists its five slots from easy to hard. "Show me" is the spoken explanation. Where a slot's story is one example of a kind, the generator varies the world (§7).
 
-### L1 And, or (P1)
+### L1 And, or (P1) *(built, 2026-12-07)*
 
-Builds on P1.12 (sorting into circles: in both circles = and, in either = or) and P1.13 (positions, "not first"). No "if" yet.
+Built as the chapter *Logic: and, or* (`src/concepts/logic-1/`), placed after *Length* for now (it moves when P1.9–P1.12 are built). What was built is written below; where it differs from the first draft, the reason is given.
 
-**Assumed known, not taught:** whether a sentence is true of a picture, what "not" means ("not red" is any other colour), and ruling out (the teddy is in the red box or the blue box, not in the red one, so in the blue one). Children of this age handle these in everyday talk and games, so L1 starts with *and* and *or* and uses *not* freely in its clues. A crossed-out picture means "not" from the first task (§3); the first explainer shows it once.
+**Assumed known, not taught:** whether a sentence is true of a picture, what "not" means ("not red" is any other colour), and ruling out (the teddy is in the red box or the blue box, not in the red one, so in the blue one). Children of this age handle these in everyday talk and games, so L1 starts with *and* and *or* and uses *not* freely in its clues.
 
-**Explainer: and, or.** Mia's hat and scarf as the two poles of a tent: "Mia has a hat *and* a scarf. Both!" Take the scarf away and the tent falls: "Only a hat? Then it's not true." Then Ben and the fruit bowl: "Ben has an apple *or* a pear." An apple: fine. A pear: fine. Both: "That's fine too! *Or* is happy with one, the other, or both." Nothing: "Only no fruit at all is not true." Last, the crossed-out picture: "No pear" is the pear with a grey cross. (The characters Andy and Orla are named only in L3; here the pictures carry the idea, so the tent and the bowl are already there.)
+**Every picture that fits.** Each task's picture is someone or something with or without two things, drawn four ways (both, the first only, the second only, neither), in random order on a tray; the child drags every card that fits into the frame under them (a green dashed frame with a tick). Five worlds, all with "has", so one sentence pattern serves them all: Mia (a hat, a scarf), Ben (an apple, a pear, held in his hands), Lena (a balloon, a teddy), the cake (candles, strawberries) and Emil's bag (a book, a pencil). The draft's actions (singing, reading) and properties (a yellow flower, a red car) were left out: actions are hard to draw clearly, and a property world needs other sentences. Children are drawn without faces (§5 of the design decisions).
 
-**L1.1 And.** Every picture that fits, out of four (both, one, the other, neither).
-1. "Mia has a hat and a scarf."
-2. "The flower is yellow and big." Yellow big, yellow small, red big, red small.
-3. "Paul is eating and reading."
-4. "The ball is red and the box is blue." Two things, each with two colours.
-5. "Hanna has a dog and not a cat." Dog only fits.
+**Explainer: and, or.** Told with the task's own pictures: Mia four ways. "Mia has a hat and a scarf. And means both, so only this picture fits": that card slides into the frame. "Only a hat? Then it is not true": a grey cross on it. "Now listen: Mia has a hat or a scarf. Or is happy with one, the other, or both": three cards slide in. "Only the picture with neither one does not fit." (The draft's tent and fruit bowl are left for L3, where Andy and Orla bring them; the crossed-out picture for "not" isn't needed, since the clues say "no hat" and the pictures show it.)
 
-**L1.2 Or.** Every picture that fits.
-1. "Ben has an apple or a pear." Apple, pear, both, nothing: three fit. Show me: "Or is happy with one, the other, or both. Only no fruit doesn't fit."
-2. "The car is red or blue." Red, blue, green, yellow cars (a car can't be both: two fit).
-3. "Emma is singing or dancing." Singing, dancing, both, sleeping.
-4. "In the bag there is a book or a pencil." Four bags.
-5. "Opa brings flowers or a cake." Five pictures, one of them both, one nothing.
+**L1.1 And.** Points 2, 2, 2, 3, 3.
+1–2. "Mia has a hat and a scarf." (any world) The task says what to do first and the sentence last, so the sentence is still in mind when the child starts (the owner's request): "Drag every picture that fits into the frame. Mia has a hat and a scarf." (later tasks: "Which pictures fit? …"). *Who is it?* and *Hide and seek* already end with their clues.
+3, 5. "Ben has an apple and no pear." Only one card fits.
+4. "Lena has a teddy and no balloon." What is there always comes first, so "no" covers only what follows it: "Lena has no balloon and a teddy" can be heard as "no balloon and no teddy" (the owner found it confusing). The same goes for the clue "The child has a scarf and no hat."
 
-**L1.3 Who is it?** Six children in a row, each with or without a hat, with or without glasses, in a red, blue or green jumper. Drag the star onto the child the clues describe. The generator makes sure exactly one child fits.
-1. "It has glasses." (one child has glasses)
-2. "It has a hat and glasses."
-3. "It has a red jumper and no hat."
-4. "It has glasses or a hat. Its jumper is not red."
-5. Two clue cards: "It does not wear glasses." "It has a green jumper or a hat."
+**L1.2 Or.** Points 2, 2, 2, 3, 3.
+1–3. "The cake has candles or strawberries." Three cards fit. Show me: "Or is happy with one, the other, or both. Only the picture with neither one doesn't fit."
+4. An *and* among the *or*s ("Emil's bag has a book and a pencil."), so the word, not the habit, decides.
+5. *Or* again.
 
-**L1.4 Hide and seek** (logic). The game itself (the toy is in one box; drag it there) needs no starters; the clues are the new thing. Four to six boxes in two colours, two sizes, with or without a lid; two or three clues mixing not, and, or. Exactly one box survives.
-1. "It is in a red box or a big box. It is not in a big box." → the small red box.
-2. "It is not in a box with a lid. It is in a blue box." (two blue boxes, one with a lid)
-3. "It is in a small box and it is not red. It has no lid."
-4. Three clues, six boxes: "It is in a box with a lid or a star." "It is not in a big box." "It is not blue."
-5. Stumper: "It is not in a red box and not in a big box." "It is in a box with a lid or in the green box." (six boxes, one survives)
+**L1.3 Who is it?** Six children, each with or without a hat, with or without a scarf, in a red, blue or green jumper (each colour with its mark: a circle, a triangle, a square, so they never differ by colour alone). The child drags the star onto the one who fits. The draft's glasses became the scarf: glasses need a face. Clues are sentences about "the child", each recorded on its own and read one after another (§3, "Recorded, not generated"):
+1. One clue: "The child has a hat." / "The child has no scarf." / "The child's jumper is green." The first task adds: "Who is it? Drag the star onto the child."
+2. "The child has a hat and no scarf."
+3. "The child has a scarf." "The child's jumper is not red."
+4. "The child has a hat or a scarf." "The child's jumper is not blue."
+5. "The child has no scarf." "The child has a hat or a green jumper."
+The generator builds the six children from the clues: exactly one fits all of them, and where it can, each clue is needed (without any one, more than one child would fit). Points 2, 2, 3, 3, 4.
 
-**L1.5 Tricky not** (stretch).
-1. "It is not true that the ball is not red." Which picture? → red. Show me: "Two nots turn it back: the ball is red."
-2. "Mia does not have both a hat and a scarf." Every picture that fits → hat only, scarf only, nothing.
-3. "Ben has no apple and no pear." → nothing only.
-4. "It is not true that Emma sings or dances." → only the picture where she does neither.
-5. Hide and seek: "It is not in a box that is red and big." "It has a lid." (four boxes: three fit the first clue, the second picks one)
+**L1.4 Hide and seek.** Four to six boxes in three colours (with their marks), big or small, with or without a lid (an open box shows its dark inside); the child drags the teddy into the one box the clues leave. The game itself needs no starters; the clues are the new thing.
+1. Four boxes: an *or* clue and one more: "It is in a red box or a big box." "It is not in a big box." The first task adds: "Where is the teddy? Drag it into its box."
+2. Four boxes: "It is in a box with a lid." "It is in a blue box."
+3. Five boxes, three clues: "It is not in a big box." "It is not in a red box." "It is in a box with no lid."
+4. Six boxes: "It is in a box with a lid or in a green box." "It is in a big box." "It is not in a blue box."
+5. Six boxes: "It is not in a green box and not in a big box." and an *or* clue.
+Built from the clues as in *Who is it?*. Points 2, 3, 3, 4, 4.
+
+▶ **Explainer: it is not true** (before L1.5). Mia four ways again. "It is not true that Mia has a hat. So Mia has no hat: these two pictures fit." The pictures with a hat get a grey cross. "Now listen: it is not true that Mia has a hat and a scarf. Only the picture with both is wrong. The other three pictures fit."
+
+**L1.5 It is not true.** Added at the owner's request: the stretch used to open with "It is not true that Emil's bag has no book", a double negation, before "it is not true that" had been met in front of something plain. Points 2, 2, 3, 3, 3.
+1. "It is not true that Mia has a hat." (the two pictures without a hat fit)
+2. "It is not true that Ben has a pear."
+3. "It is not true that Lena has a balloon and a teddy." (three fit)
+4. "It is not true that the cake has candles or strawberries." (one fits)
+5. "It is not true that Emil's bag has no book." Two nots, last (the two with a book fit). Show me: "Two nots turn it back."
+
+**L1.6 Stretch: tricky not.** Points 3, 3, 3, 3, 4.
+1. "Ben has no apple and no pear." (one fits)
+2. "Mia does not have both a hat and a scarf." (three fit)
+3. "It is not true that Lena has no balloon." (two nots again)
+4. Hide and seek, five boxes: "It is not in a box that is red and big." "It is in a box with a lid."
+5. Hide and seek, six boxes: "It is not in a box that is blue and big." and an *or* clue.
 
 ### L2 If … then (P2)
 

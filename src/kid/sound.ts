@@ -77,7 +77,7 @@ let lastOpened: string | null = (() => {
  * Reads a task's line if the task `id` has just been opened (see above), and never again: whatever happens, the
  * task counts as opened from now on, so it isn't read later when the window gets focus.
  */
-export function speakOnOpen(id: string, text: string) {
+export function speakOnOpen(id: string, text: string | string[]) {
   if (typeof window === 'undefined' || id === lastOpened) return;
   lastOpened = id;
   try { sessionStorage.setItem(OPENED, id); } catch { /* only this page load remembers */ }

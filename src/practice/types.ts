@@ -52,6 +52,11 @@ export interface Question {
   prompt: ReactNode;
   /** The question in words, read aloud, so children who can't read yet can still answer. */
   say: string;
+  /**
+   * When the question is several sentences that come in many combinations (clues), the sentences one by one: they are
+   * recorded one by one and read in order in place of `say`, which is then the same sentences joined, as written.
+   */
+  speech?: string[];
   /** A picture to answer from, shown above the answer area. */
   visual?: ReactNode;
   answer: Answer;

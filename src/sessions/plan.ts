@@ -1486,5 +1486,99 @@ export const SESSIONS: Session[] = [
       "Measure maze",
       "Stretch: tricky questions"
     ]
+  },
+  {
+    "n": 30,
+    "name": "Splodge",
+    "seed": 1084,
+    "points": 64,
+    "review": [
+      {
+        "concept": "mixed-1",
+        "id": "line-sums"
+      },
+      {
+        "concept": "part-whole",
+        "id": "family"
+      }
+    ],
+    "items": [
+      {
+        "kind": "explainer",
+        "concept": "logic-1",
+        "id": "intro",
+        "points": 2
+      },
+      {
+        "kind": "level",
+        "concept": "logic-1",
+        "id": "and",
+        "points": 12
+      },
+      {
+        "kind": "level",
+        "concept": "logic-1",
+        "id": "or",
+        "points": 12
+      },
+      {
+        "kind": "level",
+        "concept": "logic-1",
+        "id": "who",
+        "points": 14
+      },
+      {
+        "kind": "level",
+        "concept": "logic-1",
+        "id": "hide",
+        "points": 16
+      }
+    ],
+    "learnt": [
+      "And",
+      "Or",
+      "Who is it?",
+      "Hide and seek"
+    ]
+  },
+  {
+    "n": 31,
+    "name": "Glob",
+    "seed": 1121,
+    "points": 39,
+    "review": [
+      {
+        "concept": "mixed-1",
+        "id": "parts-ten"
+      },
+      {
+        "concept": "within-100",
+        "id": "ones"
+      }
+    ],
+    "items": [
+      {
+        "kind": "explainer",
+        "concept": "logic-1",
+        "id": "not-true",
+        "points": 2
+      },
+      {
+        "kind": "level",
+        "concept": "logic-1",
+        "id": "not-true",
+        "points": 13
+      },
+      {
+        "kind": "level",
+        "concept": "logic-1",
+        "id": "stretch",
+        "points": 16
+      }
+    ],
+    "learnt": [
+      "It is not true",
+      "Stretch: tricky not"
+    ]
   }
 ];
