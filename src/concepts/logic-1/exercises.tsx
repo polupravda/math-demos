@@ -27,7 +27,7 @@ import {
 
 /* ---------- every picture that fits ---------- */
 
-type Form = 'and' | 'or' | 'andNot' | 'noAnd' | 'notA' | 'notB' | 'notAnd' | 'notNo' | 'notBoth' | 'neither' | 'notOr';
+export type Form = 'and' | 'or' | 'andNot' | 'noAnd' | 'notA' | 'notB' | 'notAnd' | 'notNo' | 'notBoth' | 'neither' | 'notOr';
 const FITS: Record<Form, (a: boolean, b: boolean) => boolean> = {
   and: (a, b) => a && b,
   or: (a, b) => a || b,
@@ -77,7 +77,7 @@ const FIT_HOW = 'Drag every picture that fits into the frame.';
 /** Every card is one of the four ways: with both things, the first only, the second only, neither. */
 const WAYS: [boolean, boolean][] = [[true, true], [true, false], [false, true], [false, false]];
 
-function fitsQuestion(form: Form, world: World, how: boolean): Question {
+export function fitsQuestion(form: Form, world: World, how: boolean): Question {
   const ways = shuffle(WAYS);
   const fit = ways.map(([a, b], k) => (FITS[form](a, b) ? k : -1)).filter((k) => k >= 0);
   const said = sentence(form, world), ask = how ? FIT_HOW : FIT_ASK;
@@ -106,7 +106,7 @@ function fitsQuestion(form: Form, world: World, how: boolean): Question {
   };
 }
 
-const world = () => pick(WORLDS);
+export const world = () => pick(WORLDS);
 
 const and: ExerciseBlock = {
   id: 'and',
@@ -189,7 +189,7 @@ const bool = () => Math.random() < 0.5;
 const thing = (): Thing => pick(['hat', 'scarf'] as Thing[]);
 const colour = () => pick(COLOURS);
 
-const WHO_CLUES: (() => Clue<Child>[])[] = [
+export const WHO_CLUES: (() => Clue<Child>[])[] = [
   () => [Math.random() < 0.6 ? has(thing(), bool()) : jumper(colour(), true)],
   () => [hatAndScarf(bool(), bool())],
   () => [has(thing(), bool()), jumper(colour(), false)],
@@ -197,8 +197,8 @@ const WHO_CLUES: (() => Clue<Child>[])[] = [
   () => { const t = thing(); return [has(t, false), thingOrJumper(other(t), colour())]; },
 ];
 
-function whoQuestion(make: () => Clue<Child>[], how: boolean): Question {
-  const { clues, things: kids, target } = build(ALL_CHILDREN, make, 6);
+export function whoQuestion(make: () => Clue<Child>[], how: boolean, n = 6): Question {
+  const { clues, things: kids, target } = build(ALL_CHILDREN, make, n);
   const ask = how ? 'Who is it? Drag the star onto the child.' : 'Who is it?';
   const places = whoPlaces(kids.length);
   return {
@@ -208,7 +208,7 @@ function whoQuestion(make: () => Clue<Child>[], how: boolean): Question {
     say: [ask, ...clues.map((c) => c.text)].join(' '),
     speech: [ask, ...clues.map((c) => c.text)],
     answer: spotAnswer(kids.length, target, (p) => (
-      <SpotInput width={WHO_W} height={WHO_H} home={WHO_HOME} places={places} piece={<StarPiece />} title="Six children, and a star to put on the one the clues describe" {...p}>
+      <SpotInput width={WHO_W} height={WHO_H} home={WHO_HOME} places={places} piece={<StarPiece />} title={`${kids.length} children, and a star to put on the one the clues describe`} {...p}>
         <Children kids={kids} />
       </SpotInput>
     )),

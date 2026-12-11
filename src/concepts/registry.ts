@@ -1,4 +1,5 @@
 import type { ConceptModule } from '../practice/types';
+import type { UserId } from '../users/users';
 
 /**
  * The Concepts: one idea each, taught with a playground followed by blocks of exercises,
@@ -35,6 +36,11 @@ export interface Concept {
   buildsOn: string[];
   blocks: BlockInfo[];
   load?: () => Promise<ConceptModule>;
+  /**
+   * A set made for some players only (docs/design-decisions.md, "Sets for one player"): only they (and the parent) see
+   * it, in Topics and in their own days, which come before the shared days. It isn't part of the curriculum's plan.
+   */
+  players?: UserId[];
 }
 
 export const concepts: Concept[] = [
@@ -376,6 +382,65 @@ export const concepts: Concept[] = [
     ],
     load: () => import('./logic-2').then((m) => m.default),
   },
+  {
+    name: 'logic-3',
+    title: 'Logic: signs',
+    blurb: 'Meet Notto ¬, Andy ∧, Orla ∨ and Cliff →. Read cards written in signs, find the sign that goes in the circle, and answer from chains and groups.',
+    colour: '#239C8E',
+    skills: [
+      'The signs ¬ (not), ∧ (and), ∨ (or) and → (if … then), each with its character',
+      'Reading a card in signs: which pictures fit it, is it true for a picture?',
+      'The four ways of “if”, read from cards in signs',
+      'Writing a sentence in signs: the sign in the circle, the card that says it',
+      'Groups (brackets) and chains of slides',
+    ],
+    buildsOn: ['logic-1', 'logic-2'],
+    blocks: [
+      { id: 'not', title: 'Turn it over' },
+      { id: 'andy-orla', title: 'Andy or Orla?' },
+      { id: 'true', title: 'Which card is true?' },
+      { id: 'slide', title: 'Read the slide' },
+      { id: 'which-sign', title: 'Which sign?' },
+      { id: 'groups', title: 'Groups' },
+      { id: 'says', title: 'Which card says it?' },
+      { id: 'slide-chains', title: 'Slide chains' },
+      { id: 'stretch', title: 'Stretch: the weather and Oma', stretch: true },
+    ],
+    load: () => import('./logic-3').then((m) => m.default),
+  },
+  {
+    name: 'hedgehog-20',
+    title: 'Practice to 20',
+    blurb: 'The hedgehog’s own practice: adding and taking away within 20, with gentle logic puzzles from later days (machines, paths, odd one out, and and or, who is it?).',
+    colour: '#7C8B2A',
+    skills: [
+      'Adding and taking away within 10, bonds and missing parts (warm-up)',
+      'Teen numbers as a ten and ones; sums and take-aways that leave the ten alone',
+      'Adding and taking away past ten: on the number line, with a ten frame, in numbers, missing numbers, fact families',
+      'Shapes as numbers within 20; small cross sums',
+      'Logic, simplified from later chapters: number machines to 20, which path is longer, odd one out with sums, and and or, who is it? with four children',
+    ],
+    buildsOn: ['place-value', 'number-line', 'part-whole', 'crossing-ten'],
+    players: ['hedgehog'],
+    blocks: [
+      { id: 'warm', title: 'Sums to 10' },
+      { id: 'teen', title: 'Ten and some more' },
+      { id: 'machines', title: 'Number machines to 20', logic: true },
+      { id: 'add', title: 'Add past ten' },
+      { id: 'paths', title: 'Which path is longer?', logic: true },
+      { id: 'take', title: 'Take away past ten' },
+      { id: 'odd', title: 'Odd one out', logic: true },
+      { id: 'and-or', title: 'And, or', logic: true },
+      { id: 'shapes', title: 'Shape sums' },
+      { id: 'who', title: 'Who is it?', logic: true },
+      { id: 'cross', title: 'Cross sums' },
+      { id: 'mixed', title: 'Mixed round' },
+    ],
+    load: () => import('./hedgehog-20').then((m) => m.default),
+  },
 ];
 
 export const conceptByName = (name: string) => concepts.find((c) => c.name === name);
+
+/** Whether a player sees a chapter: everyone sees the shared ones; a set for some players only they and the parent see. */
+export const visibleTo = (c: Concept, user: UserId, parent = false) => parent || !c.players || c.players.includes(user);

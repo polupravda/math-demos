@@ -6,7 +6,7 @@ import { useProgress } from '../progress/ProgressContext';
 import { explorationsHref, type Route } from '../router';
 import UserIcon from '../users/UserIcon';
 import { USERS } from '../users/users';
-import { SESSIONS } from '../sessions/plan';
+import { findDay } from '../sessions/sessions';
 import { ExploreIcon, HomeIcon, LearnIcon, ListIcon, SoundOffIcon, SpeakerIcon, TrophyIcon } from './icons';
 import { onSoundChange, setSoundOn, sfx, soundOn } from './sound';
 
@@ -38,7 +38,7 @@ export default function KidTopBar({ route }: { route: Route }) {
       {route.section === 'day' && (
         <a className="khome" href={route.block ? `#day/${route.page}` : '#learn'} title="Back">
           <HomeIcon size={30} label="Back" />
-          <span>Day {route.page} · {SESSIONS[Number(route.page) - 1]?.name}</span>
+          <span>{(() => { const d = findDay(route.page); return d ? `Day ${d.n} · ${d.name}` : ''; /* the day's own alien name tells a player's days apart */ })()}</span>
         </a>
       )}
 

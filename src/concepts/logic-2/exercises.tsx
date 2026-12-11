@@ -63,9 +63,9 @@ const letters = (clues: Clue[]) => clues.map((c) => (c.kind === 'fact' ? `${c.l.
 
 /* ---------- the four directions ---------- */
 
-type Dir = 'mp' | 'da' | 'mt' | 'ac';
+export type Dir = 'mp' | 'da' | 'mt' | 'ac';
 /** A world's rule, "if p then q" (pos) or "if not p then not q" (neg), and the fact and question of a direction. */
-function direction(w: World, dir: Dir, neg = false): { rule: Clue & { kind: 'rule' }; fact: Lit; ask: Fact } {
+export function direction(w: World, dir: Dir, neg = false): { rule: Clue & { kind: 'rule' }; fact: Lit; ask: Fact } {
   const a = lit(w.p, !neg), b = lit(w.q, !neg);
   const rule = { kind: 'rule' as const, a, b };
   switch (dir) {
@@ -75,7 +75,7 @@ function direction(w: World, dir: Dir, neg = false): { rule: Clue & { kind: 'rul
     case 'ac': return { rule, fact: b, ask: w.p };
   }
 }
-function explainDir(dir: Dir, a: Lit, b: Lit): string {
+export function explainDir(dir: Dir, a: Lit, b: Lit): string {
   switch (dir) {
     case 'mp': return `${cap(said(a))}, so ${said(b)}.`;
     case 'da': return `The rule only says what happens if ${said(a)}. Today ${said(not(a))}, so we can’t tell.`;
@@ -252,18 +252,18 @@ const allFour: ExerciseBlock = {
 
 /* ---------- chains ---------- */
 
-const CHAINS: Fact[][] = [
+export const CHAINS: Fact[][] = [
   [FACTS.lsnow, FACTS.sledging, FACTS.cold, FACTS.cocoa],
   [FACTS.rain, FACTS.puddles, FACTS.wellies, FACTS.jump],
   [FACTS.shine, FACTS.lake, FACTS.boat, FACTS.ducks],
   [FACTS.practise, FACTS.well, FACTS.claps, FACTS.sticker],
   [FACTS.oma, FACTS.cake, FACTS.smell, FACTS.happy],
 ];
-const rulesOf = (chain: Fact[], n: number): (Clue & { kind: 'rule' })[] =>
+export const rulesOf = (chain: Fact[], n: number): (Clue & { kind: 'rule' })[] =>
   chain.slice(0, n).map((f, k) => ({ kind: 'rule' as const, a: lit(f), b: lit(chain[k + 1]) }));
 
-type ChainDir = 'fwd' | 'back' | 'ac' | 'da';
-function chainAsk(chain: Fact[], n: number, dir: ChainDir): { fact: Lit; ask: Fact; explanation: string } {
+export type ChainDir = 'fwd' | 'back' | 'ac' | 'da';
+export function chainAsk(chain: Fact[], n: number, dir: ChainDir): { fact: Lit; ask: Fact; explanation: string } {
   const first = chain[0], last = chain[n], mid = chain.slice(1, n);
   switch (dir) {
     case 'fwd': return { fact: lit(first), ask: last, explanation: `${cap(first.yes)}, so ${[...mid, last].map((f) => f.yes).join(', so ')}.` };
@@ -331,7 +331,7 @@ const dominoes: ExerciseBlock = {
 
 /* ---------- stretch: if … then … or / and ---------- */
 
-const TWO: { cond: Fact; b1: Fact; b2: Fact; or: string; and: string }[] = [
+export const TWO: { cond: Fact; b1: Fact; b2: Fact; or: string; and: string }[] = [
   { cond: FACTS.sunny, b1: FACTS.park, b2: FACTS.pool, or: 'we go to the park or to the pool', and: 'we go to the park and to the pool' },
   { cond: FACTS.saturday, b1: FACTS.pancakes, b2: FACTS.waffles, or: 'Opa makes pancakes or waffles', and: 'Opa makes pancakes and waffles' },
   { cond: FACTS.birthday, b1: FACTS.bike, b2: FACTS.helmet, or: 'Mia gets a bike or a helmet', and: 'Mia gets a bike and a helmet' },

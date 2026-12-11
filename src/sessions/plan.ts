@@ -8,6 +8,8 @@
 export interface SessionItem { kind: 'explainer' | 'level'; concept: string; id: string; points: number }
 export interface Session {
   n: number;
+  /** A day of a set made for one player (`players` in the registry); left out for the shared days. */
+  player?: string;
   /** The alien's name, shown on the session's card. */
   name: string;
   /** Draws the session's alien (src/sessions/Alien.tsx). */
@@ -22,6 +24,8 @@ export interface Session {
 
 export const SESSION_BUDGET = 63;
 export const REVIEW_POINTS = 8;
+/** A player's own days are shorter: about two thirds of a session. */
+export const PLAYER_SESSION_BUDGET = 42;
 
 export const SESSIONS: Session[] = [
   {
@@ -1721,6 +1725,334 @@ export const SESSIONS: Session[] = [
       "Chains",
       "Domino chains",
       "Stretch: if … then … or"
+    ]
+  },
+  {
+    "n": 35,
+    "name": "Fizzle",
+    "seed": 1269,
+    "points": 67,
+    "review": [
+      {
+        "concept": "within-100",
+        "id": "back-ten"
+      },
+      {
+        "concept": "place-value",
+        "id": "read"
+      }
+    ],
+    "items": [
+      {
+        "kind": "explainer",
+        "concept": "logic-3",
+        "id": "intro",
+        "points": 2
+      },
+      {
+        "kind": "level",
+        "concept": "logic-3",
+        "id": "not",
+        "points": 12
+      },
+      {
+        "kind": "explainer",
+        "concept": "logic-3",
+        "id": "andy-orla",
+        "points": 2
+      },
+      {
+        "kind": "level",
+        "concept": "logic-3",
+        "id": "andy-orla",
+        "points": 12
+      },
+      {
+        "kind": "level",
+        "concept": "logic-3",
+        "id": "true",
+        "points": 13
+      },
+      {
+        "kind": "explainer",
+        "concept": "logic-3",
+        "id": "cliff",
+        "points": 2
+      },
+      {
+        "kind": "level",
+        "concept": "logic-3",
+        "id": "slide",
+        "points": 16
+      }
+    ],
+    "learnt": [
+      "Turn it over",
+      "Andy or Orla?",
+      "Which card is true?",
+      "Read the slide"
+    ]
+  },
+  {
+    "n": 36,
+    "name": "Wobbo",
+    "seed": 1306,
+    "points": 59,
+    "review": [
+      {
+        "concept": "within-100",
+        "id": "machines"
+      },
+      {
+        "concept": "part-whole",
+        "id": "more"
+      }
+    ],
+    "items": [
+      {
+        "kind": "level",
+        "concept": "logic-3",
+        "id": "which-sign",
+        "points": 12
+      },
+      {
+        "kind": "explainer",
+        "concept": "logic-3",
+        "id": "groups",
+        "points": 2
+      },
+      {
+        "kind": "level",
+        "concept": "logic-3",
+        "id": "groups",
+        "points": 19
+      },
+      {
+        "kind": "level",
+        "concept": "logic-3",
+        "id": "says",
+        "points": 18
+      }
+    ],
+    "learnt": [
+      "Which sign?",
+      "Groups",
+      "Which card says it?"
+    ]
+  },
+  {
+    "n": 37,
+    "name": "Plink",
+    "seed": 1343,
+    "points": 46,
+    "review": [
+      {
+        "concept": "within-100",
+        "id": "columns"
+      },
+      {
+        "concept": "number-line",
+        "id": "line"
+      }
+    ],
+    "items": [
+      {
+        "kind": "level",
+        "concept": "logic-3",
+        "id": "slide-chains",
+        "points": 18
+      },
+      {
+        "kind": "level",
+        "concept": "logic-3",
+        "id": "stretch",
+        "points": 20
+      }
+    ],
+    "learnt": [
+      "Slide chains",
+      "Stretch: the weather and Oma"
+    ]
+  }
+];
+
+/** The days of sets made for one player, numbered per player; they come before the shared days for that player. */
+export const PLAYER_SESSIONS: Session[] = [
+  {
+    "n": 1,
+    "player": "hedgehog",
+    "name": "Pricklo",
+    "seed": 500,
+    "points": 37,
+    "review": [],
+    "items": [
+      {
+        "kind": "explainer",
+        "concept": "hedgehog-20",
+        "id": "intro",
+        "points": 4
+      },
+      {
+        "kind": "level",
+        "concept": "hedgehog-20",
+        "id": "warm",
+        "points": 5
+      },
+      {
+        "kind": "level",
+        "concept": "hedgehog-20",
+        "id": "teen",
+        "points": 7
+      },
+      {
+        "kind": "level",
+        "concept": "hedgehog-20",
+        "id": "machines",
+        "points": 11
+      },
+      {
+        "kind": "level",
+        "concept": "hedgehog-20",
+        "id": "add",
+        "points": 10
+      }
+    ],
+    "learnt": [
+      "Sums to 10",
+      "Ten and some more",
+      "Number machines to 20",
+      "Add past ten"
+    ]
+  },
+  {
+    "n": 2,
+    "player": "hedgehog",
+    "name": "Bumble",
+    "seed": 541,
+    "points": 43,
+    "review": [
+      {
+        "concept": "hedgehog-20",
+        "id": "warm"
+      },
+      {
+        "concept": "hedgehog-20",
+        "id": "teen"
+      }
+    ],
+    "items": [
+      {
+        "kind": "level",
+        "concept": "hedgehog-20",
+        "id": "paths",
+        "points": 12
+      },
+      {
+        "kind": "level",
+        "concept": "hedgehog-20",
+        "id": "take",
+        "points": 10
+      },
+      {
+        "kind": "level",
+        "concept": "hedgehog-20",
+        "id": "odd",
+        "points": 13
+      }
+    ],
+    "learnt": [
+      "Which path is longer?",
+      "Take away past ten",
+      "Odd one out"
+    ]
+  },
+  {
+    "n": 3,
+    "player": "hedgehog",
+    "name": "Snuffle",
+    "seed": 582,
+    "points": 35,
+    "review": [
+      {
+        "concept": "hedgehog-20",
+        "id": "machines"
+      },
+      {
+        "concept": "hedgehog-20",
+        "id": "paths"
+      }
+    ],
+    "items": [
+      {
+        "kind": "explainer",
+        "concept": "hedgehog-20",
+        "id": "and-or",
+        "points": 2
+      },
+      {
+        "kind": "level",
+        "concept": "hedgehog-20",
+        "id": "and-or",
+        "points": 11
+      },
+      {
+        "kind": "explainer",
+        "concept": "hedgehog-20",
+        "id": "shapes",
+        "points": 2
+      },
+      {
+        "kind": "level",
+        "concept": "hedgehog-20",
+        "id": "shapes",
+        "points": 12
+      }
+    ],
+    "learnt": [
+      "And, or",
+      "Shape sums"
+    ]
+  },
+  {
+    "n": 4,
+    "player": "hedgehog",
+    "name": "Twiggo",
+    "seed": 623,
+    "points": 44,
+    "review": [
+      {
+        "concept": "hedgehog-20",
+        "id": "add"
+      },
+      {
+        "concept": "hedgehog-20",
+        "id": "take"
+      }
+    ],
+    "items": [
+      {
+        "kind": "level",
+        "concept": "hedgehog-20",
+        "id": "who",
+        "points": 12
+      },
+      {
+        "kind": "level",
+        "concept": "hedgehog-20",
+        "id": "cross",
+        "points": 14
+      },
+      {
+        "kind": "level",
+        "concept": "hedgehog-20",
+        "id": "mixed",
+        "points": 10
+      }
+    ],
+    "learnt": [
+      "Who is it?",
+      "Cross sums",
+      "Mixed round"
     ]
   }
 ];

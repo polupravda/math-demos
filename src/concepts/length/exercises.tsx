@@ -102,8 +102,8 @@ const read: ExerciseBlock = {
  * turns a lot looks short, because its ends are close; one that goes straight looks long. Count the steps. Starters:
  * two paths, a straight one and a wiggly one. Puzzles: three paths, the longest; then two that may be the same.
  */
-const COLS = 7, ROWS = 5;
-function pathPair(lens: number[]): Pt[][] {
+export const COLS = 7, ROWS = 5;
+export function pathPair(lens: number[]): Pt[][] {
   // the longest path is the wiggliest (ends closest together); the shortest goes most straight
   const order = lens.map((l, k) => ({ l, k })).sort((a, b) => b.l - a.l);
   for (let tries = 0; ; tries++) {

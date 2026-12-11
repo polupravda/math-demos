@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { concepts, type Concept } from '../concepts/registry';
+import { concepts, visibleTo, type Concept } from '../concepts/registry';
 import LevelBadge from '../awards/LevelBadge';
 import { ArrowIcon } from '../kid/icons';
 import { ROUND_SIZE, blockProgress, isComplete, levelState } from '../progress/mastery';
@@ -47,7 +47,7 @@ const loaded = new Map<string, ConceptModule>();
  * playground or on to the next block without reading anything.
  */
 export default function ConceptView({ concept, block }: { concept: Concept; block: string | null }) {
-  const { progress, played, watched, isParent } = useProgress();
+  const { progress, played, watched, isParent, user } = useProgress();
   const [mod, setMod] = useState<ConceptModule | null>(() => loaded.get(concept.name) ?? null);
   const [failed, setFailed] = useState(false);
 
@@ -56,6 +56,8 @@ export default function ConceptView({ concept, block }: { concept: Concept; bloc
     concept.load().then((m) => { loaded.set(concept.name, m); setMod(m); }).catch(() => setFailed(true));
   }, [concept, mod]);
 
+  // a set made for another player ("Sets for one player") isn't this player's: back to the Concepts page
+  if (!visibleTo(concept, user.id, isParent)) { location.replace('#learn'); return null; }
   if (failed) return <p className="loading">This didn’t load. Check your connection and reload the page.</p>;
   if (!mod) return <div className="kloading" aria-label="Loading"><span /><span /><span /></div>;
 
@@ -71,7 +73,7 @@ export default function ConceptView({ concept, block }: { concept: Concept; bloc
   // from the last level to the next built topic.
   const order = ['intro', ...concept.blocks.flatMap((b) => { const x = explainerBefore(mod, b.id); return x ? [`explain-${x.id}`, b.id] : [b.id]; })];
   const after = order[order.indexOf(currentId) + 1];
-  const built = concepts.filter((c) => c.load);
+  const built = concepts.filter((c) => c.load && visibleTo(c, user.id, isParent));
   const nextTopic = built[built.findIndex((c) => c.name === concept.name) + 1];
   const skip = !isParent ? null
     : after ? { href: `#learn/${concept.name}/${after}`, label: 'Skip', title: 'Go to the next explainer or level (parent’s mode)' }

@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { concepts } from '../concepts/registry';
+import { concepts, visibleTo } from '../concepts/registry';
 import type { ConceptModule } from '../practice/types';
 import { ROUND_SIZE, blockProgress, levelState } from '../progress/mastery';
 import { isOpen } from '../progress/unlock';
@@ -17,7 +17,7 @@ import TopicMedal from './TopicMedal';
 export default function AwardsPage() {
   const { progress: p, user } = useProgress();
   const [mods, setMods] = useState<Record<string, ConceptModule>>({});
-  const topics = concepts.filter((c) => c.load);
+  const topics = concepts.filter((c) => c.load && visibleTo(c, user.id, !!user.parent));
 
   // The level pictures live in each concept's module.
   useEffect(() => {

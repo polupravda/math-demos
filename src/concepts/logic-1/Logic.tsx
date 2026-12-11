@@ -332,3 +332,31 @@ export const HideIcon = () => (
     <g transform="translate(6 -38) scale(1.6)"><Teddy x={0} y={0} /></g>
   </svg>
 );
+
+/* ---------- the things on their own, as icons for formulas (L3) ---------- */
+
+/**
+ * Each world's two things on their own, drawn as on the picture cards and centred on (0, 0), about 70 units across,
+ * so a formula card ("Mia: hat ∧ scarf") shows exactly what the pictures show ("Same look, same thing").
+ */
+export const ITEM_ICONS: Record<string, [ReactNode, ReactNode]> = {
+  mia: [<g transform="translate(0 52) scale(1.25)"><Hat /></g>, <g transform="translate(0 14) scale(1.35)"><Scarf /></g>],
+  ben: [<g transform="scale(2)"><Apple x={0} y={0} /></g>, <g transform="scale(1.9)"><Pear x={0} y={2} /></g>],
+  lena: [
+    <g transform="translate(0 0) scale(1.6)"><ellipse cx={0} cy={-6} rx={14} ry={17} fill="#FF6FA8" stroke="#D94C86" strokeWidth={2.5} /><path d="M0 11 l-4 5 h8 Z" fill="#D94C86" /><path d="M0 16 C-4 24 4 28 0 34" stroke="#8A88A8" strokeWidth={2} fill="none" /></g>,
+    <g transform="translate(0 4) scale(2)"><Teddy x={0} y={0} /></g>,
+  ],
+  cake: [
+    <g transform="translate(0 30)">{[-18, 0, 18].map((x) => (
+      <g key={x}>
+        <rect x={x - 5} y={-40} width={10} height={36} rx={3} fill={x === 0 ? '#4D9CF0' : '#FF7AA8'} />
+        <path d={`M${x} -58 C${x + 7} -51 ${x + 6} -44 ${x} -43 C${x - 6} -44 ${x - 7} -51 ${x} -58 Z`} fill="#FFC531" stroke="#F08C1F" strokeWidth={1.5} />
+      </g>
+    ))}</g>,
+    <g transform="scale(2.6)"><path d="M0 -7 C7 -7 9 0 0 9 C-9 0 -7 -7 0 -7 Z" fill="#E5363E" stroke="#B5222A" strokeWidth={1.2} /><path d="M-4 -7 L0 -4 L4 -7" stroke="#3A9A4C" strokeWidth={2} fill="none" strokeLinecap="round" /></g>,
+  ],
+  bag: [
+    <g><rect x={-20} y={-26} width={40} height={52} rx={4} fill="#3C8DDB" stroke="#2A6CB0" strokeWidth={3} /><rect x={-15} y={-26} width={6} height={52} fill="#2A6CB0" /></g>,
+    <g transform="rotate(30) translate(0 20)"><rect x={-6} y={-40} width={12} height={46} fill="#FFC531" stroke="#D69E0B" strokeWidth={2} /><path d="M-6 -40 L0 -56 L6 -40 Z" fill="#F1D3A2" stroke="#D69E0B" strokeWidth={2} /><path d="M-2 -51 L0 -56 L2 -51 Z" fill={INK} /></g>,
+  ],
+};

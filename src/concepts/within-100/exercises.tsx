@@ -560,7 +560,7 @@ function crossValues(full: boolean, rowOp: CrossOp, colOp: CrossOp, a: number, b
 /** How a grid may treat tens: never cross one, cross one at least once, or either. */
 type CarryRule = 'none' | 'some' | 'any';
 
-function crossQuestion(full: boolean, rowOp: CrossOp, colOp: CrossOp, empties: number, opts: { max: number; corner: [number, number]; tens?: boolean; carry: CarryRule }): Question {
+export function crossQuestion(full: boolean, rowOp: CrossOp, colOp: CrossOp, empties: number, opts: { max: number; corner: [number, number]; tens?: boolean; carry: CarryRule }): Question {
   for (;;) {
     const pickN = () => (opts.tens ? int(1, Math.floor(opts.corner[1] / 10)) * 10 : int(opts.corner[0], opts.corner[1]));
     const values = crossValues(full, rowOp, colOp, pickN(), pickN(), pickN(), pickN(), opts.max);

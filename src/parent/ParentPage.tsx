@@ -1,11 +1,11 @@
 import { Component, Fragment, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { AWARDS, topicProgress } from '../awards/awards';
-import { concepts, type Concept } from '../concepts/registry';
+import { concepts, visibleTo, type Concept } from '../concepts/registry';
 import { PLAN } from '../concepts/plan';
 import { useOfflineStatus } from '../offline';
 import { Alien } from '../sessions/Alien';
-import { SESSIONS, SESSION_BUDGET } from '../sessions/plan';
-import { SESSIONS_CONCEPT, dayHref, dayItems, dayTopics, reviewBlock, type DayItem } from '../sessions/sessions';
+import { PLAYER_SESSION_BUDGET, SESSION_BUDGET } from '../sessions/plan';
+import { ALL_DAYS, SESSIONS_CONCEPT, dayHref, dayId, dayItems, dayLabel, dayTopics, reviewBlock, type DayItem } from '../sessions/sessions';
 import { ArrowIcon, BulbIcon, SpeakerIcon } from '../kid/icons';
 import { Chomper } from '../kid/Chomper';
 import { Stepper } from '../kid/Helpers';
@@ -87,7 +87,7 @@ export default function ParentPage() {
     { id: 'overview', el: 'parent-overview', title: view === 'topics' ? 'Topics' : 'Days', colour: INK, group: true },
     ...(view === 'topics'
       ? topics.map((c) => ({ id: c.name, el: `topic-${c.name}`, title: c.title, colour: c.colour }))
-      : SESSIONS.map((d) => ({ id: `day-${d.n}`, el: `day-${d.n}`, title: `Day ${d.n}: ${d.name}`, colour: '#8B5CF6' }))),
+      : ALL_DAYS.map((d) => ({ id: `day-${dayId(d)}`, el: `day-${dayId(d)}`, title: `${dayLabel(d)}: ${d.name}`, colour: '#8B5CF6' }))),
   ], [view]); // eslint-disable-line react-hooks/exhaustive-deps
 
   return (
@@ -107,7 +107,7 @@ export default function ParentPage() {
         <section id="parent-kids" className="parent-card" aria-labelledby="kids-title">
           <h2 id="kids-title">Children’s progress</h2>
           <div className="parent-kids">
-            {CHILDREN.map((u) => <ChildProgress key={u.id} user={u} topics={topics} />)}
+            {CHILDREN.map((u) => <ChildProgress key={u.id} user={u} topics={topics.filter((c) => visibleTo(c, u.id))} />)}
           </div>
         </section>
 
@@ -316,7 +316,7 @@ const levelId = (c: Concept, block: string) => `level-${c.name}-${block}`;
  * tasks, their points and answers (as in the topics' view), and its explainers as links. "Try it" opens the thing inside
  * the day.
  */
-const parentReviews = new Map<number, ExerciseBlock>();
+const parentReviews = new Map<string, ExerciseBlock>();
 
 function AllDays({ mods }: { mods: Record<string, ConceptModule> }) {
   const conceptOf = (name: string) => concepts.find((c) => c.name === name)!;
@@ -324,24 +324,24 @@ function AllDays({ mods }: { mods: Record<string, ConceptModule> }) {
   return (
     <section id="parent-exercises" aria-labelledby="ex-title">
       <h2 id="ex-title" className="parent-section-title">All exercises, day by day</h2>
-      {SESSIONS.map((d) => {
+      {ALL_DAYS.map((d) => {
         // made once and kept, so its example tasks don't change every time the page redraws
-        let review = parentReviews.get(d.n) ?? null;
-        if (!review && d.review.length) { review = reviewBlock(d, d.review.map((r) => mods[r.concept].blocks.find((b) => b.id === r.id) as ExerciseBlock)); parentReviews.set(d.n, review); }
+        let review = parentReviews.get(dayId(d)) ?? null;
+        if (!review && d.review.length) { review = reviewBlock(d, d.review.map((r) => mods[r.concept].blocks.find((b) => b.id === r.id) as ExerciseBlock)); parentReviews.set(dayId(d), review); }
         let n = 0;
         return (
-          <section key={d.n} id={`day-${d.n}`} className="parent-topic parent-dayblock" style={{ '--topic': '#8B5CF6' } as React.CSSProperties}>
-            <h3 className="parent-dayhead"><Alien seed={d.seed} size={48} title={d.name} /> Day {d.n}: {d.name} <span className="parent-points">{d.points} points</span></h3>
-            <p className="parent-blurb">{dayTopics(d, (c) => conceptOf(c).title).join(' · ')}. <a href={dayHref(d.n)}>Open the day</a></p>
+          <section key={dayId(d)} id={`day-${dayId(d)}`} className="parent-topic parent-dayblock" style={{ '--topic': '#8B5CF6' } as React.CSSProperties}>
+            <h3 className="parent-dayhead"><Alien seed={d.seed} size={48} title={d.name} /> {dayLabel(d)}: {d.name} <span className="parent-points">{d.points} points</span></h3>
+            <p className="parent-blurb">{dayTopics(d, (c) => conceptOf(c).title).join(' · ')}. <a href={dayHref(d)}>Open the day</a></p>
             {dayItems(d).map((it) => {
               if (it.kind === 'explainer') {
                 const title = it.id === 'intro' ? `${conceptOf(it.concept).title}: first explainer` : mods[it.concept].explainers?.find((x) => x.id === it.id)?.title;
-                return <p key={`x-${it.concept}-${it.id}`} className="parent-explainers"><span className="parent-contents-play" aria-label="explainer" /> <a href={dayHref(d.n, it)}>{title}</a> ({it.points} points)</p>;
+                return <p key={`x-${it.concept}-${it.id}`} className="parent-explainers"><span className="parent-contents-play" aria-label="explainer" /> <a href={dayHref(d, it)}>{title}</a> ({it.points} points)</p>;
               }
-              if (it.kind === 'review' && review) return <LevelReview key="review" concept={SESSIONS_CONCEPT} block={review} index={0} mark="↺" href={dayHref(d.n, it)} />;
+              if (it.kind === 'review' && review) return <LevelReview key="review" concept={SESSIONS_CONCEPT} block={review} index={0} mark="↺" href={dayHref(d, it)} />;
               const c = conceptOf(it.concept);
               const block = mods[it.concept].blocks.find((b) => b.id === it.id) as ExerciseBlock;
-              return <LevelReview key={`${it.concept}-${it.id}`} concept={c} block={block} index={n++} mark={block.stretch ? '★' : undefined} href={dayHref(d.n, it)} />;
+              return <LevelReview key={`${it.concept}-${it.id}`} concept={c} block={block} index={n++} mark={block.stretch ? '★' : undefined} href={dayHref(d, it)} />;
             })}
           </section>
         );
@@ -367,16 +367,16 @@ function ParentDays({ mods }: { mods: Record<string, ConceptModule> }) {
   return (
     <section id="parent-days" className="parent-card" aria-labelledby="days-title">
       <h2 id="days-title">Days</h2>
-      <p className="parent-muted">Each day (session) is about {SESSION_BUDGET} points of work. From the second day on it starts with a review of two levels from earlier days, then its explainers (▶) and levels in order. Open any day, or any part of it, to try it.</p>
+      <p className="parent-muted">The hedgehog’s own days come first: a set of {PLAYER_SESSION_BUDGET}-point days only the hedgehog sees, before the shared days. Each shared day (session) is about {SESSION_BUDGET} points of work. From the second day on it starts with a review of two levels from earlier days, then its explainers (▶) and levels in order. Open any day, or any part of it, to try it.</p>
       <ol className="parent-days">
-        {SESSIONS.map((s) => {
+        {ALL_DAYS.map((s) => {
           let n = 0;
           return (
-            <li key={s.n} className="parent-day">
+            <li key={dayId(s)} className="parent-day">
               <header>
                 <Alien seed={s.seed} size={64} title={s.name} />
                 <div>
-                  <h3><a href={dayHref(s.n)}>Day {s.n}: {s.name}</a> <span className="parent-points">{s.points} points</span></h3>
+                  <h3><a href={dayHref(s)}>{dayLabel(s)}: {s.name}</a> <span className="parent-points">{s.points} points</span></h3>
                   <p className="parent-day-topics">{dayTopics(s, (c) => conceptOf(c)?.title ?? c).join(' · ')}</p>
                 </div>
               </header>
@@ -388,7 +388,7 @@ function ParentDays({ mods }: { mods: Record<string, ConceptModule> }) {
                   return (
                     <li key={`${it.kind}-${it.concept}-${it.id}`} className={it.kind} style={c ? { '--topic': c.colour } as React.CSSProperties : undefined}>
                       <span className="parent-day-mark">{mark}</span>
-                      <a href={dayHref(s.n, it)}>{itemTitle(it)}</a>
+                      <a href={dayHref(s, it)}>{itemTitle(it)}</a>
                       {logic && <BulbIcon size={15} className="parent-contents-bulb" label="logic puzzle" />}
                       {it.kind === 'review' && <span className="parent-day-from">{s.review.map((r) => levelTitle(r.concept, r.id)).join(' + ')}</span>}
                       <span className="parent-day-pts">{it.points}</span>

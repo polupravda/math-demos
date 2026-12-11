@@ -1,6 +1,6 @@
 # Logic stories: not, and, or, if … then
 
-Status: **draft for review** (2026-12-07). L1 and L2 are built (`src/concepts/logic-1/`, `src/concepts/logic-2/`); L3 and L4 are not. This document describes a new kind of task, **deductive reasoning in several steps**, and lists its scenarios one by one, in the order a child would meet them, from P1 to P4. Once the owner has reviewed it, the agreed parts go into `docs/curriculum.md` (map and spiral), `docs/primary-1.md` and `docs/design-decisions.md`.
+Status: **draft for review** (2026-12-07). L1, L2 and L3 are built (`src/concepts/logic-1/` to `logic-3/`); L4 is not. This document describes a new kind of task, **deductive reasoning in several steps**, and lists its scenarios one by one, in the order a child would meet them, from P1 to P4. Once the owner has reviewed it, the agreed parts go into `docs/curriculum.md` (map and spiral), `docs/primary-1.md` and `docs/design-decisions.md`.
 
 The idea, in the owner's words: take logical structures such as *P → Q; Q → (R ∨ S); ¬R; ¬P. Can S be true? Must it be true?*, tell them as children's stories ("If the weather is nice, we go out. If we go out, we go to the park or visit Oma. We didn't go to the park. The weather wasn't nice. Did we visit Oma?"), start with the simplest operators in everyday scenes, make the stories harder over time, and, once children have met each operator often, bring in its sign (¬ ∧ ∨ →), chosen with buttons as < > = are, with a character for each sign to help children remember it, as Chomp does for comparisons.
 
@@ -238,7 +238,22 @@ Show me (when a child drags a sunny card): "The rule only talks about rainy days
 4. "If it's Saturday, Opa makes pancakes or waffles. It's Saturday. Opa makes waffles. Does he make pancakes?" Can't tell. Show me: "Or can be both. Maybe he makes pancakes too."
 5. "If it's Saturday, Opa makes pancakes and waffles. Opa does not make waffles. Is it Saturday?" No.
 
-### L3 Logic signs (P3)
+### L3 Logic signs (P3) *(built, 2026-12-07)*
+
+Built as the chapter *Logic: signs* (`src/concepts/logic-3/`), placed right after *Logic: if … then* for now. Formulas are drawn by `Logic3.tsx`: pictures joined by the signs, each sign in its character's colour (Notto teal, Andy purple, Orla gold, Cliff green), brackets as lavender groups, never letters. Clue cards in signs are not read aloud; only the question is, so the child reads the signs. Every answer is worked out by trying every case. What was built, and where it differs from the draft below:
+
+- **Explainers.** *Meet Notto* (first): Notto turns the rain card over; ¬ rain; two Nottos turn it back. ▶ *Meet Andy and Orla* (before *Andy or Orla?*): Andy hangs between the hat pole and the scarf pole and falls over when the scarf pole goes; hat ∧ scarf; Orla catches an apple; apple ∨ pear; "Andy points up to the sky. Orla opens up to catch." ▶ *Meet Cliff* (before *Read the slide*): rain → umbrella; someone walks into the sand pit from the side. ▶ *Groups* (before *Groups*): out → (park ∨ Oma), (sunny ∧ Saturday) → lake. The characters stand in the explainers only; in the tasks the plain signs are used from the start (the draft's "the character stands small in the card at first" is left out).
+- **L3.1 Turn it over.** As planned, with L1's worlds and pictures (the things on the cards are drawn exactly as on the picture cards); slot 5 offers ¬ hat, ¬¬ hat, ¬¬ scarf, so only one card is right.
+- **L3.2 Andy or Orla?** As planned (hat ∧ scarf; apple ∨ pear, three times mixed with ∧; hat ∧ ¬ scarf; ¬ hat ∧ ¬ scarf).
+- **L3.3 Which card is true?** As planned; the generator draws three cards from a pool so exactly one is true for the picture.
+- **L3.4 Read the slide.** L2's worlds and four ways, in signs; the explanations are L2's sentences.
+- **L3.5 Which sign?** Four sign buttons (¬ ∧ ∨ →); the circle is in a rule, an and, an or, in front of the "if" of a rule with Notto on both ends, and last inside a group.
+- **L3.6 Groups.** The slide lands in a group (sunny → park ∨ pool; Saturday → pancakes ∧ waffles …) or starts from one (rain ∨ snow → wellies; Oma ∨ Mia's birthday → cake; sunny ∧ Saturday → lake; Mia's birthday ∧ sunny → park).
+- **L3.7 Which card says it?** As planned; the traps are the slide turned round, ∧ for the slide, ∧ for ∨, the group in the wrong place, Notto in the wrong place.
+- **L3.8 Slide chains.** Three slide cards from L2's chains, put in a row (later with one from another chain), then forwards, backwards, and muddy-paws questions.
+- **L3.9 Stretch: the weather and Oma.** The owner's example exactly as planned (slot 5: "we went out", no weather card, so Yes). The door that stands for "we go out" is an open door with no arrow, since an arrow is Cliff's sign.
+
+The draft, kept for reference:
 
 Builds on L1 and L2. The children have met not, and, or and if many times in words; now each gets a sign, one at a time, through its character (§6). Rule for the say lines: **once a sign is introduced, the clue cards are shown in signs and pictures and no longer read as sentences**, so the child reads the sign. "Show me" still says the sentence.
 

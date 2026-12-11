@@ -54,6 +54,8 @@ const ICONS: Record<string, ReactNode> = {
   waffle: <g><rect x={-24} y={-18} width={48} height={40} rx={8} fill="#E9B45E" stroke="#B9842F" strokeWidth={3} /><path d="M-12 -18 V22 M0 -18 V22 M12 -18 V22 M-24 -6 H24 M-24 6 H24" stroke="#B9842F" strokeWidth={2.5} /></g>,
   present: <g><rect x={-24} y={-10} width={48} height={34} rx={4} fill="#A88BEA" stroke="#7D5ED6" strokeWidth={3} /><rect x={-28} y={-18} width={56} height={10} rx={3} fill="#A88BEA" stroke="#7D5ED6" strokeWidth={3} /><path d="M0 -18 V24" stroke="#FFC531" strokeWidth={6} /><path d="M0 -18 C-14 -32 -22 -18 0 -18 C22 -18 14 -32 0 -18" fill="none" stroke="#FFC531" strokeWidth={4} /></g>,
   bike: <g fill="none" stroke={INK} strokeWidth={3.5}><circle cx={-18} cy={10} r={12} /><circle cx={18} cy={10} r={12} /><path d="M-18 10 L-6 -8 H12 L18 10 M-6 -8 L2 10 L12 -8 M-10 -14 H-2 M12 -8 L10 -16 H16" stroke="#E5484D" strokeLinejoin="round" /></g>,
+  // an open door (no arrow: an arrow is Cliff's sign in L3)
+  door: <g><rect x={-22} y={-32} width={44} height={64} rx={3} fill="#4A4870" stroke="#9A6528" strokeWidth={4} /><path d="M-20 -30 L8 -24 V36 L-20 30 Z" fill="#C98A43" stroke="#9A6528" strokeWidth={3} strokeLinejoin="round" /><circle cx={2} cy={4} r={3.5} fill="#FFC531" /><path d="M10 30 h18" stroke="#9A6528" strokeWidth={4} strokeLinecap="round" /></g>,
   helmet: <g><path d="M-28 12 C-28 -20 28 -20 28 12 Z" fill="#3C8DDB" stroke="#2A6CB0" strokeWidth={3} strokeLinejoin="round" /><path d="M-10 -14 V0 M4 -16 V0" stroke="#fff" strokeWidth={4} strokeLinecap="round" /><path d="M-30 12 H30" stroke="#2A6CB0" strokeWidth={4} strokeLinecap="round" /></g>,
 };
 
@@ -116,6 +118,11 @@ export const FACTS = {
   waffles: f('waffles', 'Opa makes waffles', 'Opa does not make waffles', 'Does Opa make waffles?', 'waffle'),
   birthday: f('birthday', 'it is Mia’s birthday', 'it is not Mia’s birthday', 'Is it Mia’s birthday?', 'present'),
   bike: f('bike', 'Mia gets a bike', 'Mia does not get a bike', 'Does Mia get a bike?', 'bike'),
+  // the owner's example (L3 stretch)
+  nice: f('nice', 'the weather is nice', 'the weather is not nice', 'Is the weather nice?', 'sun'),
+  out: f('out', 'we go out', 'we do not go out', 'Do we go out?', 'door'),
+  park2: f('park2', 'we go to the park', 'we do not go to the park', 'Did we go to the park?', 'tree'),
+  visit: f('visit', 'we visit Oma', 'we do not visit Oma', 'Did we visit Oma?', 'oma'),
   helmet: f('helmet', 'Mia gets a helmet', 'Mia does not get a helmet', 'Does Mia get a helmet?', 'helmet'),
 } satisfies Record<string, Fact>;
 

@@ -1,15 +1,15 @@
 import { topicProgress } from '../awards/awards';
 import TopicMedal from '../awards/TopicMedal';
 import { COVERS } from '../concepts/covers';
-import { concepts } from '../concepts/registry';
+import { concepts, visibleTo } from '../concepts/registry';
 import { Backdrop, Blob } from '../kid/Blob';
 import { CheckIcon, LockIcon } from '../kid/icons';
 import { useProgress } from '../progress/ProgressContext';
 import UserIcon from '../users/UserIcon';
 import { useState } from 'react';
 import { Alien } from '../sessions/Alien';
-import { SESSIONS } from '../sessions/plan';
-import { dayDone, dayOpen, dayProgress, dayTopics, type DayItem } from '../sessions/sessions';
+import { dayDone, dayHref, dayId, dayOpen, dayProgress, dayTopics, daysFor, type DayItem } from '../sessions/sessions';
+import { userById, type UserId } from '../users/users';
 
 const CARD_COLOURS = ['#FFEFD2', '#D9F3FF', '#DDF7E6', '#E8E3FF', '#FFE1E6'];
 
@@ -50,8 +50,8 @@ export default function ConceptsHome() {
 
         {view === 'days' ? (
           <ul className="kcards kdays">
-            {SESSIONS.map((s, i) => {
-              const open = dayOpen(progress, s.n, isLogic, isParent);
+            {daysFor(user.id, isParent).map((s, i) => {
+              const open = dayOpen(progress, s, isLogic, isParent);
               const { done, total } = dayProgress(progress, s);
               const finished = dayDone(progress, s, isLogic);
               const card = (
@@ -60,7 +60,8 @@ export default function ConceptsHome() {
                     <Alien seed={s.seed} size={150} title={s.name} />
                   </Blob>
                   <h2>{s.name}</h2>
-                  <span className="kday-n">Day {s.n}</span>
+                  {/* a player's own day: the day's number beside that player's face */}
+                  <span className="kday-n">{s.player && <span className="kday-own" style={{ background: userById(s.player as UserId).colour }}><UserIcon id={s.player as UserId} size={22} /></span>}Day {s.n}</span>
                   {/* the day's topics, small: for children starting to read and for grown-ups */}
                   <span className="kday-topics">{dayTopics(s, (c) => concepts.find((x) => x.name === c)?.title ?? c).join(' · ')}</span>
                   {open ? (
@@ -73,9 +74,9 @@ export default function ConceptsHome() {
                 </>
               );
               return (
-                <li key={s.n}>
+                <li key={dayId(s)}>
                   {open
-                    ? <a className={`kcard kday${finished ? ' done' : ''}`} href={`#day/${s.n}`} title={`Day ${s.n}: ${s.name}`}>{card}</a>
+                    ? <a className={`kcard kday${finished ? ' done' : ''}${s.player ? ' own' : ''}`} href={dayHref(s)} title={`Day ${s.n}: ${s.name}`}>{card}</a>
                     : <div className="kcard kday soon" title={`Day ${s.n}: ${s.name}. Finish the day before it first.`}>{card}</div>}
                 </li>
               );
@@ -83,7 +84,7 @@ export default function ConceptsHome() {
           </ul>
         ) : (
         <ul className="kcards">
-          {concepts.map((c, i) => {
+          {concepts.filter((c) => visibleTo(c, user.id, isParent)).map((c, i) => {
             const { done, total } = topicProgress(c, progress);
             const earned = c.load && done === total;
             const card = (

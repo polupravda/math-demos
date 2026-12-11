@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { concepts } from './concepts/registry';
 import { explorations } from './explorations/registry';
-import { SESSIONS } from './sessions/plan';
+import { findDay } from './sessions/sessions';
 
 /**
  * Addresses live in the hash, so the site works from any folder and on GitHub Pages:
@@ -9,7 +9,8 @@ import { SESSIONS } from './sessions/plan';
  *   #learn/NAME     one concept: its playground and its blocks of exercises
  *   #learn/NAME/ID  one block's exercises
  *   #learn/NAME/explain-ID  one of the concept's later explainers (the concept checks the id once it has loaded)
- *   #day/N          one session (learning day): its review, explainers and levels (src/sessions/)
+ *   #day/N          one session (learning day): its review, explainers and levels (src/sessions/); a player's own
+ *                   days are #day/PLAYER-N (#day/hedgehog-2)
  *   #day/N/ITEM     one thing in it: `review`, `l~CONCEPT~LEVEL` or `x~CONCEPT~EXPLAINER`
  *   #explore/NAME   one exploration (#explore alone opens the last one visited)
  *   #reference      the reference sheet of number characters
@@ -34,9 +35,8 @@ function resolve(hash: string): Route {
     return concept.blocks.some((b) => b.id === block) || /^explain-[a-z0-9-]+$/.test(block ?? '') ? { section: 'learn', page: name, block } : { section: 'learn', page: name };
   }
   if (section === 'day') {
-    const n = Number(name);
-    if (!Number.isInteger(n) || n < 1 || n > SESSIONS.length) return { section: 'learn', page: null };
-    return block && /^(review|[lx]~[a-z0-9-]+~[a-z0-9-]+)$/.test(block) ? { section: 'day', page: String(n), block } : { section: 'day', page: String(n) };
+    if (!name || !findDay(name)) return { section: 'learn', page: null };
+    return block && /^(review|[lx]~[a-z0-9-]+~[a-z0-9-]+)$/.test(block) ? { section: 'day', page: name, block } : { section: 'day', page: name };
   }
   if (section === 'explore') {
     const known = explorations.some((e) => e.name === name);

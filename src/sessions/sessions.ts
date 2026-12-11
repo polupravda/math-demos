@@ -3,7 +3,8 @@ import { risingSlot } from '../practice/round';
 import type { ExerciseBlock } from '../practice/types';
 import { ROUND_SIZE, blockProgress, isComplete } from '../progress/mastery';
 import type { UserProgress } from '../progress/types';
-import { SESSIONS, type Session, type SessionItem } from './plan';
+import { PLAYER_SESSIONS, SESSIONS, type Session, type SessionItem } from './plan';
+import type { UserId } from '../users/users';
 import { concepts } from '../concepts/registry';
 import { isOpen } from '../progress/unlock';
 
@@ -15,7 +16,23 @@ import { isOpen } from '../progress/unlock';
  */
 
 export const SESSIONS_NAME = 'sessions' as const;
-export const reviewId = (n: number) => `review-${n}`;
+/*
+ * Days are addressed by an id: the shared days by their number ("7"), a player's own days by player and number
+ * ("hedgehog-2"; "Sets for one player" in docs/design-decisions.md).
+ */
+export const dayId = (s: Session) => (s.player ? `${s.player}-${s.n}` : String(s.n));
+export const ALL_DAYS: Session[] = [...PLAYER_SESSIONS, ...SESSIONS];
+export const findDay = (id: string) => ALL_DAYS.find((s) => dayId(s) === id);
+/** The days of the same track as a day (the shared days, or one player's), in order. */
+export const trackOf = (s: Session) => (s.player ? PLAYER_SESSIONS.filter((x) => x.player === s.player) : SESSIONS);
+/** The next day in a day's track, if any. */
+export const nextDay = (s: Session): Session | undefined => trackOf(s)[s.n];
+/** The days a player sees, in order: their own days first, then the shared days. The parent sees every day. */
+export const daysFor = (user: UserId, parent = false) => [...PLAYER_SESSIONS.filter((s) => parent || s.player === user), ...SESSIONS];
+/** A day's name for the top bar and titles: "Day 7", or "Hedgehog's day 2". */
+export const dayLabel = (s: Session) => (s.player ? `${s.player[0].toUpperCase()}${s.player.slice(1)}’s day ${s.n}` : `Day ${s.n}`);
+/** A day's review level id: `review-7` for the shared days (as saved since 2026-12-03), `review-hedgehog-2` for a player's. */
+export const reviewId = (s: Session) => `review-${dayId(s)}`;
 
 /** A pseudo-concept for the reviews' progress (ExerciseRunner needs a concept); it has no awards. */
 export const SESSIONS_CONCEPT: Concept = {
@@ -25,7 +42,7 @@ export const SESSIONS_CONCEPT: Concept = {
   colour: '#8B5CF6',
   skills: [],
   buildsOn: [],
-  blocks: SESSIONS.filter((s) => s.review.length).map((s) => ({ id: reviewId(s.n), title: `Day ${s.n}: review` })),
+  blocks: ALL_DAYS.filter((s) => s.review.length).map((s) => ({ id: reviewId(s), title: `${dayLabel(s)}: review` })),
 };
 
 /** The topics a session works on, in order (its explainers' and levels' chapters), by registry title. */
@@ -36,12 +53,12 @@ export type DayItem = SessionItem | { kind: 'review'; concept: typeof SESSIONS_N
 
 /** Everything in a session, in the order it's done: the review first, then the plan's explainers and levels. */
 export function dayItems(s: Session): DayItem[] {
-  const review: DayItem[] = s.review.length ? [{ kind: 'review', concept: SESSIONS_NAME, id: reviewId(s.n), points: 8 }] : [];
+  const review: DayItem[] = s.review.length ? [{ kind: 'review', concept: SESSIONS_NAME, id: reviewId(s), points: 8 }] : [];
   return [...review, ...s.items];
 }
 
 export const itemKey = (it: DayItem) => (it.kind === 'review' ? 'review' : `${it.kind === 'explainer' ? 'x' : 'l'}~${it.concept}~${it.id}`);
-export const dayHref = (n: number, it?: DayItem) => `#day/${n}${it ? `/${itemKey(it)}` : ''}`;
+export const dayHref = (s: Session, it?: DayItem) => `#day/${dayId(s)}${it ? `/${itemKey(it)}` : ''}`;
 
 /** Whether an item is done: an explainer watched, a level or review complete. */
 export function itemDone(p: UserProgress, it: DayItem) {
@@ -82,14 +99,14 @@ export const dayDone = (p: UserProgress, s: Session, logic: (it: DayItem) => boo
   dayItems(s).filter((it) => holds(it, logic)).every((it) => itemDone(p, it));
 
 /** A day is open when any of its levels is open in its topic; in the parent's mode every day is open. */
-export const dayOpen = (p: UserProgress, n: number, _logic?: (it: DayItem) => boolean, all = false) =>
-  all || n === 1 || SESSIONS[n - 1].items.some((it) => it.kind === 'level' && levelOpen(p, it.concept, it.id));
+export const dayOpen = (p: UserProgress, s: Session, _logic?: (it: DayItem) => boolean, all = false) =>
+  all || s.n === 1 || s.items.some((it) => it.kind === 'level' && levelOpen(p, it.concept, it.id));
 
 /** An item is open as in its topic: a level when its topic opens it, an explainer with the level it leads to, the review with the day. */
 export function itemOpen(p: UserProgress, s: Session, index: number, _logic?: (it: DayItem) => boolean, all = false) {
   if (all) return true;
   const it = dayItems(s)[index];
-  if (it.kind === 'review') return dayOpen(p, s.n);
+  if (it.kind === 'review') return dayOpen(p, s);
   if (it.kind === 'level') return levelOpen(p, it.concept, it.id);
   const next = levelAfter(s, index);
   return !!next && levelOpen(p, next.concept, next.id);
@@ -103,7 +120,7 @@ export function itemOpen(p: UserProgress, s: Session, index: number, _logic?: (i
 export function reviewBlock(s: Session, sources: ExerciseBlock[]): ExerciseBlock {
   const n = sources.length;
   return {
-    id: reviewId(s.n),
+    id: reviewId(s),
     title: `Review: ${sources.map((b) => b.title).join(' and ')}`,
     goal: `Revise what was learnt in earlier days: ${sources.map((b) => b.title).join(' and ')}.`,
     points: [2, 2, 2, 2, 2],
